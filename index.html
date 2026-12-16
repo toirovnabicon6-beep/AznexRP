@@ -81,28 +81,97 @@ building(-82,65,22,22,15,0xb9c5c9);
 building(88,65,22,22,19,0xd0c6b5);
 for(let z=-105;z<=105;z+=21){tree(-60,z,.82);tree(58,z,.82)}
 for(let x=-105;x<=105;x+=21){tree(x,-78,.78);tree(x,48,.78)}
-// Площадь Дусти: вместо неточной самодельной модели используем реальную фотографию монумента.
+// Площадь Дусти и объёмная 3D-реконструкция памятника Исмоили Сомони.
+// Это процедурная игровая модель из геометрии Three.js, не фотография и не плоский billboard.
 const plaza=new THREE.Mesh(new THREE.PlaneGeometry(52,42),mat(0xc9c4b7));
 plaza.rotation.x=-Math.PI/2;plaza.position.set(0,.035,-27);scene.add(plaza);
-// Photo: Prince Roy, "Dushanbe City Walk (17545397665).jpg", Wikimedia Commons.
-// Source: https://commons.wikimedia.org/wiki/File:Dushanbe_City_Walk_(17545397665).jpg
-// License: Creative Commons Attribution 2.0 (CC BY 2.0). The photo is displayed as a 3D scene texture.
-const monumentPhotoUrl='https://upload.wikimedia.org/wikipedia/commons/d/d3/Dushanbe_City_Walk_%2817545397665%29.jpg';
-const monumentPhotoMaterial=new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.DoubleSide});
-const monumentPhoto=new THREE.Mesh(new THREE.PlaneGeometry(38,19.14),monumentPhotoMaterial);
-monumentPhoto.position.set(0,9.62,-27);
-monumentPhoto.rotation.y=Math.PI; // turn the photo toward the default camera side
-scene.add(monumentPhoto);
-const monumentPhotoLoader=new THREE.TextureLoader();
-monumentPhotoLoader.setCrossOrigin('anonymous');
-monumentPhotoLoader.load(monumentPhotoUrl,texture=>{
- texture.colorSpace=THREE.SRGBColorSpace;
- monumentPhotoMaterial.map=texture;
- monumentPhotoMaterial.needsUpdate=true;
-},undefined,()=>{
- toast('Фото памятника не загрузилось. Проверь интернет.');
-});
-addCollider(0,-27,18,0.65,'monument-photo');
+const bronze=new THREE.MeshStandardMaterial({color:0x79502d,metalness:.72,roughness:.32});
+const bronzeLight=new THREE.MeshStandardMaterial({color:0xa8733c,metalness:.68,roughness:.3});
+const gold=new THREE.MeshStandardMaterial({color:0xe3b94e,metalness:.78,roughness:.22});
+const stone=new THREE.MeshStandardMaterial({color:0xe1d3b6,roughness:.78});
+const stoneDark=new THREE.MeshStandardMaterial({color:0x95836a,roughness:.85});
+function monumentBox(x,y,z,w,h,d,material){
+ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);scene.add(m);return m;
+}
+function monumentSphere(x,y,z,sx,sy,sz,material){
+ const m=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),material);m.position.set(x,y,z);m.scale.set(sx,sy,sz);scene.add(m);return m;
+}
+function monumentLimb(a,b,r1,r2,material){
+ const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),d=new THREE.Vector3().subVectors(B,A);
+ const m=new THREE.Mesh(new THREE.CylinderGeometry(r2,r1,d.length(),12),material);
+ m.position.copy(A).add(B).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());scene.add(m);return m;
+}
+// Трёхступенчатый постамент.
+monumentBox(0,.42,-27,13,.72,9,stoneDark);
+monumentBox(0,1.05,-27,11.8,.55,8,stone);
+monumentBox(0,1.55,-27,9.8,.48,6.8,stoneDark);
+monumentBox(0,2.12,-27,8.8,.7,6,stone);
+monumentBox(0,2.52,-23.88,4.4,.42,.18,gold);
+// Высокая архитектурная арка: массивные пилоны, капители и объёмная дуга.
+for(const x of [-8,8]){
+ monumentBox(x,8.1,-29,2.25,13.5,2.3,stone);
+ monumentBox(x,1.55,-29,3.2,1.1,3.2,stoneDark);
+ monumentBox(x,14.65,-29,3.05,1.15,3.05,stone);
+ monumentBox(x,8,-27.78,.24,10.8,.12,stoneDark);
+ for(let y=4;y<14;y+=2.5)monumentBox(x,y,-27.72,2.5,.16,.16,stoneDark);
+ const cap=new THREE.Mesh(new THREE.CylinderGeometry(1.75,1.45,.42,4),stone);cap.rotation.y=Math.PI/4;cap.position.set(x,15.35,-29);scene.add(cap);
+}
+// Арочная перемычка — настоящая изогнутая объёмная труба, видимая с обеих сторон.
+const archCurve=new THREE.CatmullRomCurve3([
+ new THREE.Vector3(-8,14.9,-29),new THREE.Vector3(-7.7,18.1,-29),
+ new THREE.Vector3(-5.7,20.8,-29),new THREE.Vector3(0,22.1,-29),
+ new THREE.Vector3(5.7,20.8,-29),new THREE.Vector3(7.7,18.1,-29),
+ new THREE.Vector3(8,14.9,-29)
+]);
+const arch=new THREE.Mesh(new THREE.TubeGeometry(archCurve,64,1.0,16,false),stone);scene.add(arch);
+// Золотая корона-эмблема над аркой.
+monumentSphere(0,22.65,-29,1.05,.62,.42,gold);
+for(let i=-3;i<=3;i++){
+ const x=i*.34;monumentLimb([x,22.8,-29],[x,24.1-Math.abs(i)*.12,-29],.105,.055,gold);
+}
+monumentSphere(0,24.15,-29,.18,.18,.18,gold);
+// Объёмная бронзовая фигура правителя на постаменте.
+const robePoints=[
+ new THREE.Vector2(0,0),new THREE.Vector2(.72,.12),new THREE.Vector2(.9,.5),
+ new THREE.Vector2(.72,1.35),new THREE.Vector2(.57,2.25),new THREE.Vector2(.48,3.15),
+ new THREE.Vector2(.36,3.55),new THREE.Vector2(0,3.6)
+];
+const robe=new THREE.Mesh(new THREE.LatheGeometry(robePoints,24),bronze);robe.position.set(0,2.88,-27);scene.add(robe);
+monumentSphere(0,6.85,-27,.43,.53,.4,bronzeLight);
+monumentSphere(0,7.58,-27,.47,.52,.43,bronze);
+monumentSphere(0,7.7,-26.64,.32,.27,.16,bronzeLight);
+ // Корона на голове и детали лица.
+monumentBox(0,8.05,-27,.86,.16,.78,gold);
+for(let i=-2;i<=2;i++)monumentLimb([i*.16,8.08,-27],[i*.16,8.48-Math.abs(i)*.07,-27],.07,.035,gold);
+monumentSphere(0,8.48,-27,.11,.12,.11,gold);
+// Плечи, рукава и плащ.
+monumentSphere(-.62,6.55,-27,.45,.48,.43,bronze);
+monumentSphere(.62,6.55,-27,.45,.48,.43,bronze);
+monumentLimb([-.55,6.55,-27],[-1.05,5.55,-26.9],.27,.2,bronzeLight);
+monumentLimb([-.55,5.55,-26.9],[-.48,4.65,-26.55],.2,.16,bronze);
+monumentLimb([.55,6.55,-27],[1.05,5.8,-27],.27,.2,bronzeLight);
+monumentLimb([1.05,5.8,-27],[1.45,6.3,-27],.2,.15,bronze);
+monumentLimb([-.25,3.25,-27],[-.3,2.95,-27],.23,.18,bronze);
+monumentLimb([.25,3.25,-27],[.3,2.95,-27],.23,.18,bronze);
+ // Посох в поднятой руке.
+monumentLimb([1.42,6.2,-27],[1.72,9.1,-27],.075,.055,gold);
+monumentSphere(1.72,9.22,-27,.2,.2,.2,gold);
+for(let i=0;i<8;i++){
+ const a=i*Math.PI/4;monumentLimb([1.72,9.22,-27],[1.72+Math.cos(a)*.38,9.22+Math.sin(a)*.38,-27],.045,.025,gold);
+}
+// Пояс и вертикальные складки одеяния.
+monumentBox(0,5.25,-26.53,1.15,.16,.12,gold);
+for(let x of [-.48,-.24,0,.24,.48])monumentLimb([x,3.25,-26.56],[x*.8,5.05,-26.56],.025,.018,bronzeLight);
+// Стилизованные объёмные львы по бокам основания.
+function monumentLion(x,z,dir){
+ monumentSphere(x,1.05,z,1.05,.58,.48,gold);
+ monumentSphere(x+dir*.78,1.42,z,.48,.48,.43,gold);
+ monumentSphere(x+dir*.92,1.28,z-.02,.34,.28,.34,bronzeLight);
+ for(let k=-1;k<=1;k++)monumentLimb([x+dir*.5,1.0,z+k*.25],[x+dir*.5,.42,z+k*.25],.19,.14,gold);
+ monumentSphere(x+dir*.72,1.72,z,.18,.18,.18,gold);
+}
+monumentLion(-5.2,-23.6,1);monumentLion(5.2,-23.6,-1);
+addCollider(0,-27,7.2,4.6,'monument');
 // Три декоративных фонтана вокруг площади Исмоили Сомони.
 function fountain(x,z,scale=1){
  addCollider(x,z,4.6*scale,4.6*scale,'fountain');
