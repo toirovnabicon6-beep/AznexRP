@@ -33,6 +33,7 @@ function toast(t){let e=$('toast');e.textContent=t;e.style.display='block';clear
 function addXP(n){xp+=n;while(xp>=level*100){xp-=level*100;level++;toast('Новый уровень: '+level+'!')}save()}
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x91b8c9);scene.fog=new THREE.Fog(0x91b8c9,45,150);
 const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,260);
+let cameraYaw=0,cameraPitch=.52,cameraDistance=22,cameraDrag=false,lastCamX=0,lastCamY=0;const cameraCanvasTarget=()=>{};
 const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));renderer.setSize(innerWidth,innerHeight);root.appendChild(renderer.domElement);
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;const hemi=new THREE.HemisphereLight(0xd9efff,0x53604b,2.1);scene.add(hemi);const sun=new THREE.DirectionalLight(0xffedcf,2.3);sun.position.set(-30,55,25);scene.add(sun);
 const mat=c=>new THREE.MeshStandardMaterial({color:c,roughness:.9});
@@ -69,8 +70,10 @@ const player=new THREE.Group();const torso=new THREE.Mesh(new THREE.CapsuleGeome
 let inCar=null;let carSpeed=0,throttle=false,braking=false;const dir={x:0,y:0};let joy=false;const stick=$('stick'),nub=$('nub');
 function joyMove(e){let r=stick.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),len=Math.hypot(dx,dy),max=42;if(len>max){dx*=max/len;dy*=max/len}nub.style.transform='translate('+dx+'px,'+dy+'px)';dir.x=dx/max;dir.y=dy/max}
 stick.addEventListener('pointerdown',e=>{joy=true;stick.setPointerCapture(e.pointerId);joyMove(e)});stick.addEventListener('pointermove',e=>{if(joy)joyMove(e)});function joyEnd(){joy=false;dir.x=dir.y=0;nub.style.transform=''}stick.addEventListener('pointerup',joyEnd);stick.addEventListener('pointercancel',joyEnd);
+// Перетаскивание пальцем по игровому полю вращает камеру вокруг персонажа.
+renderer.domElement.addEventListener('pointerdown',e=>{cameraDrag=true;lastCamX=e.clientX;lastCamY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId)});renderer.domElement.addEventListener('pointermove',e=>{if(!cameraDrag)return;let dx=e.clientX-lastCamX,dy=e.clientY-lastCamY;lastCamX=e.clientX;lastCamY=e.clientY;cameraYaw-=dx*.006;cameraPitch=THREE.MathUtils.clamp(cameraPitch+dy*.004,.16,1.15)});const cameraDragEnd=()=>cameraDrag=false;renderer.domElement.addEventListener('pointerup',cameraDragEnd);renderer.domElement.addEventListener('pointercancel',cameraDragEnd);
 const keys={};addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
-$('start').onclick=()=>{let n=$('name').value.trim();if(n)nick=n;save();$('menu').style.display='none';toast('Добро пожаловать, '+nick+'!')};
+$('start').onclick=()=>{let n=$('name').value.trim();if(n)nick=n;save();$('menu').style.display='none';toast('Камера: проводи пальцем по игровому полю')};
 $('carBtn').onclick=()=>{if(inCar){player.position.copy(inCar.position);player.position.x+=3;inCar=null;carSpeed=0;$('carName').textContent='Пешком';$('pedals').style.display='none';$('speedometer').style.display='none';toast('Ты вышел из автомобиля');return}let near=null,dst=5;cars.forEach(c=>{let d=c.position.distanceTo(player.position);if(d<dst){dst=d;near=c}});if(near){inCar=near;carSpeed=0;$('carName').textContent=near.userData.name;$('pedals').style.display='flex';$('speedometer').style.display='block';toast('Ты сел: '+near.userData.name+' · Газ и тормоз справа')}else toast('Подойди ближе к автомобилю')};
 function closePanel(){$('modal').style.display='none'}window.closePanel=closePanel;
 function openPanel(type){let title='',html='';const row=(a,b,btn)=>'<div class="item"><span>'+a+'<br><small class="muted">'+(b||'')+'</small></span>'+btn+'</div>';
@@ -100,7 +103,7 @@ if(inCar){
  if(Math.abs(carSpeed)>.15){inCar.rotation.y+=x*1.65*dt*(carSpeed>=0?1:-1);inCar.position.x+=Math.sin(inCar.rotation.y)*carSpeed*dt;inCar.position.z+=Math.cos(inCar.rotation.y)*carSpeed*dt}
  $('speedValue').textContent=Math.round(Math.abs(carSpeed)*3.6);
 }else if(l>.05){player.position.x+=x*6*dt;player.position.z+=z*6*dt;player.rotation.y=Math.atan2(x,z)}
-let target=inCar||player;target.position.x=THREE.MathUtils.clamp(target.position.x,-100,100);target.position.z=THREE.MathUtils.clamp(target.position.z,-100,100);if(!inCar)legs.forEach((a,i)=>a.rotation.x=Math.sin(t*.012+i*Math.PI)*.45);let f=target.position;camera.position.lerp(new THREE.Vector3(f.x,f.y+13,f.z+18),.09);camera.lookAt(f.x,f.y+1,f.z);renderer.render(scene,camera)}
+let target=inCar||player;target.position.x=THREE.MathUtils.clamp(target.position.x,-100,100);target.position.z=THREE.MathUtils.clamp(target.position.z,-100,100);if(!inCar)legs.forEach((a,i)=>a.rotation.x=Math.sin(t*.012+i*Math.PI)*.45);let f=target.position;let camOffset=new THREE.Vector3(Math.sin(cameraYaw)*Math.cos(cameraPitch)*cameraDistance,Math.sin(cameraPitch)*cameraDistance,Math.cos(cameraYaw)*Math.cos(cameraPitch)*cameraDistance);camera.position.lerp(new THREE.Vector3(f.x+camOffset.x,f.y+camOffset.y,f.z+camOffset.z),.12);camera.lookAt(f.x,f.y+1,f.z);renderer.render(scene,camera)}
 requestAnimationFrame(animate);addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});$('name').value=nick;$('money').textContent=money;$('nick').textContent=nick;$('level').textContent='Уровень '+level+' · '+xp+' XP';$('carName').textContent='Пешком';if(skin!=='Синий')window.setSkin(skin);
 })();
 </script></body></html>
