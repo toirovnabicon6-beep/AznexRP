@@ -84,10 +84,8 @@ function addOSMTileLayer(zoom,layerY,radius){
   });
  }
 }
-// Панорама Душанбе: низкий масштаб покрывает весь город, детальный — центр.
-addOSMTileLayer(14,-.075,3);
-addOSMTileLayer(16,-.045,2);
-$('mapAttribution').textContent='Загрузка карты Душанбе · © OpenStreetMap contributors';
+// AZNEX RP использует выдуманную карту; внешняя OSM-подложка отключена.
+$('mapAttribution').textContent='AZNEX CITY · ВЫМЫШЛЕННЫЙ ГОРОД';
 // Реальные ориентиры центрального Душанбе: позиции привязаны к координатам OSM.
 const lmStone=new THREE.MeshStandardMaterial({color:0xd9d3c7,roughness:.82});
 const lmWhite=new THREE.MeshStandardMaterial({color:0xe7e3d9,roughness:.78});
@@ -713,6 +711,7 @@ function addRoadNetwork(){
 }
 
 addRoadNetwork();
+addDecorativeCity();
 
 // Асфальтовая дорожная сеть на расширенной территории Душанбе.
 // Лёгкие полосы без тяжёлой геометрии; детальные улицы центра остаются выше.
@@ -803,7 +802,7 @@ function addOuterDistrictFill(){
 
 
 
-loadOSMBuildings();
+// loadOSMBuildings(); // Вымышленная карта не загружает реальные здания OSM.
 addLibrary3D();addParliament3D();addOperaTheatre3D();addNationalMuseum3D();addWritersUnion3D();addRohatTeahouse3D();addMonumentDistrictAndSadbargHomes();addPalaceOfNation3D();addFlagpoleParkLandmark3D();addIndependenceTower3D();addKokhiNavruz3D();addIsmailiCentre3D();addKokhiBorbad3D();addCentralCityBuildings();
 addDushanbeCityExpansion();
 addTojTelekomPlaceholder3D();
