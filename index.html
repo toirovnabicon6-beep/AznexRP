@@ -97,7 +97,7 @@ for(let x=-105;x<=105;x+=21){tree(x,-78,.78);tree(x,48,.78)}
 // Площадь Дусти и объёмная 3D-реконструкция памятника Исмоили Сомони.
 // Это процедурная игровая модель из геометрии Three.js, не фотография и не плоский billboard.
 const plaza=new THREE.Mesh(new THREE.PlaneGeometry(52,42),mat(0xc9c4b7));
-plaza.rotation.x=-Math.PI/2;plaza.position.set(0,.035,-27);scene.add(plaza);
+plaza.rotation.x=-Math.PI/2;plaza.position.set(0,.035,-27);plaza.visible=false;scene.add(plaza);
 const bronze=new THREE.MeshStandardMaterial({color:0x79502d,metalness:.72,roughness:.32});
 const bronzeLight=new THREE.MeshStandardMaterial({color:0xa8733c,metalness:.68,roughness:.3});
 const gold=new THREE.MeshStandardMaterial({color:0xe3b94e,metalness:.78,roughness:.22});
