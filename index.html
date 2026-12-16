@@ -713,7 +713,7 @@ function addRoadNetwork(){
 function addDecorativeCity(){
  const sidewalk=new THREE.MeshStandardMaterial({color:0xbab7ad,roughness:.96}),curb=new THREE.MeshStandardMaterial({color:0xe0d9c9,roughness:.9}),tile=new THREE.MeshStandardMaterial({color:0xaaa69b,roughness:1});
  function slab(x,z,w,d,material,y=.12){const m=new THREE.Mesh(new THREE.BoxGeometry(w,.22,d),material);m.position.set(x,y,z);m.receiveShadow=true;scene.add(m);}
- for(const side of [-1,1]){slab(125+side*12,-22,4.5,2280,sidewalk,.11);slab(125+side*9.6,-22,.38,2280,curb,.23);slab(0,-22+side*10,2360,4.5,sidewalk,.11);slab(0,-22+side*7.6,2360,.38,2360? .38:.38,curb,.23);slab(0,548+side*11,2360,4,sidewalk,.11);}
+ for(const side of [-1,1]){slab(125+side*12,-22,4.5,2280,sidewalk,.11);slab(125+side*9.6,-22,.38,2280,curb,.23);slab(0,-22+side*10,2360,4.5,sidewalk,.11);slab(0,-22+side*7.6,2360,.38,curb,.23);slab(0,548+side*11,2360,4,sidewalk,.11);}
  for(const p of [[125,-22],[-430,-22],[650,-22],[125,548],[-430,548],[650,548]])slab(p[0],p[1],23,23,tile,.17);
  const metal=new THREE.MeshStandardMaterial({color:0x303b42,metalness:.55,roughness:.42}),glow=new THREE.MeshStandardMaterial({color:0xffe4a0,emissive:0xffc45a,emissiveIntensity:.65}),wood=new THREE.MeshStandardMaterial({color:0x80583b,roughness:.9});
  function lamp(x,z){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);const p=new THREE.Mesh(new THREE.CylinderGeometry(.11,.17,5.8,7),metal);p.position.y=2.9;g.add(p);const a=new THREE.Mesh(new THREE.BoxGeometry(1.15,.12,.14),metal);a.position.set(.48,5.55,0);g.add(a);const h=new THREE.Mesh(new THREE.BoxGeometry(.62,.2,.42),glow);h.position.set(.98,5.48,0);g.add(h);}
