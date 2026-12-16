@@ -441,6 +441,39 @@ function addMonumentDistrictAndSadbargHomes(){
 
 
 
+function addTojTelekomPlaceholder3D(){
+ // Временная синяя высотка TojTelekom рядом с площадью Исмоили Сомони.
+ // Положение и силуэт предварительные — позже можно заменить по фотографии.
+ const p=geoToWorld(38.57645,68.78605),g=new THREE.Group();
+ g.position.set(p.x,0,p.z);scene.add(g);
+ const blueGlass=new THREE.MeshStandardMaterial({color:0x286b91,metalness:.42,roughness:.24});
+ const blueDark=new THREE.MeshStandardMaterial({color:0x17445f,metalness:.35,roughness:.3});
+ const frame=new THREE.MeshStandardMaterial({color:0xb7c8d0,metalness:.62,roughness:.3});
+ const base=new THREE.MeshStandardMaterial({color:0x9aa8ad,roughness:.75});
+ // Основание и высокий прямоугольный корпус.
+ lmBox(g,0,.65,0,32,1.3,25,base);
+ lmBox(g,0,31,0,24,60,18,blueGlass);
+ // Боковые тёмно-синие вертикальные грани создают объёмный стеклянный фасад.
+ lmBox(g,-12.15,31,0,.35,59,18,blueDark);
+ lmBox(g,12.15,31,0,.35,59,18,blueDark);
+ // Горизонтальные этажные пояса и частые вертикальные оконные стойки.
+ for(let floor=1;floor<20;floor++){
+  const y=1.8+floor*3.0;
+  lmBox(g,0,y,9.12,23.8,.16,.18,frame);
+  lmBox(g,0,y,-9.12,23.8,.16,.18,frame);
+ }
+ for(let i=0;i<=8;i++){
+  const x=-10.5+i*2.625;
+  lmBox(g,x,31,9.18,.13,58,.14,frame);
+  lmBox(g,x,31,-9.18,.13,58,.14,frame);
+ }
+ // Небольшой технический верхний объём и антенна.
+ lmBox(g,0,62.2,0,10,2.4,8,blueDark);
+ lmBox(g,0,66,0,.28,5.2,.28,frame);
+ addBuildingSign(g,'TOJTELEKOM',0,49,9.32,17,3.2,'front');
+ addCollider(p.x,p.z,17,14,'tojtelekom-placeholder');
+}
+
 function addCentralCityBuildings(){
  // Дополнительные кварталы центра Душанбе: жилые корпуса, гостиницы и деловые здания.
  addResidentialBlock(38.57965,68.78725,34,25,8,0,'ГОСТИНИЦА');
@@ -529,6 +562,7 @@ function addRoadNetwork(){
 addRoadNetwork();
 
 addLibrary3D();addParliament3D();addOperaTheatre3D();addNationalMuseum3D();addWritersUnion3D();addRohatTeahouse3D();addMonumentDistrictAndSadbargHomes();addPalaceOfNation3D();addFlagpoleParkLandmark3D();addIndependenceTower3D();addKokhiNavruz3D();addIsmailiCentre3D();addKokhiBorbad3D();addCentralCityBuildings();
+addTojTelekomPlaceholder3D();
 // Площадь Дусти и объёмная 3D-реконструкция памятника Исмоили Сомони.
 // Это процедурная игровая модель из геометрии Three.js, не фотография и не плоский billboard.
 const plaza=new THREE.Mesh(new THREE.PlaneGeometry(52,42),mat(0xc9c4b7));
