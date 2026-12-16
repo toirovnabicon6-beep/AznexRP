@@ -487,6 +487,66 @@ function addCentralCityBuildings(){
 }
 
 
+function addDushanbeCityExpansion(){
+ // Дополнительная застройка центральных и прилегающих кварталов Душанбе.
+ // Это лёгкие процедурные 3D-модели; расположение отдельных корпусов требует игровой сверки.
+ const blocks=[
+  [38.5861,68.7852,38,27,9,0,'ЖИЛОЙ ДОМ'],[38.5880,68.7890,34,25,8,1,'ЖИЛОЙ ДОМ'],
+  [38.5848,68.7920,42,28,10,2,'БИЗНЕС-ЦЕНТР'],[38.5817,68.7950,36,26,8,3,'ГОСТИНИЦА'],
+  [38.5789,68.7980,44,30,9,4,'ЖИЛОЙ ДОМ'],[38.5758,68.7970,32,25,7,0,'ОФИСНЫЙ ЦЕНТР'],
+  [38.5729,68.7960,40,27,8,1,'ЖИЛОЙ ДОМ'],[38.5698,68.7950,34,25,7,2,'ТОРГОВЫЙ ЦЕНТР'],
+  [38.5668,68.7920,42,29,9,3,'ЖИЛОЙ ДОМ'],[38.5638,68.7900,36,26,7,4,'ЖИЛОЙ ДОМ'],
+  [38.5609,68.7860,38,28,8,0,'ГОСТИНИЦА'],[38.5622,68.7810,33,25,7,1,'ЖИЛОЙ ДОМ'],
+  [38.5650,68.7770,40,27,8,2,'ОФИСНЫЙ ЦЕНТР'],[38.5681,68.7740,35,25,7,3,'ЖИЛОЙ ДОМ'],
+  [38.5714,68.7720,44,30,9,4,'БИЗНЕС-ЦЕНТР'],[38.5750,68.7700,36,26,8,0,'ЖИЛОЙ ДОМ'],
+  [38.5785,68.7680,42,28,8,1,'ГОСТИНИЦА'],[38.5820,68.7655,36,25,7,2,'ЖИЛОЙ ДОМ'],
+  [38.5860,68.7700,40,27,8,3,'ЖИЛОЙ ДОМ'],[38.5890,68.7760,34,25,7,4,'ОФИСНЫЙ ЦЕНТР'],
+  [38.5900,68.7820,38,27,8,0,'ЖИЛОЙ ДОМ'],[38.5880,68.7950,34,25,7,1,'ТОРГОВЫЙ ЦЕНТР'],
+  [38.5800,68.8000,40,28,8,2,'ЖИЛОЙ ДОМ'],[38.5670,68.8010,36,26,7,3,'ЖИЛОЙ ДОМ']
+ ];
+ for(const b of blocks)addResidentialBlock(...b);
+
+ // Небольшие отдельно стоящие магазины и городские павильоны.
+ const shopMat=new THREE.MeshStandardMaterial({color:0xd7d0c2,roughness:.86});
+ const shopGlass=new THREE.MeshStandardMaterial({color:0x52788a,roughness:.3,metalness:.12});
+ function shop(lat,lon,label){
+  const p=geoToWorld(lat,lon),g=new THREE.Group();g.position.set(p.x,0,p.z);scene.add(g);
+  lmBox(g,0,2.2,0,19,4.4,13,shopMat);
+  lmBox(g,0,1.9,6.62,13,2.8,.16,shopGlass);
+  lmBox(g,0,4.65,0,20,.45,14,lmRoof);
+  addBuildingSign(g,label,0,3.2,6.76,12,1.8,'front');
+  addCollider(p.x,p.z,11,8,'shop');
+ }
+ shop(38.5791,68.7830,'МАГАЗИН');shop(38.5708,68.7830,'КАФЕ');
+ shop(38.5655,68.7860,'ТОРГОВЫЙ РЯД');shop(38.5850,68.7800,'МАГАЗИН');
+
+ // Парки и скверы: газоны, прогулочные дорожки, деревья и скамейки.
+ const grass=new THREE.MeshStandardMaterial({color:0x47794c,roughness:1});
+ const path=new THREE.MeshStandardMaterial({color:0xc8c1ad,roughness:1});
+ const trunk=new THREE.MeshStandardMaterial({color:0x65472f,roughness:1});
+ const leaves=[0x397747,0x4b8950,0x5a914d].map(color=>new THREE.MeshStandardMaterial({color,roughness:1}));
+ function park(lat,lon,w,d,label){
+  const p=geoToWorld(lat,lon),g=new THREE.Group();g.position.set(p.x,0,p.z);scene.add(g);
+  const lawn=new THREE.Mesh(new THREE.BoxGeometry(w,.28,d),grass);lawn.position.y=.02;g.add(lawn);
+  const walk1=new THREE.Mesh(new THREE.BoxGeometry(w*.88,.12,3.2),path);walk1.position.y=.22;g.add(walk1);
+  const walk2=new THREE.Mesh(new THREE.BoxGeometry(3.2,.13,d*.82),path);walk2.position.y=.24;g.add(walk2);
+  for(let i=0;i<18;i++){
+   const x=-w*.42+(i%6)*(w*.168),z=-d*.38+Math.floor(i/6)*(d*.38);
+   const t=new THREE.Mesh(new THREE.CylinderGeometry(.28,.42,2.4,6),trunk);t.position.set(x,1.35,z);g.add(t);
+   const crown=new THREE.Mesh(new THREE.SphereGeometry(1.65,7,6),leaves[i%leaves.length]);crown.position.set(x,3.25,z);crown.scale.set(1,1.12,1);g.add(crown);
+  }
+  for(let i=-1;i<=1;i++){
+   const bench=lmBox(g,i*9,.65,5,3.2,.45,.85,lmRoof);
+   bench.position.y=.65;
+  }
+  addBuildingSign(g,label,0,3.2,-d/2-.15,Math.min(w-8,25),2.6,'front');
+ }
+ park(38.5765,68.7844,112,82,'БОҒИ РӮДАКӢ');
+ park(38.5810,68.7795,76,62,'СКВЕР');
+ park(38.5680,68.7875,88,68,'ГОРОДСКОЙ ПАРК');
+ park(38.5630,68.7830,72,58,'ЗЕЛЁНАЯ ЗОНА');
+}
+
 function addRoadNetwork(){
  // Первый проход дорожной сети по всей игровой области (геометрия поверх OSM-подложки).
  const asphalt=new THREE.MeshStandardMaterial({color:0x34383b,roughness:1,metalness:0});
@@ -562,6 +622,7 @@ function addRoadNetwork(){
 addRoadNetwork();
 
 addLibrary3D();addParliament3D();addOperaTheatre3D();addNationalMuseum3D();addWritersUnion3D();addRohatTeahouse3D();addMonumentDistrictAndSadbargHomes();addPalaceOfNation3D();addFlagpoleParkLandmark3D();addIndependenceTower3D();addKokhiNavruz3D();addIsmailiCentre3D();addKokhiBorbad3D();addCentralCityBuildings();
+addDushanbeCityExpansion();
 addTojTelekomPlaceholder3D();
 // Площадь Дусти и объёмная 3D-реконструкция памятника Исмоили Сомони.
 // Это процедурная игровая модель из геометрии Three.js, не фотография и не плоский billboard.
