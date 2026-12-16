@@ -40,18 +40,24 @@ const mat=c=>new THREE.MeshStandardMaterial({color:c,roughness:.9});
 function cube(x,y,z,sx,sy,sz,color){let m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),mat(color));m.position.set(x,y,z);scene.add(m);return m}
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(240,240),mat(0x829078));ground.rotation.x=-Math.PI/2;ground.position.y=-.08;scene.add(ground);
 const road=mat(0x303740),sidewalk=mat(0xbab8ad),lineMat=mat(0xf0e4b2),windowMat=new THREE.MeshStandardMaterial({color:0x8fc2d2,roughness:.28,metalness:.12}),darkGlass=new THREE.MeshStandardMaterial({color:0x345364,roughness:.22,metalness:.25});
-for(let k=-3;k<=3;k++){
- let a=new THREE.Mesh(new THREE.PlaneGeometry(13,240),road);a.rotation.x=-Math.PI/2;a.position.set(k*28,.005,0);scene.add(a);
- let b=new THREE.Mesh(new THREE.PlaneGeometry(240,13),road);b.rotation.x=-Math.PI/2;b.position.set(0,.006,k*28);scene.add(b);
- for(let side of [-1,1]){let sw1=new THREE.Mesh(new THREE.PlaneGeometry(3.2,240),sidewalk);sw1.rotation.x=-Math.PI/2;sw1.position.set(k*28+side*8.2,.015,0);scene.add(sw1);let sw2=new THREE.Mesh(new THREE.PlaneGeometry(240,3.2),sidewalk);sw2.rotation.x=-Math.PI/2;sw2.position.set(0,.016,k*28+side*8.2);scene.add(sw2)}
- for(let t=-112;t<115;t+=8){cube(k*28,.025,t,.13,.025,3.4,0xf0df9b);cube(t,.026,k*28,3.4,.025,.13,0xf0df9b)}
-}
+// Упорядоченная схема центра: две главные улицы и спокойные кварталы.
+function roadH(z,width=13){let p=new THREE.Mesh(new THREE.PlaneGeometry(220,width),road);p.rotation.x=-Math.PI/2;p.position.set(0,.006,z);scene.add(p);let sw1=new THREE.Mesh(new THREE.PlaneGeometry(220,3),sidewalk);sw1.rotation.x=-Math.PI/2;sw1.position.set(0,.016,z-width/2-1.5);scene.add(sw1);let sw2=sw1.clone();sw2.position.z=z+width/2+1.5;scene.add(sw2);for(let x=-104;x<108;x+=9)cube(x,.025,z,3.6,.025,.13,0xf0df9b)}
+function roadV(x,width=13){let p=new THREE.Mesh(new THREE.PlaneGeometry(width,220),road);p.rotation.x=-Math.PI/2;p.position.set(x,.006,0);scene.add(p);let sw1=new THREE.Mesh(new THREE.PlaneGeometry(3,220),sidewalk);sw1.rotation.x=-Math.PI/2;sw1.position.set(x-width/2-1.5,.016,0);scene.add(sw1);let sw2=sw1.clone();sw2.position.x=x+width/2+1.5;scene.add(sw2);for(let z=-104;z<108;z+=9)cube(x,.025,z,.13,.025,3.6,0xf0df9b)}
+roadH(-63,14);roadV(-52,14);roadV(70,12);roadH(32,12);
 function tree(x,z,scale=1){cube(x,.9*scale,z,.22*scale,1.8*scale,.22*scale,0x6b4a32);let crown=new THREE.Mesh(new THREE.SphereGeometry(1.25*scale,9,7),mat(0x39734d));crown.position.set(x,2.25*scale,z);scene.add(crown);let crown2=new THREE.Mesh(new THREE.SphereGeometry(.8*scale,8,6),mat(0x4b8758));crown2.position.set(x+.35*scale,2.65*scale,z-.2*scale);scene.add(crown2)}
 function lamp(x,z){cube(x,2.3,z,.13,4.6,.13,0x333b42);cube(x,4.55,z,.75,.12,.18,0x39444b);let bulb=new THREE.Mesh(new THREE.SphereGeometry(.18,8,6),new THREE.MeshBasicMaterial({color:0xffe7a3}));bulb.position.set(x+.28,4.48,z);scene.add(bulb)}
 function building(cx,cz,w,d,h,color){cube(cx,-.015,cz,w+1,.16,d+1,0xb7b3a8);cube(cx,h/2,cz,w,h,d,color);cube(cx,h+.12,cz,w+.25,.24,d+.25,0x777d80);for(let y=2.1;y<h-1;y+=2.5){for(let x=-w/2+1.1;x<w/2-0.4;x+=2.2){cube(cx+x,y,cz+d/2+.035,1.05,1.25,.09,0x526b78);cube(cx+x,y,cz+d/2+.09,.82,.98,.035,0x91bdca)}}cube(cx,h*.55,cz-d/2-.06,w*.48,h*.72,.12,darkGlass.color.getHex())}
-for(let x=-3;x<=3;x++)for(let z=-3;z<=3;z++){if(Math.abs(x)%2===0&&Math.abs(z)%2===0)continue;let cx=x*28+14,cz=z*28+14,h=9+Math.random()*13,w=8+Math.random()*3,d=8+Math.random()*3;building(cx,cz,w,d,h,[0xc9bba4,0xb9c5c9,0xd0c6b5,0x9eafb5,0xb7ad9c][Math.floor(Math.random()*5)])}
-for(let i=-98;i<=98;i+=14){for(let z of [-10,10]){tree(i,z,.8);lamp(i+5,z*1.04)}}
-for(let i=-70;i<=70;i+=18){tree(i,-38,.9);tree(i,38,.9)}
+// Застройка кварталами: здания стоят по краям улиц, центр оставлен открытым.
+building(-82,-28,20,24,17,0xc9bba4);
+building(88,-28,22,25,20,0xb9c5c9);
+building(-82,4,20,18,13,0xd0c6b5);
+building(88,4,22,18,15,0x9eafb5);
+building(-82,-91,24,22,18,0xb7ad9c);
+building(88,-91,24,22,16,0xc9bba4);
+building(-82,65,22,22,15,0xb9c5c9);
+building(88,65,22,22,19,0xd0c6b5);
+for(let z=-105;z<=105;z+=21){tree(-60,z,.82);tree(58,z,.82)}
+for(let x=-105;x<=105;x+=21){tree(x,-78,.78);tree(x,48,.78)}
 // Площадь Дусти и узнаваемая архитектура памятника Исмоили Сомони.
 const plaza=new THREE.Mesh(new THREE.PlaneGeometry(52,42),mat(0xc9c4b7));plaza.rotation.x=-Math.PI/2;plaza.position.set(0,.035,-27);scene.add(plaza);
 const redStone=mat(0x783e35),redEdge=mat(0x9b5a4c),bronze=mat(0x66513d),gold=mat(0xd5a52e),ivory=mat(0xd9d2bf);
