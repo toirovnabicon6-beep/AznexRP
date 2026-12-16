@@ -15,7 +15,7 @@
 @media(min-width:800px){#controls{padding:0 30px 25px}#stick{width:140px;height:140px}#nub{left:45px;top:45px}#actions{grid-template-columns:repeat(3,68px)}}
 </style></head><body>
 <div id="game"></div>
-<div id="top"><div class="panel"><div id="brand">AZNEX RP <span style="font-size:9px;color:#fff">2.0</span></div><div id="nick">Гражданин</div><div id="level">Уровень 1 · 0 XP</div></div><div class="panel" id="stats">💵 <b id="money">2500</b> сомони<br>📍 Душанбе<br>🚗 <span id="carName">Пешком</span></div></div>
+<div id="top"><div class="panel"><div id="brand">AZNEX RP <span style="font-size:9px;color:#fff">2.0</span></div><div id="nick">Гражданин</div><div id="level">Уровень 1 · 0 XP</div></div><div class="panel" id="stats">💵 <b id="money">2500</b> сомони<br>📍 Душанбе · Сомони<br>🚗 <span id="carName">Пешком</span></div></div>
 <div id="hudBtns"><button onclick="openPanel('profile')">👤 Профиль</button><button onclick="openPanel('inventory')">🎒 Инвентарь</button><button onclick="openPanel('garage')">🚘 Гараж</button><button onclick="openPanel('tasks')">📋 Задания</button></div>
 <div id="controls"><div id="stick"><div id="nub"></div></div><div id="actions"><button id="carBtn">🚗 АВТО</button><button onclick="openPanel('work')">💼 РАБОТА</button><button onclick="openPanel('map')">🗺 КАРТА</button><button onclick="openPanel('shop')">🛒 МАГАЗИН</button><button onclick="openPanel('weather')">🌦 ПОГОДА</button><button id="saveBtn">💾 SAVE</button></div></div>
 <div id="speedometer"><div id="speedValue">0</div><small>КМ/Ч</small></div><div id="pedals"><button id="brake">ТОРМОЗ</button><button id="gas">ГАЗ</button></div><div id="toast"></div>
@@ -34,15 +34,35 @@ function addXP(n){xp+=n;while(xp>=level*100){xp-=level*100;level++;toast('Нов
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x91b8c9);scene.fog=new THREE.Fog(0x91b8c9,45,150);
 const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,260);
 const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));renderer.setSize(innerWidth,innerHeight);root.appendChild(renderer.domElement);
-const hemi=new THREE.HemisphereLight(0xd9efff,0x53604b,2);scene.add(hemi);const sun=new THREE.DirectionalLight(0xffedcf,2);sun.position.set(-30,55,25);scene.add(sun);
+renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;const hemi=new THREE.HemisphereLight(0xd9efff,0x53604b,2.1);scene.add(hemi);const sun=new THREE.DirectionalLight(0xffedcf,2.3);sun.position.set(-30,55,25);scene.add(sun);
 const mat=c=>new THREE.MeshStandardMaterial({color:c,roughness:.9});
 function cube(x,y,z,sx,sy,sz,color){let m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),mat(color));m.position.set(x,y,z);scene.add(m);return m}
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(220,220),mat(0x78856e));ground.rotation.x=-Math.PI/2;ground.position.y=-.08;scene.add(ground);
-const road=mat(0x343b43);
-for(let k=-3;k<=3;k++){let a=new THREE.Mesh(new THREE.PlaneGeometry(12,220),road);a.rotation.x=-Math.PI/2;a.position.set(k*28,.005,0);scene.add(a);let b=new THREE.Mesh(new THREE.PlaneGeometry(220,12),road);b.rotation.x=-Math.PI/2;b.position.set(0,.006,k*28);scene.add(b);for(let t=-95;t<100;t+=8){cube(k*28,.02,t,.16,.025,3,0xe8dca8);cube(t,.02,k*28,3,.025,.16,0xe8dca8)}}
-for(let x=-3;x<=3;x++)for(let z=-3;z<=3;z++){if(Math.abs(x)%2===0&&Math.abs(z)%2===0)continue;let cx=x*28+14,cz=z*28+14,h=7+Math.random()*15,w=7+Math.random()*4,d=7+Math.random()*4;cube(cx,-.01,cz,15,.12,15,0xb0ad9d);cube(cx,h/2,cz,w,h,d,[0xc9bba4,0xb9c5c9,0xd0c6b5,0x9eafb5][Math.floor(Math.random()*4)]);for(let yy=2;yy<h-1;yy+=2.5)for(let xx=-w/2+1;xx<w/2;xx+=2.2)cube(cx+xx,yy,cz+d/2+.03,.8,1,.08,0x547b91)}
-for(let i=-90;i<=90;i+=14){for(let z of [8,-8]){cube(i,1,z,.35,2,.35,0x60452f);let t=new THREE.Mesh(new THREE.SphereGeometry(1.35,7,6),mat(0x47734c));t.position.set(i,2.5,z);scene.add(t)}}
-cube(0,.04,0,17,.12,17,0xc6c0ae);cube(0,4,0,3,8,3,0xb7a58b);cube(0,8.5,0,4,.6,4,0x6e8790);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(240,240),mat(0x829078));ground.rotation.x=-Math.PI/2;ground.position.y=-.08;scene.add(ground);
+const road=mat(0x303740),sidewalk=mat(0xbab8ad),lineMat=mat(0xf0e4b2),windowMat=new THREE.MeshStandardMaterial({color:0x8fc2d2,roughness:.28,metalness:.12}),darkGlass=new THREE.MeshStandardMaterial({color:0x345364,roughness:.22,metalness:.25});
+for(let k=-3;k<=3;k++){
+ let a=new THREE.Mesh(new THREE.PlaneGeometry(13,240),road);a.rotation.x=-Math.PI/2;a.position.set(k*28,.005,0);scene.add(a);
+ let b=new THREE.Mesh(new THREE.PlaneGeometry(240,13),road);b.rotation.x=-Math.PI/2;b.position.set(0,.006,k*28);scene.add(b);
+ for(let side of [-1,1]){let sw1=new THREE.Mesh(new THREE.PlaneGeometry(3.2,240),sidewalk);sw1.rotation.x=-Math.PI/2;sw1.position.set(k*28+side*8.2,.015,0);scene.add(sw1);let sw2=new THREE.Mesh(new THREE.PlaneGeometry(240,3.2),sidewalk);sw2.rotation.x=-Math.PI/2;sw2.position.set(0,.016,k*28+side*8.2);scene.add(sw2)}
+ for(let t=-112;t<115;t+=8){cube(k*28,.025,t,.13,.025,3.4,0xf0df9b);cube(t,.026,k*28,3.4,.025,.13,0xf0df9b)}
+}
+function tree(x,z,scale=1){cube(x,.9*scale,z,.22*scale,1.8*scale,.22*scale,0x6b4a32);let crown=new THREE.Mesh(new THREE.SphereGeometry(1.25*scale,9,7),mat(0x39734d));crown.position.set(x,2.25*scale,z);scene.add(crown);let crown2=new THREE.Mesh(new THREE.SphereGeometry(.8*scale,8,6),mat(0x4b8758));crown2.position.set(x+.35*scale,2.65*scale,z-.2*scale);scene.add(crown2)}
+function lamp(x,z){cube(x,2.3,z,.13,4.6,.13,0x333b42);cube(x,4.55,z,.75,.12,.18,0x39444b);let bulb=new THREE.Mesh(new THREE.SphereGeometry(.18,8,6),new THREE.MeshBasicMaterial({color:0xffe7a3}));bulb.position.set(x+.28,4.48,z);scene.add(bulb)}
+function building(cx,cz,w,d,h,color){cube(cx,-.015,cz,w+1,.16,d+1,0xb7b3a8);cube(cx,h/2,cz,w,h,d,color);cube(cx,h+.12,cz,w+.25,.24,d+.25,0x777d80);for(let y=2.1;y<h-1;y+=2.5){for(let x=-w/2+1.1;x<w/2-0.4;x+=2.2){cube(cx+x,y,cz+d/2+.035,1.05,1.25,.09,0x526b78);cube(cx+x,y,cz+d/2+.09,.82,.98,.035,0x91bdca)}}cube(cx,h*.55,cz-d/2-.06,w*.48,h*.72,.12,darkGlass.color.getHex())}
+for(let x=-3;x<=3;x++)for(let z=-3;z<=3;z++){if(Math.abs(x)%2===0&&Math.abs(z)%2===0)continue;let cx=x*28+14,cz=z*28+14,h=9+Math.random()*13,w=8+Math.random()*3,d=8+Math.random()*3;building(cx,cz,w,d,h,[0xc9bba4,0xb9c5c9,0xd0c6b5,0x9eafb5,0xb7ad9c][Math.floor(Math.random()*5)])}
+for(let i=-98;i<=98;i+=14){for(let z of [-10,10]){tree(i,z,.8);lamp(i+5,z*1.04)}}
+for(let i=-70;i<=70;i+=18){tree(i,-38,.9);tree(i,38,.9)}
+// Центральная площадь района Сомони и памятник Исмоили Сомони — стилизованная игровая достопримечательность.
+const plaza=new THREE.Mesh(new THREE.PlaneGeometry(38,30),mat(0xc8c2ad));plaza.rotation.x=-Math.PI/2;plaza.position.set(0,.035,-27);scene.add(plaza);
+for(let i=-15;i<=15;i+=5){cube(i,.06,-42,.12,.04,1.1,0x8f8b7e);cube(i,.06,-12,.12,.04,1.1,0x8f8b7e)}
+cube(0,.35,-27,10,.7,10,0x9b927e);cube(0,.85,-27,7,.3,7,0xd1c6a9);cube(0,2.1,-27,2.2,2.4,1.5,0x9b7042);let statueHead=new THREE.Mesh(new THREE.SphereGeometry(.55,12,10),mat(0x9b7042));statueHead.position.set(0,3.75,-27);scene.add(statueHead);cube(0,3.25,-27,2.1,.55,1.25,0x9b7042);cube(-1.25,3.2,-27,.45,1.8,.5,0x9b7042);cube(1.25,3.2,-27,.45,1.8,.5,0x9b7042);
+cube(0,5.3,-27,.18,2.8,.18,0x9b7042);cube(0,6.7,-27,1.2,.22,.22,0x9b7042);
+// Флагшток и три цветные полосы флага Таджикистана.
+cube(-13,8,-27,.22,16,.22,0x9ca4a8);cube(-11.4,13,-27,3.2,.75,.08,0xffffff);cube(-11.4,13.25,-27,3.2,.25,.08,0x168447);cube(-11.4,12.75,-27,3.2,.25,.08,0xc52b32);
+for(let x of [-16,16])for(let z of [-39,-15]){tree(x,z,1.1);lamp(x,z)}
+// Современный административно-культурный корпус с панорамным остеклением у проспекта Рудаки.
+building(35,-27,20,12,15,0xd5d0c2);for(let y=3;y<14;y+=2.5)for(let x=26;x<45;x+=3)cube(x,y,-20.88,1.8,1.25,.08,0x557f91);
+cube(35,15.2,-27,21,.5,13,0x9ba6a6);cube(35,8,-20.7,8,3,.35,0x2b4654);
+for(let i=-90;i<=90;i+=18){tree(i,18,.7);tree(i,-58,.7)}
 const cars=[];function makeCar(x,z,color,name){let g=new THREE.Group();let body=new THREE.Mesh(new THREE.BoxGeometry(2.2,.8,4),mat(color));body.position.y=.8;g.add(body);let cab=new THREE.Mesh(new THREE.BoxGeometry(1.65,.75,2),mat(0x9cb9c7));cab.position.set(0,1.48,-.15);g.add(cab);for(let wx of [-1.12,1.12])for(let wz of [-1.25,1.25]){let w=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.22,10),mat(0x17191c));w.rotation.z=Math.PI/2;w.position.set(wx,.45,wz);g.add(w)}g.position.set(x,0,z);g.userData.name=name;scene.add(g);cars.push(g);return g}
 makeCar(3,15,0x2479b7,'Седан');makeCar(-22,4,0xb8bfc5,'Хэтчбек');makeCar(34,-12,0x9a2929,'Спорткар');makeCar(-35,-34,0xd3a52b,'Такси');makeCar(55,48,0xeeeeee,'Внедорожник');
 const player=new THREE.Group();const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.42,.85,3,6),mat(0x176f9a));torso.position.y=1.25;player.add(torso);const head=new THREE.Mesh(new THREE.SphereGeometry(.34,10,8),mat(0xd5a47e));head.position.y=2.05;player.add(head);const legs=[];for(let x of [-.2,.2]){let l=new THREE.Mesh(new THREE.BoxGeometry(.22,.8,.25),mat(0x202c3b));l.position.set(x,.45,0);player.add(l);legs.push(l)}scene.add(player);player.position.set(data.position?.x||0,0,data.position?.z||12);
@@ -60,7 +80,7 @@ if(type==='garage'){title='ГАРАЖ';html='<p>Твой транспорт:</p>
 if(type==='tasks'){title='ЗАДАНИЯ';let ts=[['Первый заработок','Выполни 1 работу',jobs>=1,100],['Горожанин','Выполни 5 работ',jobs>=5,300],['Исследователь','Открой карту',completed.includes('map'),100],['Коллекционер','Купи предмет в магазине',completed.includes('buy'),150]];html=ts.map((t,i)=>row(t[0],t[1],t[2]?'<b>✓ ГОТОВО</b>':'<span class="muted">Награда '+t[3]+' см</span>')).join('')}
 if(type==='work'){title='РАБОТА';html='<p>Выбери подработку в Душанбе. За каждую работу начисляются сомони и опыт.</p>'+[['Курьер','Доставка посылок',180],['Таксист','Перевозка пассажиров',220],['Уборка города','Помощь городу',150]].map(t=>row(t[0],t[1],'<button onclick="doWork('+t[2]+')">НАЧАТЬ</button>')).join('')}
 if(type==='shop'){title='МАГАЗИН';html='<p>Покупки за игровые сомони.</p>'+[['🥤 Напиток',50,'item'],['🍔 Бургер',90,'item'],['🚗 Хэтчбек',900,'car'],['🏎 Спорткар',2200,'car'],['🚕 Такси',1200,'car'],['🚙 Внедорожник',2800,'car']].map(t=>row(t[0],'Цена: '+t[1]+' сомони','<button onclick="buy(\''+t[0]+'\','+t[1]+',\''+t[2]+'\')">КУПИТЬ</button>')).join('')}
-if(type==='map'){title='КАРТА ДУШАНБЕ';html='<p>📍 Центральная площадь — центр города</p><p>🏢 Деловой район — офисы и работа</p><p>🌳 Парковая зона — отдых</p><p>🚘 Автостоянка — автомобили</p><p class="muted">Карта открывает обзор районов прототипа. Город будет расширяться в следующих обновлениях.</p>';completed.includes('map')||completed.push('map');save()}
+if(type==='map'){title='КАРТА ДУШАНБЕ';html='<p>📍 Район Исмоили Сомони</p><p>🛣 Проспект Рудаки — центральная магистраль</p><p>🏛 Центральная площадь и памятник</p><p>🇹🇯 Флагшток и городская прогулочная зона</p><p>🏢 Современный деловой квартал</p><p class="muted">Это художественная игровая реконструкция центра Душанбе, а не точная геодезическая карта.</p>';completed.includes('map')||completed.push('map');save()}
 if(type==='weather'){title='ПОГОДА И ВРЕМЯ';html='<p>Текущая погода: <b>'+weather+'</b></p><div class="grid">'+['Ясно','Облачно','Дождь','Ночь'].map(w=>'<button onclick="setWeather(\''+w+'\')">'+w+'</button>').join('')+'</div><p class="muted">Погода меняет освещение и атмосферу города.</p>'}
 $('modalTitle').textContent=title;$('modalBody').innerHTML=html;$('modal').style.display='flex'}
 window.openPanel=openPanel;
