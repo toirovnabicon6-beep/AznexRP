@@ -1012,13 +1012,13 @@ if(inCar){
  if(Math.abs(carSpeed)<.08)carSpeed=0;
  if(Math.abs(carSpeed)>.15){fuel=Math.max(0,fuel-Math.abs(carSpeed)*dt*.00072);inCar.rotation.y-=inputX*1.65*dt*(carSpeed>=0?1:-1);let nx=inCar.position.x-Math.sin(inCar.rotation.y)*carSpeed*dt,nz=inCar.position.z-Math.cos(inCar.rotation.y)*carSpeed*dt;if(!blockedAt(nx,nz,1.55,inCar)){inCar.position.x=nx;inCar.position.z=nz}else{carSpeed=0;toast('Столкновение! Путь перекрыт');}}
  $('speedValue').textContent=Math.round(Math.abs(carSpeed)*3.6);$('fuelValue').textContent='⛽ '+Math.floor(fuel)+'%';$('fuelValue').style.color=fuel<20?'#ff7777':'#8df0b0';
-}else if(l>.05){let nx=player.position.x+x*6*dt,nz=player.position.z+z*6*dt;if(!blockedAt(nx,player.position.z,.62))player.position.x=nx;if(!blockedAt(player.position.x,nz,.62))player.position.z=nz;player.rotation.y=Math.atan2(x,z)}
+}else if(l>.05){let nx=player.position.x+x*6*dt,nz=player.position.z+z*6*dt;if(!blockedAt(nx,player.position.z,.62))player.position.x=nx;if(!blockedAt(player.position.x,nz,.62))player.position.z=nz;player.rotation.y=Math.atan2(-x,-z)}
 let target=inCar||player;target.position.x=THREE.MathUtils.clamp(target.position.x,-9000,9000);target.position.z=THREE.MathUtils.clamp(target.position.z,-9000,9000);
  if(!inCar){const moving=l>.05;legs.forEach((a,i)=>a.rotation.x=moving?Math.sin(t*.009+i*Math.PI)*.58:0);playerModel.arms.forEach((a,i)=>a.rotation.x=moving?-Math.sin(t*.009+i*Math.PI)*.38:0);}
  // NPC прогуливаются по небольшим локальным маршрутам, не телепортируясь по карте.
  for(const n of npcs){const phase=t*.00022*n.speed+n.phase;const nx=n.origin.x+Math.cos(phase)*n.range,nz=n.origin.z+Math.sin(phase*.83)*n.range;
   const dx=nx-n.model.group.position.x,dz=nz-n.model.group.position.z,dist=Math.hypot(dx,dz);
-  if(dist>.02){n.model.group.position.x+=dx*Math.min(1,dt*.55);n.model.group.position.z+=dz*Math.min(1,dt*.55);n.model.group.rotation.y=Math.atan2(dx,dz);}
+  if(dist>.02){n.model.group.position.x+=dx*Math.min(1,dt*.55);n.model.group.position.z+=dz*Math.min(1,dt*.55);n.model.group.rotation.y=Math.atan2(-dx,-dz);}
   const step=Math.sin(t*.006*n.speed+n.phase)*.42;n.model.legs.forEach((a,i)=>a.rotation.x=step*(i===0?1:-1));n.model.arms.forEach((a,i)=>a.rotation.x=-step*(i===0?1:-1)*.65);
  }
  let f=target.position;let camOffset=new THREE.Vector3(Math.sin(cameraYaw)*Math.cos(cameraPitch)*cameraDistance,Math.sin(cameraPitch)*cameraDistance,Math.cos(cameraYaw)*Math.cos(cameraPitch)*cameraDistance);camera.position.lerp(new THREE.Vector3(f.x+camOffset.x,f.y+camOffset.y,f.z+camOffset.z),.12);camera.lookAt(f.x,f.y+1,f.z);renderer.render(scene,camera)}
