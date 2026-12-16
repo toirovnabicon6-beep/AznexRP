@@ -184,7 +184,68 @@ function addNationalMuseum3D(){
  addBuildingSign(g,'НАЦИОНАЛЬНЫЙ МУЗЕЙ',0,13.5,25.35,30,4.8,'front');
  addCollider(p.x,p.z,41,29,'national-museum');
 }
-addLibrary3D();addParliament3D();addOperaTheatre3D();addNationalMuseum3D();
+
+function addWritersUnion3D(){
+ const p=geoToWorld(38.58376,68.783918),g=new THREE.Group();g.position.set(p.x,0,p.z);scene.add(g);
+ // Союз писателей: советский модернизм, ступенчатые горизонтальные объёмы и глубокие оконные ленты.
+ lmBox(g,0,.7,0,52,1.4,34,lmStone);
+ lmBox(g,0,6.5,0,44,11,28,lmStone);
+ lmBox(g,0,13,0,35,2,24,lmRoof);
+ lmBox(g,-5,10,1,25,7,24,lmWhite);
+ lmBox(g,12,9,-1,14,8,25,lmStone);
+ for(let floor=0;floor<3;floor++)for(let i=0;i<12;i++){
+  const x=-19+i*3.45;
+  lmBox(g,x,3.3+floor*3.15,14.12,2.45,1.55,.18,lmGlass);
+ }
+ for(let i=0;i<7;i++){
+  const x=-17+i*5.6;
+  lmBox(g,x,7.2,14.32,.22,8.2,.22,lmGold);
+ }
+ lmBox(g,0,1.1,19,23,1.1,7,lmStone);
+ addBuildingSign(g,'СОЮЗ ПИСАТЕЛЕЙ ТАДЖИКИСТАНА',0,9.1,14.35,32,4.2,'front');
+ // Небольшая площадка и стилизованная скульптурная группа у сада.
+ const pl=new THREE.Mesh(new THREE.CylinderGeometry(4.8,5.2,.45,20),lmStone);pl.position.set(-31,.25,8);g.add(pl);
+ for(const x of [-32.2,-29.8]){
+  const bust=new THREE.Mesh(new THREE.SphereGeometry(.62,12,10),lmGold);bust.position.set(x,2.25,8);g.add(bust);
+  lmBox(g,x,1.05,8,1.25,1.7,.85,lmStone);
+ }
+ addCollider(p.x,p.z,29,20,'writers-union');
+}
+function addRohatTeahouse3D(){
+ const p=geoToWorld(38.5778,68.7898),g=new THREE.Group();g.position.set(p.x,0,p.z);scene.add(g);
+ // Чойхонаи «Роҳат»: традиционная чайхана с открытой колоннадой и высоким резным навесом.
+ lmBox(g,0,.45,0,42,.9,30,lmStone);
+ lmBox(g,0,4.2,0,34,7.2,22,lmWhite);
+ lmBox(g,0,8.1,0,39,.9,27,lmGold);
+ // Открытые аркады по периметру.
+ for(let x=-15;x<=15;x+=5){
+  const c=new THREE.Mesh(new THREE.CylinderGeometry(.32,.42,6.2,10),lmGold);
+  c.position.set(x,3.6,11.4);g.add(c);
+  const c2=c.clone();c2.position.z=-11.4;g.add(c2);
+ }
+ for(let z=-8;z<=8;z+=5){
+  const c=new THREE.Mesh(new THREE.CylinderGeometry(.32,.42,6.2,10),lmGold);
+  c.position.set(-17,3.6,z);g.add(c);
+  const c2=c.clone();c2.position.x=17;g.add(c2);
+ }
+ // Двускатная крыша с декоративными торцами.
+ const roofShape=new THREE.Shape();roofShape.moveTo(-21,0);roofShape.lineTo(21,0);roofShape.lineTo(0,5.5);roofShape.closePath();
+ const roof=new THREE.Mesh(new THREE.ExtrudeGeometry(roofShape,{depth:29,bevelEnabled:false}),lmRoof);
+ roof.position.set(0,8.55,-14.5);g.add(roof);
+ lmBox(g,0,8.8,0,34,.35,23,lmGold);
+ // Орнаментальные панели фасада.
+ for(let i=0;i<9;i++){
+  const x=-16+i*4;
+  const panel=lmBox(g,x,5.1,11.62,2.1,1.8,.16,lmGold);
+  panel.material=lmGold;
+  lmBox(g,x,5.1,11.74,1.45,1.15,.08,lmDark);
+ }
+ lmBox(g,0,1,17,22,1,7,lmStone);
+ addBuildingSign(g,'ЧОЙХОНАИ «РОҲАТ»',0,7.15,11.9,23,3.8,'front');
+ addCollider(p.x,p.z,23,18,'rohat-teahouse');
+}
+
+addLibrary3D();addParliament3D();addOperaTheatre3D();addNationalMuseum3D();addWritersUnion3D();addRohatTeahouse3D();
 // Площадь Дусти и объёмная 3D-реконструкция памятника Исмоили Сомони.
 // Это процедурная игровая модель из геометрии Three.js, не фотография и не плоский billboard.
 const plaza=new THREE.Mesh(new THREE.PlaneGeometry(52,42),mat(0xc9c4b7));
