@@ -118,7 +118,8 @@ function addLibrary3D(){
  for(const x of [-31,-23,23,31]){const c=new THREE.Mesh(new THREE.CylinderGeometry(.48,.62,18,10),lmGold);c.position.set(x,9,-23.2);g.add(c);}
  for(let floor=0;floor<5;floor++)for(let i=0;i<13;i++)lmBox(g,-30+i*5,4+floor*3.6,-23.15,2.15,1.8,.18,lmGlass);
  for(const side of [-1,1])for(let floor=0;floor<6;floor++)for(let i=0;i<6;i++)lmBox(g,side*38.12,3.5+floor*3.5,-17+i*6,.16,1.8,2.4,lmGlass);
- lmBox(g,0,.45,-31,34,.9,13,lmStone);lmBox(g,0,1.1,-27,27,.45,8,lmWhite);lmBox(g,0,3.1,-23.05,9,5.8,.28,lmDark);\n addBuildingSign(g,'НАЦИОНАЛЬНАЯ БИБЛИОТЕКА',0,8.2,-23.35,28,4.8,'back');
+ lmBox(g,0,.45,-31,34,.9,13,lmStone);lmBox(g,0,1.1,-27,27,.45,8,lmWhite);lmBox(g,0,3.1,-23.05,9,5.8,.28,lmDark);
+ addBuildingSign(g,'НАЦИОНАЛЬНАЯ БИБЛИОТЕКА',0,8.2,-23.35,28,4.8,'back');
  addCollider(p.x,p.z,40,30,'national-library');
 }
 function addParliament3D(){
@@ -128,7 +129,9 @@ function addParliament3D(){
  lmBox(g,0,12,-19,30,8,10,lmWhite);lmBox(g,0,17,-19,24,2,10,lmGold);
  for(let i=0;i<9;i++){const c=new THREE.Mesh(new THREE.CylinderGeometry(.38,.52,10,10),lmWhite);c.position.set(-25+i*6.25,5,-18.4);g.add(c);}
  for(let floor=0;floor<4;floor++)for(let i=0;i<11;i++){const x=-31+i*6.2;lmBox(g,x,3+floor*3.4,-18.12,2.2,1.7,.16,lmGlass);lmBox(g,x,3+floor*3.4,18.12,2.2,1.7,.16,lmGlass);}
- lmBox(g,0,.5,-25,32,1,12,lmStone);\n addBuildingSign(g,'МАДЖЛИСИ ОЛИ',0,13,-18.65,25,4.8,'back');\n addCollider(p.x,p.z,38,22,'supreme-assembly');
+ lmBox(g,0,.5,-25,32,1,12,lmStone);
+ addBuildingSign(g,'МАДЖЛИСИ ОЛИ',0,13,-18.65,25,4.8,'back');
+ addCollider(p.x,p.z,38,22,'supreme-assembly');
 }
 function addOperaTheatre3D(){
  const p=geoToWorld(38.56869,68.79492),g=new THREE.Group();g.position.set(p.x,0,p.z);scene.add(g);
@@ -153,7 +156,8 @@ function addOperaTheatre3D(){
   const x=-29+i*4.85;
   lmBox(g,x,3.3+floor*3.2,17.2,1.7,1.7,.16,lmGlass);
  }
- lmBox(g,0,1.2,27,28,1.2,9,lmStone);\n addBuildingSign(g,'ТЕАТР ИМ. АЙНИ',0,13.2,20.15,25,4.8,'front');
+ lmBox(g,0,1.2,27,28,1.2,9,lmStone);
+ addBuildingSign(g,'ТЕАТР ИМ. АЙНИ',0,13.2,20.15,25,4.8,'front');
  addCollider(p.x,p.z,38,24,'ayni-opera');
 }
 function addNationalMuseum3D(){
@@ -176,7 +180,8 @@ function addNationalMuseum3D(){
   const x=-30+i*5;
   lmBox(g,x,3.3+floor*3.5,22.15,2.1,1.9,.18,lmGlass);
  }
- lmBox(g,0,1.1,31,34,1.1,10,lmStone);\n addBuildingSign(g,'НАЦИОНАЛЬНЫЙ МУЗЕЙ',0,13.5,25.35,30,4.8,'front');
+ lmBox(g,0,1.1,31,34,1.1,10,lmStone);
+ addBuildingSign(g,'НАЦИОНАЛЬНЫЙ МУЗЕЙ',0,13.5,25.35,30,4.8,'front');
  addCollider(p.x,p.z,41,29,'national-museum');
 }
 addLibrary3D();addParliament3D();addOperaTheatre3D();addNationalMuseum3D();
