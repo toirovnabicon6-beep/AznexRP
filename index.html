@@ -77,6 +77,43 @@ function addOSMTileLayer(zoom,layerY){
 addOSMTileLayer(16,-.075);
 addOSMTileLayer(17,-.045);
 $('mapAttribution').textContent='Загрузка карты Душанбе · © OpenStreetMap contributors';
+// Реальные ориентиры центрального Душанбе: позиции привязаны к координатам OSM.
+const lmStone=new THREE.MeshStandardMaterial({color:0xd9d3c7,roughness:.82});
+const lmWhite=new THREE.MeshStandardMaterial({color:0xe7e3d9,roughness:.78});
+const lmRoof=new THREE.MeshStandardMaterial({color:0x777c80,roughness:.9});
+const lmGlass=new THREE.MeshStandardMaterial({color:0x42677a,roughness:.28,metalness:.16});
+const lmDark=new THREE.MeshStandardMaterial({color:0x263a45,roughness:.4});
+const lmGold=new THREE.MeshStandardMaterial({color:0xb99b62,metalness:.42,roughness:.42});
+function geoToWorld(lat,lon){
+ const lat0=OSM_CENTER.lat*Math.PI/180;
+ return {x:(lon-OSM_CENTER.lon)*111319.49*Math.cos(lat0),z:OSM_CENTER.worldZ-(lat-OSM_CENTER.lat)*111319.49};
+}
+function lmBox(parent,x,y,z,w,h,d,material){
+ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);parent.add(m);return m;
+}
+function addLibrary3D(){
+ const p=geoToWorld(38.57319,68.78366),g=new THREE.Group();g.position.set(p.x,0,p.z);scene.add(g);
+ // Национальная библиотека: симметричный многоэтажный общественный комплекс.
+ lmBox(g,0,11,0,76,22,46,lmWhite);lmBox(g,0,22,0,68,2.2,42,lmRoof);
+ lmBox(g,0,16,-24,42,10,12,lmStone);lmBox(g,0,23,-24,34,3,13,lmWhite);
+ lmBox(g,-24,14,0,23,28,40,lmWhite);lmBox(g,24,14,0,23,28,40,lmWhite);
+ lmBox(g,0,27,0,34,8,27,lmWhite);lmBox(g,0,31,0,27,1.2,20,lmGold);
+ for(const x of [-31,-23,23,31]){const c=new THREE.Mesh(new THREE.CylinderGeometry(.48,.62,18,10),lmGold);c.position.set(x,9,-23.2);g.add(c);}
+ for(let floor=0;floor<5;floor++)for(let i=0;i<13;i++)lmBox(g,-30+i*5,4+floor*3.6,-23.15,2.15,1.8,.18,lmGlass);
+ for(const side of [-1,1])for(let floor=0;floor<6;floor++)for(let i=0;i<6;i++)lmBox(g,side*38.12,3.5+floor*3.5,-17+i*6,.16,1.8,2.4,lmGlass);
+ lmBox(g,0,.45,-31,34,.9,13,lmStone);lmBox(g,0,1.1,-27,27,.45,8,lmWhite);lmBox(g,0,3.1,-23.05,9,5.8,.28,lmDark);
+ addCollider(p.x,p.z,40,30,'national-library');
+}
+function addParliament3D(){
+ const p=geoToWorld(38.57365,68.78795),g=new THREE.Group();g.position.set(p.x,0,p.z);scene.add(g);
+ // Здание Маджлиси Оли: центральный корпус, парадный фасад и колоннада.
+ lmBox(g,0,8,0,72,16,36,lmStone);lmBox(g,0,16,0,66,1.2,33,lmRoof);
+ lmBox(g,0,12,-19,30,8,10,lmWhite);lmBox(g,0,17,-19,24,2,10,lmGold);
+ for(let i=0;i<9;i++){const c=new THREE.Mesh(new THREE.CylinderGeometry(.38,.52,10,10),lmWhite);c.position.set(-25+i*6.25,5,-18.4);g.add(c);}
+ for(let floor=0;floor<4;floor++)for(let i=0;i<11;i++){const x=-31+i*6.2;lmBox(g,x,3+floor*3.4,-18.12,2.2,1.7,.16,lmGlass);lmBox(g,x,3+floor*3.4,18.12,2.2,1.7,.16,lmGlass);}
+ lmBox(g,0,.5,-25,32,1,12,lmStone);addCollider(p.x,p.z,38,22,'supreme-assembly');
+}
+addLibrary3D();addParliament3D();
 // Площадь Дусти и объёмная 3D-реконструкция памятника Исмоили Сомони.
 // Это процедурная игровая модель из геометрии Three.js, не фотография и не плоский billboard.
 const plaza=new THREE.Mesh(new THREE.PlaneGeometry(52,42),mat(0xc9c4b7));
