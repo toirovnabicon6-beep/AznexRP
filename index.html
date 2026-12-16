@@ -31,8 +31,8 @@ let money=data.money||2500,nick=data.nick||'Гражданин',xp=data.xp||0,le
 function save(){data={money,nick,xp,level,jobs,inventory,cars:carsOwned,skin,weather,completed,spawnVersion:1,position:{x:player.position.x,z:player.position.z}};localStorage.setItem('aznex_save',JSON.stringify(data));$('money').textContent=money;$('nick').textContent=nick;$('level').textContent='Уровень '+level+' · '+xp+' XP'}
 function toast(t){let e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(window._toast);window._toast=setTimeout(()=>e.style.display='none',2200)}
 function addXP(n){xp+=n;while(xp>=level*100){xp-=level*100;level++;toast('Новый уровень: '+level+'!')}save()}
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x91b8c9);scene.fog=new THREE.Fog(0x91b8c9,1400,3200);
-const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,5000);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x91b8c9);scene.fog=new THREE.Fog(0x91b8c9,9000,22000);
+const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,26000);
 let cameraYaw=Math.PI,cameraPitch=.52,cameraDistance=22,cameraDrag=false,lastCamX=0,lastCamY=0;const cameraCanvasTarget=()=>{};
 const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));renderer.setSize(innerWidth,innerHeight);root.appendChild(renderer.domElement);
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;const hemi=new THREE.HemisphereLight(0xd9efff,0x53604b,2.1);scene.add(hemi);const sun=new THREE.DirectionalLight(0xffedcf,2.3);sun.position.set(-30,55,25);scene.add(sun);
@@ -48,17 +48,17 @@ function cube(x,y,z,sx,sy,sz,color){let m=new THREE.Mesh(new THREE.BoxGeometry(s
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(240,240),mat(0x829078));ground.rotation.x=-Math.PI/2;ground.position.y=-.08;ground.visible=false;scene.add(ground);
 // Ручная статическая 3D-сцена центрального Душанбе. Никаких запросов к Overpass/API.
 // Реальная картографическая подложка Душанбе. 3D-здания будем обводить по видимым контурам кварталов.
-const cityGround=new THREE.Mesh(new THREE.PlaneGeometry(2400,2400),new THREE.MeshBasicMaterial({color:0x777f73}));
+const cityGround=new THREE.Mesh(new THREE.PlaneGeometry(18000,18000),new THREE.MeshBasicMaterial({color:0x777f73}));
 cityGround.rotation.x=-Math.PI/2;cityGround.position.set(0,-.12,0);scene.add(cityGround);
 const OSM_CENTER={lat:38.57393,lon:68.78536,worldX:0,worldZ:-27};
 const osmLoader=new THREE.TextureLoader();osmLoader.setCrossOrigin('anonymous');
 let osmLoaded=0,osmFailed=0,osmFailureToast=false;
-function addOSMTileLayer(zoom,layerY){
+function addOSMTileLayer(zoom,layerY,radius){
  const n=2**zoom,latRad=OSM_CENTER.lat*Math.PI/180;
  const tx=(OSM_CENTER.lon+180)/360*n;
  const ty=(1-Math.asinh(Math.tan(latRad))/Math.PI)/2*n;
  const tileMeters=40075016.686*Math.cos(latRad)/n;
- for(let dx=-3;dx<=3;dx++)for(let dy=-3;dy<=3;dy++){
+ for(let dx=-radius;dx<=radius;dx++)for(let dy=-radius;dy<=radius;dy++){
   const ix=Math.floor(tx)+dx,iy=Math.floor(ty)+dy;
   const url='https://tile.openstreetmap.org/'+zoom+'/'+ix+'/'+iy+'.png';
   osmLoader.load(url,texture=>{
@@ -74,8 +74,9 @@ function addOSMTileLayer(zoom,layerY){
   });
  }
 }
-addOSMTileLayer(16,-.075);
-addOSMTileLayer(17,-.045);
+// Панорама Душанбе: низкий масштаб покрывает весь город, детальный — центр.
+addOSMTileLayer(14,-.075,3);
+addOSMTileLayer(16,-.045,2);
 $('mapAttribution').textContent='Загрузка карты Душанбе · © OpenStreetMap contributors';
 // Реальные ориентиры центрального Душанбе: позиции привязаны к координатам OSM.
 const lmStone=new THREE.MeshStandardMaterial({color:0xd9d3c7,roughness:.82});
@@ -756,7 +757,7 @@ if(inCar){
  if(Math.abs(carSpeed)>.15){inCar.rotation.y-=inputX*1.65*dt*(carSpeed>=0?1:-1);let nx=inCar.position.x-Math.sin(inCar.rotation.y)*carSpeed*dt,nz=inCar.position.z-Math.cos(inCar.rotation.y)*carSpeed*dt;if(!blockedAt(nx,nz,1.55,inCar)){inCar.position.x=nx;inCar.position.z=nz}else{carSpeed=0;toast('Столкновение! Путь перекрыт');}}
  $('speedValue').textContent=Math.round(Math.abs(carSpeed)*3.6);
 }else if(l>.05){let nx=player.position.x+x*6*dt,nz=player.position.z+z*6*dt;if(!blockedAt(nx,player.position.z,.62))player.position.x=nx;if(!blockedAt(player.position.x,nz,.62))player.position.z=nz;player.rotation.y=Math.atan2(x,z)}
-let target=inCar||player;target.position.x=THREE.MathUtils.clamp(target.position.x,-7600,7600);target.position.z=THREE.MathUtils.clamp(target.position.z,-7600,7600);if(!inCar)legs.forEach((a,i)=>a.rotation.x=Math.sin(t*.012+i*Math.PI)*.45);let f=target.position;let camOffset=new THREE.Vector3(Math.sin(cameraYaw)*Math.cos(cameraPitch)*cameraDistance,Math.sin(cameraPitch)*cameraDistance,Math.cos(cameraYaw)*Math.cos(cameraPitch)*cameraDistance);camera.position.lerp(new THREE.Vector3(f.x+camOffset.x,f.y+camOffset.y,f.z+camOffset.z),.12);camera.lookAt(f.x,f.y+1,f.z);renderer.render(scene,camera)}
+let target=inCar||player;target.position.x=THREE.MathUtils.clamp(target.position.x,-9000,9000);target.position.z=THREE.MathUtils.clamp(target.position.z,-9000,9000);if(!inCar)legs.forEach((a,i)=>a.rotation.x=Math.sin(t*.012+i*Math.PI)*.45);let f=target.position;let camOffset=new THREE.Vector3(Math.sin(cameraYaw)*Math.cos(cameraPitch)*cameraDistance,Math.sin(cameraPitch)*cameraDistance,Math.cos(cameraYaw)*Math.cos(cameraPitch)*cameraDistance);camera.position.lerp(new THREE.Vector3(f.x+camOffset.x,f.y+camOffset.y,f.z+camOffset.z),.12);camera.lookAt(f.x,f.y+1,f.z);renderer.render(scene,camera)}
 requestAnimationFrame(animate);addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});$('name').value=nick;$('money').textContent=money;$('nick').textContent=nick;$('level').textContent='Уровень '+level+' · '+xp+' XP';$('carName').textContent='Пешком';if(skin!=='Синий')window.setSkin(skin);
 })();
 </script></body></html>
