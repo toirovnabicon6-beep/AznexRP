@@ -31,11 +31,14 @@ let money=data.money||2500,nick=data.nick||'Гражданин',xp=data.xp||0,le
 function save(){data={money,nick,xp,level,jobs,inventory,cars:carsOwned,skin,weather,completed,spawnVersion:1,position:{x:player.position.x,z:player.position.z}};localStorage.setItem('aznex_save',JSON.stringify(data));$('money').textContent=money;$('nick').textContent=nick;$('level').textContent='Уровень '+level+' · '+xp+' XP'}
 function toast(t){let e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(window._toast);window._toast=setTimeout(()=>e.style.display='none',2200)}
 function addXP(n){xp+=n;while(xp>=level*100){xp-=level*100;level++;toast('Новый уровень: '+level+'!')}save()}
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x91b8c9);scene.fog=new THREE.Fog(0x91b8c9,9000,22000);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9fc4d7);scene.fog=new THREE.Fog(0x9fc4d7,10500,23500);
 const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,26000);
 let cameraYaw=Math.PI,cameraPitch=.52,cameraDistance=22,cameraDrag=false,lastCamX=0,lastCamY=0;const cameraCanvasTarget=()=>{};
-const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));renderer.setSize(innerWidth,innerHeight);root.appendChild(renderer.domElement);
-renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;const hemi=new THREE.HemisphereLight(0xd9efff,0x53604b,2.1);scene.add(hemi);const sun=new THREE.DirectionalLight(0xffedcf,2.3);sun.position.set(-30,55,25);scene.add(sun);
+const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance',precision:'mediump'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));renderer.setSize(innerWidth,innerHeight);root.appendChild(renderer.domElement);
+renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.04;renderer.sortObjects=true;
+const hemi=new THREE.HemisphereLight(0xdceeff,0x5a604b,1.85);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xffedcf,2.05);sun.position.set(-420,780,260);scene.add(sun);
+const fillLight=new THREE.DirectionalLight(0xa8cfff,.42);fillLight.position.set(360,180,-420);scene.add(fillLight);
 const mat=c=>new THREE.MeshStandardMaterial({color:c,roughness:.9});
 const colliders=[];
 function addCollider(x,z,hx,hz,type='obstacle'){colliders.push({x,z,hx,hz,type});}
@@ -48,8 +51,14 @@ function cube(x,y,z,sx,sy,sz,color){let m=new THREE.Mesh(new THREE.BoxGeometry(s
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(240,240),mat(0x829078));ground.rotation.x=-Math.PI/2;ground.position.y=-.08;ground.visible=false;scene.add(ground);
 // Ручная статическая 3D-сцена центрального Душанбе. Никаких запросов к Overpass/API.
 // Реальная картографическая подложка Душанбе. 3D-здания будем обводить по видимым контурам кварталов.
-const cityGround=new THREE.Mesh(new THREE.PlaneGeometry(18000,18000),new THREE.MeshBasicMaterial({color:0x777f73}));
-cityGround.rotation.x=-Math.PI/2;cityGround.position.set(0,-.12,0);scene.add(cityGround);
+// Ненавязчивая бесшовная фактура земли вместо однотонной заливки.
+const groundCanvas=document.createElement('canvas');groundCanvas.width=256;groundCanvas.height=256;
+const groundCtx=groundCanvas.getContext('2d'),groundPixels=groundCtx.createImageData(256,256);
+let groundSeed=90210;for(let i=0;i<groundPixels.data.length;i+=4){groundSeed=(groundSeed*1664525+1013904223)>>>0;const n=((groundSeed>>>24)&255)-128;groundPixels.data[i]=116+n*.12;groundPixels.data[i+1]=126+n*.13;groundPixels.data[i+2]=105+n*.11;groundPixels.data[i+3]=255;}
+groundCtx.putImageData(groundPixels,0,0);
+const groundTexture=new THREE.CanvasTexture(groundCanvas);groundTexture.wrapS=groundTexture.wrapT=THREE.RepeatWrapping;groundTexture.repeat.set(72,72);groundTexture.colorSpace=THREE.SRGBColorSpace;groundTexture.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
+const cityGround=new THREE.Mesh(new THREE.PlaneGeometry(18000,18000),new THREE.MeshStandardMaterial({map:groundTexture,color:0xc2c8b8,roughness:1}));
+cityGround.rotation.x=-Math.PI/2;cityGround.position.set(0,-.12,0);cityGround.receiveShadow=false;scene.add(cityGround);
 const OSM_CENTER={lat:38.57393,lon:68.78536,worldX:0,worldZ:-27};
 const osmLoader=new THREE.TextureLoader();osmLoader.setCrossOrigin('anonymous');
 let osmLoaded=0,osmFailed=0,osmFailureToast=false;
