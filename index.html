@@ -818,8 +818,75 @@ addCollider(0,-27,7.2,4.6,'monument');
 // Условные декорации удалены: основу городской географии теперь даёт OpenStreetMap.
 const cars=[];function makeCar(x,z,color,name){let g=new THREE.Group();let body=new THREE.Mesh(new THREE.BoxGeometry(2.2,.8,4),mat(color));body.position.y=.8;g.add(body);let cab=new THREE.Mesh(new THREE.BoxGeometry(1.65,.75,2),mat(0x9cb9c7));cab.position.set(0,1.48,-.15);g.add(cab);for(let wx of [-1.12,1.12])for(let wz of [-1.25,1.25]){let w=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.22,10),mat(0x17191c));w.rotation.z=Math.PI/2;w.position.set(wx,.45,wz);g.add(w)}g.position.set(x,0,z);g.userData.name=name;scene.add(g);cars.push(g);return g}
 makeCar(3,15,0x2479b7,'Седан');makeCar(-22,4,0xb8bfc5,'Хэтчбек');makeCar(34,-12,0x9a2929,'Спорткар');makeCar(-35,-34,0xd3a52b,'Такси');makeCar(55,48,0xeeeeee,'Внедорожник');
-const player=new THREE.Group();const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.42,.85,3,6),mat(0x176f9a));torso.position.y=1.25;player.add(torso);const head=new THREE.Mesh(new THREE.SphereGeometry(.34,10,8),mat(0xd5a47e));head.position.y=2.05;player.add(head);const legs=[];for(let x of [-.2,.2]){let l=new THREE.Mesh(new THREE.BoxGeometry(.22,.8,.25),mat(0x202c3b));l.position.set(x,.45,0);player.add(l);legs.push(l)}scene.add(player);if(!data.spawnVersion){data.position={x:-10,z:-52};data.spawnVersion=1;localStorage.setItem('aznex_save',JSON.stringify({...data,position:{x:-10,z:-52},spawnVersion:1}));}
+// Детализированная низкополигональная модель человека: одежда, обувь, лицо и подвижные суставы.
+function makeHuman(shirtColor,pantsColor,skinColor,hairColor){
+ const g=new THREE.Group();
+ const cloth=new THREE.MeshStandardMaterial({color:shirtColor,roughness:.88});
+ const pants=new THREE.MeshStandardMaterial({color:pantsColor,roughness:.92});
+ const skin=new THREE.MeshStandardMaterial({color:skinColor,roughness:.92});
+ const hair=new THREE.MeshStandardMaterial({color:hairColor,roughness:1});
+ const shoe=new THREE.MeshStandardMaterial({color:0x202326,roughness:.95});
+ const detail=new THREE.MeshStandardMaterial({color:0x292b2d,roughness:.8});
+ const sphere=(geo,matr,x,y,z)=>{const m=new THREE.Mesh(geo,matr);m.position.set(x,y,z);g.add(m);return m};
+ // Таз и корпус с небольшим сужением к плечам.
+ sphere(new THREE.CapsuleGeometry(.29,.42,4,8),cloth,0,1.18,0);
+ sphere(new THREE.BoxGeometry(.55,.17,.29),cloth,0,1.48,0);
+ // Шея и голова.
+ sphere(new THREE.CylinderGeometry(.09,.105,.16,8),skin,0,1.62,0);
+ sphere(new THREE.SphereGeometry(.235,12,10),skin,0,1.91,0);
+ // Волосы и затылок.
+ sphere(new THREE.SphereGeometry(.242,12,8,0,Math.PI*2,0,Math.PI*.55),hair,0,2.015,-.018);
+ sphere(new THREE.BoxGeometry(.36,.12,.28),hair,0,1.82,-.045);
+ // Уши, глаза, нос и брови на передней стороне персонажа (-Z).
+ for(const x of [-.235,.235])sphere(new THREE.SphereGeometry(.055,7,6),skin,x,1.91,0);
+ for(const x of [-.082,.082]){
+  sphere(new THREE.SphereGeometry(.025,6,5),detail,x,1.94,-.205);
+  sphere(new THREE.BoxGeometry(.065,.018,.025),hair,x,1.99,-.207);
+ }
+ sphere(new THREE.ConeGeometry(.045,.11,6),skin,0,1.88,-.225).rotation.x=-Math.PI/2;
+ // Руки с вращением от плеч.
+ const arms=[];
+ for(const side of [-1,1]){
+  const arm=new THREE.Group();arm.position.set(side*.34,1.43,0);g.add(arm);
+  const upper=new THREE.Mesh(new THREE.CapsuleGeometry(.095,.34,3,7),cloth);upper.position.y=-.22;arm.add(upper);
+  const fore=new THREE.Mesh(new THREE.CapsuleGeometry(.075,.29,3,7),skin);fore.position.set(0,-.52,-.005);arm.add(fore);
+  const hand=new THREE.Mesh(new THREE.SphereGeometry(.085,7,6),skin);hand.position.set(0,-.7,-.01);arm.add(hand);
+  arms.push(arm);
+ }
+ // Ноги закреплены в тазобедренных суставах.
+ const legs=[];
+ for(const side of [-1,1]){
+  const leg=new THREE.Group();leg.position.set(side*.145,.88,0);g.add(leg);
+  const thigh=new THREE.Mesh(new THREE.CapsuleGeometry(.115,.34,3,7),pants);thigh.position.y=-.19;leg.add(thigh);
+  const shin=new THREE.Mesh(new THREE.CapsuleGeometry(.09,.32,3,7),pants);shin.position.y=-.53;leg.add(shin);
+  const foot=new THREE.Mesh(new THREE.BoxGeometry(.19,.12,.34),shoe);foot.position.set(0,-.73,-.075);leg.add(foot);
+  legs.push(leg);
+ }
+ return {group:g,shirt:cloth,legs,arms};
+}
+const playerModel=makeHuman(0x176f9a,0x202c3b,0xd5a47e,0x29221d);
+const player=playerModel.group,torso=playerModel.shirt,legs=playerModel.legs;
+scene.add(player);
+if(!data.spawnVersion){data.position={x:-10,z:-52};data.spawnVersion=1;localStorage.setItem('aznex_save',JSON.stringify({...data,position:{x:-10,z:-52},spawnVersion:1}));}
 player.position.set(data.position?.x??-10,0,data.position?.z??-52);
+ // Горожане Душанбе: пешеходы с разной одеждой и собственными маршрутами.
+ const npcs=[];
+ const npcLooks=[
+  [0x426b82,0x303b49,0xc99069,0x211d19],[0x8b493d,0x242b32,0xd8aa82,0x34251c],
+  [0x55714d,0x34343a,0xc58c65,0x171717],[0xaaa18e,0x303b48,0xe0b58e,0x5a4535],
+  [0x354c70,0x4b4036,0xb77e58,0x201a18],[0x7a7771,0x252b31,0xd3a07a,0x39302a]
+ ];
+ let npcSeed=44821;const npcRand=()=>{npcSeed=(npcSeed*1664525+1013904223)>>>0;return npcSeed/4294967296};
+ for(let i=0;i<16;i++){
+  const look=npcLooks[i%npcLooks.length],model=makeHuman(...look);
+  const angle=npcRand()*Math.PI*2,radius=22+npcRand()*95;
+  const centerX=(i%4-1.5)*34,centerZ=(Math.floor(i/4)-1.5)*32;
+  model.group.position.set(centerX+Math.cos(angle)*radius*.35,0,centerZ+Math.sin(angle)*radius*.35);
+  model.group.rotation.y=angle;scene.add(model.group);
+  npcs.push({model,origin:model.group.position.clone(),phase:npcRand()*Math.PI*2,
+   speed:.45+npcRand()*.35,range:5+npcRand()*9,angle});
+ }
+
 let inCar=null;let carSpeed=0,throttle=false,braking=false;const dir={x:0,y:0};let joy=false;const stick=$('stick'),nub=$('nub');
 function joyMove(e){let r=stick.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),len=Math.hypot(dx,dy),max=42;if(len>max){dx*=max/len;dy*=max/len}nub.style.transform='translate('+dx+'px,'+dy+'px)';dir.x=dx/max;dir.y=dy/max}
 stick.addEventListener('pointerdown',e=>{joy=true;stick.setPointerCapture(e.pointerId);joyMove(e)});stick.addEventListener('pointermove',e=>{if(joy)joyMove(e)});function joyEnd(){joy=false;dir.x=dir.y=0;nub.style.transform=''}stick.addEventListener('pointerup',joyEnd);stick.addEventListener('pointercancel',joyEnd);
@@ -840,7 +907,7 @@ if(type==='map'){title='КАРТА ДУШАНБЕ';html='<p>📍 Район Ис
 if(type==='weather'){title='ПОГОДА И ВРЕМЯ';html='<p>Текущая погода: <b>'+weather+'</b></p><div class="grid">'+['Ясно','Облачно','Дождь','Ночь'].map(w=>'<button onclick="setWeather(\''+w+'\')">'+w+'</button>').join('')+'</div><p class="muted">Погода меняет освещение и атмосферу города.</p>'}
 $('modalTitle').textContent=title;$('modalBody').innerHTML=html;$('modal').style.display='flex'}
 window.openPanel=openPanel;
-window.setSkin=s=>{skin=s;let colors={'Синий':0x176f9a,'Красный':0xa83232,'Зелёный':0x287a4b,'Фиолетовый':0x7447a8};torso.material.color.setHex(colors[s]);if(!data.ownedSkins.includes(s))data.ownedSkins.push(s);save();openPanel('profile');toast('Образ изменён')};
+window.setSkin=s=>{skin=s;let colors={'Синий':0x176f9a,'Красный':0xa83232,'Зелёный':0x287a4b,'Фиолетовый':0x7447a8};torso.color.setHex(colors[s]);if(!data.ownedSkins.includes(s))data.ownedSkins.push(s);save();openPanel('profile');toast('Образ изменён')};
 window.useItem=i=>{let item=inventory[i];if(item.includes('Напиток')||item.includes('Бургер')){inventory.splice(i,1);toast('Использовано: '+item)}else toast('Предмет сохранён в инвентаре');save();openPanel('inventory')};
 window.doWork=n=>{money+=n;jobs++;addXP(25);completed.push('work');save();toast('Работа выполнена! +'+n+' сомони');openPanel('work')};
 window.buy=(name,cost,type)=>{if(money<cost){toast('Недостаточно сомони');return}money-=cost;if(type==='car'){let clean=name.replace(/^[^ ]+ /,'');if(!carsOwned.includes(clean))carsOwned.push(clean);else{toast('Уже есть в гараже');money+=cost;return}}else inventory.push(name);completed.push('buy');save();toast('Покупка успешна!');openPanel('shop')};
@@ -856,7 +923,15 @@ if(inCar){
  if(Math.abs(carSpeed)>.15){inCar.rotation.y-=inputX*1.65*dt*(carSpeed>=0?1:-1);let nx=inCar.position.x-Math.sin(inCar.rotation.y)*carSpeed*dt,nz=inCar.position.z-Math.cos(inCar.rotation.y)*carSpeed*dt;if(!blockedAt(nx,nz,1.55,inCar)){inCar.position.x=nx;inCar.position.z=nz}else{carSpeed=0;toast('Столкновение! Путь перекрыт');}}
  $('speedValue').textContent=Math.round(Math.abs(carSpeed)*3.6);
 }else if(l>.05){let nx=player.position.x+x*6*dt,nz=player.position.z+z*6*dt;if(!blockedAt(nx,player.position.z,.62))player.position.x=nx;if(!blockedAt(player.position.x,nz,.62))player.position.z=nz;player.rotation.y=Math.atan2(x,z)}
-let target=inCar||player;target.position.x=THREE.MathUtils.clamp(target.position.x,-9000,9000);target.position.z=THREE.MathUtils.clamp(target.position.z,-9000,9000);if(!inCar)legs.forEach((a,i)=>a.rotation.x=Math.sin(t*.012+i*Math.PI)*.45);let f=target.position;let camOffset=new THREE.Vector3(Math.sin(cameraYaw)*Math.cos(cameraPitch)*cameraDistance,Math.sin(cameraPitch)*cameraDistance,Math.cos(cameraYaw)*Math.cos(cameraPitch)*cameraDistance);camera.position.lerp(new THREE.Vector3(f.x+camOffset.x,f.y+camOffset.y,f.z+camOffset.z),.12);camera.lookAt(f.x,f.y+1,f.z);renderer.render(scene,camera)}
+let target=inCar||player;target.position.x=THREE.MathUtils.clamp(target.position.x,-9000,9000);target.position.z=THREE.MathUtils.clamp(target.position.z,-9000,9000);
+ if(!inCar){const moving=l>.05;legs.forEach((a,i)=>a.rotation.x=moving?Math.sin(t*.009+i*Math.PI)*.58:0);playerModel.arms.forEach((a,i)=>a.rotation.x=moving?-Math.sin(t*.009+i*Math.PI)*.38:0);}
+ // NPC прогуливаются по небольшим локальным маршрутам, не телепортируясь по карте.
+ for(const n of npcs){const phase=t*.00022*n.speed+n.phase;const nx=n.origin.x+Math.cos(phase)*n.range,nz=n.origin.z+Math.sin(phase*.83)*n.range;
+  const dx=nx-n.model.group.position.x,dz=nz-n.model.group.position.z,dist=Math.hypot(dx,dz);
+  if(dist>.02){n.model.group.position.x+=dx*Math.min(1,dt*.55);n.model.group.position.z+=dz*Math.min(1,dt*.55);n.model.group.rotation.y=Math.atan2(dx,dz);}
+  const step=Math.sin(t*.006*n.speed+n.phase)*.42;n.model.legs.forEach((a,i)=>a.rotation.x=step*(i===0?1:-1));n.model.arms.forEach((a,i)=>a.rotation.x=-step*(i===0?1:-1)*.65);
+ }
+ let f=target.position;let camOffset=new THREE.Vector3(Math.sin(cameraYaw)*Math.cos(cameraPitch)*cameraDistance,Math.sin(cameraPitch)*cameraDistance,Math.cos(cameraYaw)*Math.cos(cameraPitch)*cameraDistance);camera.position.lerp(new THREE.Vector3(f.x+camOffset.x,f.y+camOffset.y,f.z+camOffset.z),.12);camera.lookAt(f.x,f.y+1,f.z);renderer.render(scene,camera)}
 requestAnimationFrame(animate);addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});$('name').value=nick;$('money').textContent=money;$('nick').textContent=nick;$('level').textContent='Уровень '+level+' · '+xp+' XP';$('carName').textContent='Пешком';if(skin!=='Синий')window.setSkin(skin);
 })();
 </script></body></html>
