@@ -44,6 +44,18 @@ const road=mat(0x303740),sidewalk=mat(0xbab8ad),lineMat=mat(0xf0e4b2),windowMat=
 function roadH(z,width=13){let p=new THREE.Mesh(new THREE.PlaneGeometry(220,width),road);p.rotation.x=-Math.PI/2;p.position.set(0,.006,z);scene.add(p);let sw1=new THREE.Mesh(new THREE.PlaneGeometry(220,3),sidewalk);sw1.rotation.x=-Math.PI/2;sw1.position.set(0,.016,z-width/2-1.5);scene.add(sw1);let sw2=sw1.clone();sw2.position.z=z+width/2+1.5;scene.add(sw2);for(let x=-104;x<108;x+=9)cube(x,.025,z,3.6,.025,.13,0xf0df9b)}
 function roadV(x,width=13){let p=new THREE.Mesh(new THREE.PlaneGeometry(width,220),road);p.rotation.x=-Math.PI/2;p.position.set(x,.006,0);scene.add(p);let sw1=new THREE.Mesh(new THREE.PlaneGeometry(3,220),sidewalk);sw1.rotation.x=-Math.PI/2;sw1.position.set(x-width/2-1.5,.016,0);scene.add(sw1);let sw2=sw1.clone();sw2.position.x=x+width/2+1.5;scene.add(sw2);for(let z=-104;z<108;z+=9)cube(x,.025,z,.13,.025,3.6,0xf0df9b)}
 roadH(-63,14);roadV(-52,14);roadV(70,12);roadH(32,12);
+// Второстепенные улицы и связки кварталов.
+roadH(-100,10);roadH(76,10);roadV(-105,10);roadV(105,10);
+// Разметка пешеходных переходов на крупных перекрёстках.
+function crosswalk(cx,cz,vertical=false){
+ for(let n=-4;n<=4;n++){
+  if(vertical){cube(cx+n*.72,.035,cz-10,.42,.035,3.8,0xe9e7df);cube(cx+n*.72,.035,cz+10,.42,.035,3.8,0xe9e7df)}
+  else{cube(cx-10,.035,cz+n*.72,3.8,.035,.42,0xe9e7df);cube(cx+10,.035,cz+n*.72,3.8,.035,.42,0xe9e7df)}
+ }
+}
+for(let ix of [-52,70])for(let iz of [-63,32]){crosswalk(ix,iz,true);crosswalk(ix,iz,false)}
+for(let ix of [-105,105])for(let iz of [-100,76]){crosswalk(ix,iz,true);crosswalk(ix,iz,false)}
+
 function tree(x,z,scale=1){cube(x,.9*scale,z,.22*scale,1.8*scale,.22*scale,0x6b4a32);let crown=new THREE.Mesh(new THREE.SphereGeometry(1.25*scale,9,7),mat(0x39734d));crown.position.set(x,2.25*scale,z);scene.add(crown);let crown2=new THREE.Mesh(new THREE.SphereGeometry(.8*scale,8,6),mat(0x4b8758));crown2.position.set(x+.35*scale,2.65*scale,z-.2*scale);scene.add(crown2)}
 function lamp(x,z){cube(x,2.3,z,.13,4.6,.13,0x333b42);cube(x,4.55,z,.75,.12,.18,0x39444b);let bulb=new THREE.Mesh(new THREE.SphereGeometry(.18,8,6),new THREE.MeshBasicMaterial({color:0xffe7a3}));bulb.position.set(x+.28,4.48,z);scene.add(bulb)}
 function building(cx,cz,w,d,h,color){cube(cx,-.015,cz,w+1,.16,d+1,0xb7b3a8);cube(cx,h/2,cz,w,h,d,color);cube(cx,h+.12,cz,w+.25,.24,d+.25,0x777d80);for(let y=2.1;y<h-1;y+=2.5){for(let x=-w/2+1.1;x<w/2-0.4;x+=2.2){cube(cx+x,y,cz+d/2+.035,1.05,1.25,.09,0x526b78);cube(cx+x,y,cz+d/2+.09,.82,.98,.035,0x91bdca)}}cube(cx,h*.55,cz-d/2-.06,w*.48,h*.72,.12,darkGlass.color.getHex())}
@@ -119,7 +131,7 @@ const cars=[];function makeCar(x,z,color,name){let g=new THREE.Group();let body=
 makeCar(3,15,0x2479b7,'Седан');makeCar(-22,4,0xb8bfc5,'Хэтчбек');makeCar(34,-12,0x9a2929,'Спорткар');makeCar(-35,-34,0xd3a52b,'Такси');makeCar(55,48,0xeeeeee,'Внедорожник');
 const player=new THREE.Group();const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.42,.85,3,6),mat(0x176f9a));torso.position.y=1.25;player.add(torso);const head=new THREE.Mesh(new THREE.SphereGeometry(.34,10,8),mat(0xd5a47e));head.position.y=2.05;player.add(head);const legs=[];for(let x of [-.2,.2]){let l=new THREE.Mesh(new THREE.BoxGeometry(.22,.8,.25),mat(0x202c3b));l.position.set(x,.45,0);player.add(l);legs.push(l)}scene.add(player);player.position.set(data.position?.x||0,0,data.position?.z||12);
 let inCar=null;let carSpeed=0,throttle=false,braking=false;const dir={x:0,y:0};let joy=false;const stick=$('stick'),nub=$('nub');
-function joyMove(e){let r=stick.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),len=Math.hypot(dx,dy),max=42;if(len>max){dx*=max/len;dy*=max/len}nub.style.transform='translate('+dx+'px,'+dy+'px)';dir.x=-dx/max;dir.y=dy/max}
+function joyMove(e){let r=stick.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),len=Math.hypot(dx,dy),max=42;if(len>max){dx*=max/len;dy*=max/len}nub.style.transform='translate('+dx+'px,'+dy+'px)';dir.x=dx/max;dir.y=dy/max}
 stick.addEventListener('pointerdown',e=>{joy=true;stick.setPointerCapture(e.pointerId);joyMove(e)});stick.addEventListener('pointermove',e=>{if(joy)joyMove(e)});function joyEnd(){joy=false;dir.x=dir.y=0;nub.style.transform=''}stick.addEventListener('pointerup',joyEnd);stick.addEventListener('pointercancel',joyEnd);
 // Перетаскивание пальцем по игровому полю вращает камеру вокруг персонажа.
 renderer.domElement.addEventListener('pointerdown',e=>{cameraDrag=true;lastCamX=e.clientX;lastCamY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId)});renderer.domElement.addEventListener('pointermove',e=>{if(!cameraDrag)return;let dx=e.clientX-lastCamX,dy=e.clientY-lastCamY;lastCamX=e.clientX;lastCamY=e.clientY;cameraYaw-=dx*.006;cameraPitch=THREE.MathUtils.clamp(cameraPitch+dy*.004,.16,1.15)});const cameraDragEnd=()=>cameraDrag=false;renderer.domElement.addEventListener('pointerup',cameraDragEnd);renderer.domElement.addEventListener('pointercancel',cameraDragEnd);
@@ -146,12 +158,12 @@ window.spawnCar=name=>{let c=cars.find(x=>x.userData.name===name);if(!c){toast('
 window.setWeather=w=>{weather=w;if(w==='Ночь'){scene.background.set(0x101a35);scene.fog.color.set(0x101a35);hemi.intensity=.55;sun.intensity=.35}else if(w==='Облачно'){scene.background.set(0x71808c);scene.fog.color.set(0x71808c);hemi.intensity=1.3;sun.intensity=.8}else if(w==='Дождь'){scene.background.set(0x526574);scene.fog.color.set(0x526574);hemi.intensity=1;sun.intensity=.65}else{scene.background.set(0x91b8c9);scene.fog.color.set(0x91b8c9);hemi.intensity=2;sun.intensity=2}save();openPanel('weather')};
 $('saveBtn').onclick=()=>{save();toast('Прогресс сохранён на устройстве')};
 function pedal(id,key){let b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);if(key==='gas')throttle=true;else braking=true});const end=()=>{if(key==='gas')throttle=false;else braking=false};b.addEventListener('pointerup',end);b.addEventListener('pointercancel',end);b.addEventListener('lostpointercapture',end)}pedal('gas','gas');pedal('brake','brake');
-let last=0;function animate(t){requestAnimationFrame(animate);let dt=Math.min((t-last)/1000,.04);last=t;let x=dir.x+(keys.d?1:0)-(keys.a?1:0),z=dir.y+(keys.s?1:0)-(keys.w?1:0),l=Math.hypot(x,z);if(l>1){x/=l;z/=l}
+let last=0;function animate(t){requestAnimationFrame(animate);let dt=Math.min((t-last)/1000,.04);last=t;let inputX=dir.x+(keys.d?1:0)-(keys.a?1:0),inputY=dir.y+(keys.s?1:0)-(keys.w?1:0),l=Math.hypot(inputX,inputY);if(l>1){inputX/=l;inputY/=l}let x=Math.cos(cameraYaw)*inputX+Math.sin(cameraYaw)*inputY,z=-Math.sin(cameraYaw)*inputX+Math.cos(cameraYaw)*inputY;
 if(inCar){
  if(throttle)carSpeed=Math.min(carSpeed+22*dt,34);else if(!braking)carSpeed*=Math.pow(.985,dt*60);
  if(braking)carSpeed=Math.max(0,carSpeed-38*dt);
  if(Math.abs(carSpeed)<.08)carSpeed=0;
- if(Math.abs(carSpeed)>.15){inCar.rotation.y+=x*1.65*dt*(carSpeed>=0?1:-1);inCar.position.x-=Math.sin(inCar.rotation.y)*carSpeed*dt;inCar.position.z-=Math.cos(inCar.rotation.y)*carSpeed*dt}
+ if(Math.abs(carSpeed)>.15){inCar.rotation.y-=inputX*1.65*dt*(carSpeed>=0?1:-1);inCar.position.x-=Math.sin(inCar.rotation.y)*carSpeed*dt;inCar.position.z-=Math.cos(inCar.rotation.y)*carSpeed*dt}
  $('speedValue').textContent=Math.round(Math.abs(carSpeed)*3.6);
 }else if(l>.05){player.position.x+=x*6*dt;player.position.z+=z*6*dt;player.rotation.y=Math.atan2(x,z)}
 let target=inCar||player;target.position.x=THREE.MathUtils.clamp(target.position.x,-100,100);target.position.z=THREE.MathUtils.clamp(target.position.z,-100,100);if(!inCar)legs.forEach((a,i)=>a.rotation.x=Math.sin(t*.012+i*Math.PI)*.45);let f=target.position;let camOffset=new THREE.Vector3(Math.sin(cameraYaw)*Math.cos(cameraPitch)*cameraDistance,Math.sin(cameraPitch)*cameraDistance,Math.cos(cameraYaw)*Math.cos(cameraPitch)*cameraDistance);camera.position.lerp(new THREE.Vector3(f.x+camOffset.x,f.y+camOffset.y,f.z+camOffset.z),.12);camera.lookAt(f.x,f.y+1,f.z);renderer.render(scene,camera)}
