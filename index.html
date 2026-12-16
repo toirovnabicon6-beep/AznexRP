@@ -58,7 +58,7 @@ function addOSMTileLayer(zoom,layerY){
  const tx=(OSM_CENTER.lon+180)/360*n;
  const ty=(1-Math.asinh(Math.tan(latRad))/Math.PI)/2*n;
  const tileMeters=40075016.686*Math.cos(latRad)/n;
- for(let dx=-2;dx<2;dx++)for(let dy=-2;dy<2;dy++){
+ for(let dx=-3;dx<=3;dx++)for(let dy=-3;dy<=3;dy++){
   const ix=Math.floor(tx)+dx,iy=Math.floor(ty)+dy;
   const url='https://tile.openstreetmap.org/'+zoom+'/'+ix+'/'+iy+'.png';
   osmLoader.load(url,texture=>{
@@ -95,17 +95,17 @@ function lmBox(parent,x,y,z,w,h,d,material){
 function addBuildingSign(parent,text,x,y,z,w,h,face='front'){
  const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=256;
  const c=canvas.getContext('2d');
- c.fillStyle='#102536';c.fillRect(0,0,1024,256);
- c.strokeStyle='#d2ad68';c.lineWidth=12;c.strokeRect(9,9,1006,238);
- c.fillStyle='#f4e8cf';c.textAlign='center';c.textBaseline='middle';
+ c.fillStyle='#26343c';c.fillRect(0,0,1024,256);
+ c.strokeStyle='#89959b';c.lineWidth=10;c.strokeRect(9,9,1006,238);
+ c.fillStyle='#f1f3f2';c.textAlign='center';c.textBaseline='middle';
  const lines=text.split('|');
  if(lines.length===1){c.font='bold 76px Arial';c.fillText(lines[0],512,132,940);}
  else{c.font='bold 62px Arial';c.fillText(lines[0],512,91,940);c.font='bold 48px Arial';c.fillText(lines[1],512,174,940);}
  const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;
  const sign=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide,toneMapped:false}));
  sign.position.set(x,y,z);if(face==='back')sign.rotation.y=Math.PI;parent.add(sign);
- const frame=new THREE.Mesh(new THREE.BoxGeometry(w+.45,h+.4,.22),lmGold);
- frame.position.set(x,y,z+(face==='back'?.12:-.12));parent.add(frame);sign.position.z+=face==='back'?.245:-.245;
+ const frame=new THREE.Mesh(new THREE.BoxGeometry(w+.35,h+.3,.18),new THREE.MeshStandardMaterial({color:0x56616a,roughness:.82}));
+ frame.position.set(x,y,z+(face==='back'?.1:-.1));parent.add(frame);sign.position.z+=face==='back'?.205:-.205;
  return sign;
 }
 function addLibrary3D(){
@@ -245,6 +245,117 @@ function addRohatTeahouse3D(){
  addCollider(p.x,p.z,23,18,'rohat-teahouse');
 }
 
+
+
+function addPalaceOfNation3D(){
+ const p=geoToWorld(38.57611,68.77861),g=new THREE.Group();g.position.set(p.x,0,p.z);scene.add(g);
+ const cream=new THREE.MeshStandardMaterial({color:0xe2dfd5,roughness:.82});
+ const stone2=new THREE.MeshStandardMaterial({color:0xbfc3c0,roughness:.88});
+ const glass2=new THREE.MeshStandardMaterial({color:0x536b75,roughness:.32});
+ lmBox(g,0,.65,0,100,1.3,70,stone2);
+ lmBox(g,0,12,0,82,22,54,cream);
+ lmBox(g,0,23,-3,58,3,43,stone2);
+ lmBox(g,0,18,27,42,13,10,cream);
+ for(let i=0;i<13;i++){
+  const x=-36+i*6;
+  const c=new THREE.Mesh(new THREE.CylinderGeometry(.62,.78,13,12),cream);c.position.set(x,7.2,24);g.add(c);
+ }
+ for(let floor=0;floor<4;floor++)for(let i=0;i<17;i++){
+  const x=-38+i*4.75;
+  lmBox(g,x,4+floor*4.1,27.1,2.25,2.25,.18,glass2);
+ }
+ const dome=new THREE.Mesh(new THREE.SphereGeometry(1,24,16),stone2);dome.position.set(0,25,0);dome.scale.set(13,5,10);g.add(dome);
+ lmBox(g,0,30,0,20,1.2,16,cream);
+ addBuildingSign(g,'ҚАСРИ МИЛЛАТ',0,15,32.25,24,3.6,'front');
+ addCollider(p.x,p.z,52,38,'palace-of-nation');
+}
+function addFlagpoleParkLandmark3D(){
+ const p=geoToWorld(38.57905,68.78026),g=new THREE.Group();g.position.set(p.x,0,p.z);scene.add(g);
+ const pale=new THREE.MeshStandardMaterial({color:0xd4d2c9,roughness:.9});
+ const poleMat=new THREE.MeshStandardMaterial({color:0xd5d8d8,metalness:.35,roughness:.35});
+ const base=new THREE.Mesh(new THREE.CylinderGeometry(18,21,1.2,32),pale);base.position.y=.6;g.add(base);
+ const podium=new THREE.Mesh(new THREE.CylinderGeometry(8,10,3.5,24),pale);podium.position.y=2.8;g.add(podium);
+ const pole=new THREE.Mesh(new THREE.CylinderGeometry(.42,.72,165,16),poleMat);pole.position.y=85;g.add(pole);
+ const flag=new THREE.Mesh(new THREE.PlaneGeometry(12,6),new THREE.MeshStandardMaterial({color:0xffffff,side:THREE.DoubleSide,roughness:.8}));
+ flag.position.set(6,158,0);g.add(flag);
+ lmBox(g,0,1.2,0,35,.6,35,pale);
+ addCollider(p.x,p.z,20,20,'flagpole-base');
+}
+function addIndependenceTower3D(){
+ const p=geoToWorld(38.591275,68.782354),g=new THREE.Group();g.position.set(p.x,0,p.z);scene.add(g);
+ const white=new THREE.MeshStandardMaterial({color:0xe1ded4,roughness:.78});
+ const grey=new THREE.MeshStandardMaterial({color:0x9da6a7,roughness:.8});
+ lmBox(g,0,.7,0,66,1.4,58,grey);
+ lmBox(g,0,5,0,42,8,36,white);
+ lmBox(g,0,10,0,30,2,27,grey);
+ const shaft=new THREE.Mesh(new THREE.CylinderGeometry(3.8,6.5,43,8),white);shaft.position.y=32;g.add(shaft);
+ const crown=new THREE.Mesh(new THREE.CylinderGeometry(7.5,4.0,8,8),white);crown.position.y=57;g.add(crown);
+ const needle=new THREE.Mesh(new THREE.CylinderGeometry(.35,1.4,23,8),grey);needle.position.y=72;g.add(needle);
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(6.3,.5,8,16),grey);ring.rotation.x=Math.PI/2;ring.position.y=53;g.add(ring);
+ addBuildingSign(g,'МАЙДОНИ ИСТИҚЛОЛ',0,4.5,18.2,28,3.2,'front');
+ addCollider(p.x,p.z,36,32,'independence-square');
+}
+function addKokhiNavruz3D(){
+ const p=geoToWorld(38.58266,68.76873),g=new THREE.Group();g.position.set(p.x,0,p.z);scene.add(g);
+ const ivory=new THREE.MeshStandardMaterial({color:0xe2d5bd,roughness:.82});
+ const terracotta=new THREE.MeshStandardMaterial({color:0x8f5542,roughness:.85});
+ const blue=new THREE.MeshStandardMaterial({color:0x416b78,roughness:.45});
+ lmBox(g,0,.6,0,104,1.2,72,ivory);
+ lmBox(g,0,8,0,88,14,58,ivory);
+ lmBox(g,0,16,0,78,2,50,terracotta);
+ lmBox(g,-28,12,0,25,22,48,ivory);lmBox(g,28,12,0,25,22,48,ivory);
+ lmBox(g,0,13,30,46,12,5,terracotta);
+ for(let i=0;i<11;i++){
+  const x=-34+i*6.8;
+  const arch=new THREE.Mesh(new THREE.CylinderGeometry(.45,.55,10,12),ivory);arch.position.set(x,5.4,28);g.add(arch);
+  lmBox(g,x,5.3,28.7,2.4,3.2,.18,blue);
+ }
+ for(const x of [-30,-15,0,15,30]){
+  const dome=new THREE.Mesh(new THREE.SphereGeometry(1,20,12),terracotta);dome.position.set(x,20,0);dome.scale.set(7,3.2,7);g.add(dome);
+  const fin=new THREE.Mesh(new THREE.ConeGeometry(.8,3,8),ivory);fin.position.set(x,23.3,0);g.add(fin);
+ }
+ lmBox(g,0,24,-2,46,2,28,ivory);
+ addBuildingSign(g,'КОХИ НАВРӮЗ',0,13.5,32.7,26,3.5,'front');
+ addCollider(p.x,p.z,55,40,'kokhi-navruz');
+}
+function addIsmailiCentre3D(){
+ const p=geoToWorld(38.58521,68.7634),g=new THREE.Group();g.position.set(p.x,0,p.z);scene.add(g);
+ const ivory=new THREE.MeshStandardMaterial({color:0xe5e0d1,roughness:.75});
+ const stone2=new THREE.MeshStandardMaterial({color:0x9eaa9e,roughness:.85});
+ const glass2=new THREE.MeshStandardMaterial({color:0x49636b,roughness:.32});
+ lmBox(g,0,.7,0,70,1.4,58,stone2);
+ lmBox(g,0,9,0,56,16,44,ivory);
+ lmBox(g,0,18,0,44,3,34,stone2);
+ for(let i=0;i<8;i++){
+  const x=-22+i*6.3;
+  lmBox(g,x,7,22.15,2.8,7,.18,glass2);
+  lmBox(g,x,7,-22.15,2.8,7,.18,glass2);
+ }
+ const dome=new THREE.Mesh(new THREE.SphereGeometry(1,24,16),ivory);dome.position.y=23;dome.scale.set(12,6,12);g.add(dome);
+ const lantern=new THREE.Mesh(new THREE.CylinderGeometry(2.4,3.2,4,12),stone2);lantern.position.y=29;g.add(lantern);
+ for(const x of [-27,27]){
+  const min=new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.7,25,12),ivory);min.position.set(x,13,0);g.add(min);
+  const cap=new THREE.Mesh(new THREE.ConeGeometry(2.1,4,12),stone2);cap.position.set(x,27.5,0);g.add(cap);
+ }
+ addBuildingSign(g,'ИСМАИЛИТСКИЙ ЦЕНТР',0,10,22.25,28,3.4,'front');
+ addCollider(p.x,p.z,38,32,'ismaili-centre');
+}
+function addKokhiBorbad3D(){
+ const p=geoToWorld(38.582897,68.762301),g=new THREE.Group();g.position.set(p.x,0,p.z);scene.add(g);
+ const concrete=new THREE.MeshStandardMaterial({color:0xb9b7ae,roughness:.94});
+ const dark=new THREE.MeshStandardMaterial({color:0x354c59,roughness:.4});
+ lmBox(g,0,.7,0,92,1.4,62,concrete);
+ lmBox(g,0,12,0,78,22,48,concrete);
+ lmBox(g,0,23,0,62,2,42,dark);
+ lmBox(g,0,8,25,64,14,4,concrete);
+ for(let i=0;i<16;i++){
+  const x=-34+i*4.5;
+  lmBox(g,x,8.5,27.1,2.4,8,.18,dark);
+ }
+ lmBox(g,0,25,-3,34,2,24,concrete);
+ addBuildingSign(g,'КОХИ БОРБАД',0,14,24.9,26,3.5,'front');
+ addCollider(p.x,p.z,48,34,'kokhi-borbad');
+}
 
 function addResidentialBlock(lat,lon,w,d,floors,variant=0){
  const p=geoToWorld(lat,lon),g=new THREE.Group();g.position.set(p.x,0,p.z);scene.add(g);
@@ -403,7 +514,7 @@ function addRoadNetwork(){
 }
 addRoadNetwork();
 
-addLibrary3D();addParliament3D();addOperaTheatre3D();addNationalMuseum3D();addWritersUnion3D();addRohatTeahouse3D();addMonumentDistrictAndSadbargHomes();
+addLibrary3D();addParliament3D();addOperaTheatre3D();addNationalMuseum3D();addWritersUnion3D();addRohatTeahouse3D();addMonumentDistrictAndSadbargHomes();addPalaceOfNation3D();addFlagpoleParkLandmark3D();addIndependenceTower3D();addKokhiNavruz3D();addIsmailiCentre3D();addKokhiBorbad3D();
 // Площадь Дусти и объёмная 3D-реконструкция памятника Исмоили Сомони.
 // Это процедурная игровая модель из геометрии Three.js, не фотография и не плоский billboard.
 const plaza=new THREE.Mesh(new THREE.PlaneGeometry(52,42),mat(0xc9c4b7));
