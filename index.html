@@ -17,8 +17,8 @@
 <div id="game"></div><div id="mapAttribution">Карта © участники OpenStreetMap</div>
 <div id="top"><div class="panel"><div id="brand">AZNEX RP <span style="font-size:9px;color:#fff">2.0</span></div><div id="nick">Гражданин</div><div id="level">Уровень 1 · 0 XP</div></div><div class="panel" id="stats">💵 <b id="money">2500</b> сомони<br>📍 Душанбе · И. Сомони<br>🚗 <span id="carName">Пешком</span></div></div>
 <div id="hudBtns"><button onclick="openPanel('profile')">👤 Профиль</button><button onclick="openPanel('inventory')">🎒 Инвентарь</button><button onclick="openPanel('garage')">🚘 Гараж</button><button onclick="openPanel('tasks')">📋 Задания</button></div>
-<div id="controls"><div id="stick"><div id="nub"></div></div><div id="actions"><button id="carBtn">🚗 АВТО</button><button onclick="openPanel('work')">💼 РАБОТА</button><button onclick="openPanel('map')">🗺 КАРТА</button><button onclick="openPanel('shop')">🛒 МАГАЗИН</button><button onclick="openPanel('weather')">🌦 ПОГОДА</button><button id="saveBtn">💾 SAVE</button></div></div>
-<div id="speedometer"><div id="speedValue">0</div><small>КМ/Ч</small></div><div id="pedals"><button id="brake">ТОРМОЗ</button><button id="gas">ГАЗ</button></div><div id="toast"></div>
+<div id="controls"><div id="stick"><div id="nub"></div></div><div id="actions"><button id="carBtn">🚗 АВТО</button><button onclick="openPanel('work')">💼 РАБОТА</button><button onclick="openPanel('map')">🗺 КАРТА</button><button onclick="openPanel('shop')">🛒 МАГАЗИН</button><button onclick="openPanel('weather')">🌦 ПОГОДА</button><button id="saveBtn">💾 SAVE</button><button id="interactBtn">⛽ ВЗАИМ.</button></div></div>
+<div id="speedometer"><div id="speedValue">0</div><small>КМ/Ч</small><div id="fuelValue" style="margin-top:5px;color:#8df0b0;font-size:12px">⛽ 100%</div></div><div id="pedals"><button id="brake">ТОРМОЗ</button><button id="gas">ГАЗ</button></div><div id="toast"></div>
 <div id="menu"><div id="box"><h1>AZNEX RP</h1><p>Добро пожаловать в Душанбе.<br>Твой город. Твоя история.</p><input id="name" maxlength="18" placeholder="Игровой ник"><button id="start" class="primary" type="button" onclick="document.getElementById('menu').style.display='none'">ВОЙТИ В ГОРОД</button><p>Версия 2.0 · Прогресс сохраняется на устройстве</p></div></div>
 <div id="modal"><div id="modalCard"><h2 id="modalTitle">Меню</h2><div id="modalBody"></div><button style="width:100%;margin-top:14px" onclick="closePanel()">ЗАКРЫТЬ</button></div></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
@@ -27,8 +27,8 @@
 const $=id=>document.getElementById(id), root=$('game');
 const defaults={money:2500,nick:'Гражданин',xp:0,level:1,jobs:0,inventory:['📱 Телефон','🥪 Перекус'],cars:['Седан'],ownedSkins:['Синий'],skin:'Синий',weather:'Ясно',completed:[],position:{x:0,z:12}};
 let data;try{data={...defaults,...JSON.parse(localStorage.getItem('aznex_save')||'{}')}}catch(e){data={...defaults}}
-let money=data.money||2500,nick=data.nick||'Гражданин',xp=data.xp||0,level=data.level||1,jobs=data.jobs||0,inventory=data.inventory||defaults.inventory,carsOwned=data.cars||['Седан'],skin=data.skin||'Синий',weather=data.weather||'Ясно',completed=data.completed||[];
-function save(){data={money,nick,xp,level,jobs,inventory,cars:carsOwned,skin,weather,completed,spawnVersion:1,position:{x:player.position.x,z:player.position.z}};localStorage.setItem('aznex_save',JSON.stringify(data));$('money').textContent=money;$('nick').textContent=nick;$('level').textContent='Уровень '+level+' · '+xp+' XP'}
+let fuel=Number.isFinite(data.fuel)?data.fuel:100;let money=data.money||2500,nick=data.nick||'Гражданин',xp=data.xp||0,level=data.level||1,jobs=data.jobs||0,inventory=data.inventory||defaults.inventory,carsOwned=data.cars||['Седан'],skin=data.skin||'Синий',weather=data.weather||'Ясно',completed=data.completed||[];
+function save(){data={money,nick,xp,level,jobs,inventory,cars:carsOwned,skin,weather,completed,fuel,spawnVersion:1,position:{x:player.position.x,z:player.position.z}};localStorage.setItem('aznex_save',JSON.stringify(data));$('money').textContent=money;$('nick').textContent=nick;$('level').textContent='Уровень '+level+' · '+xp+' XP'}
 function toast(t){let e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(window._toast);window._toast=setTimeout(()=>e.style.display='none',2200)}
 function addXP(n){xp+=n;while(xp>=level*100){xp-=level*100;level++;toast('Новый уровень: '+level+'!')}save()}
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9fc4d7);scene.fog=new THREE.Fog(0x9fc4d7,10500,23500);
@@ -817,6 +817,26 @@ monumentLion(-5.2,-23.6,1);monumentLion(5.2,-23.6,-1);
 addCollider(0,-27,7.2,4.6,'monument');
 // Условные декорации удалены: основу городской географии теперь даёт OpenStreetMap.
 const cars=[];function makeCar(x,z,color,name){let g=new THREE.Group();let body=new THREE.Mesh(new THREE.BoxGeometry(2.2,.8,4),mat(color));body.position.y=.8;g.add(body);let cab=new THREE.Mesh(new THREE.BoxGeometry(1.65,.75,2),mat(0x9cb9c7));cab.position.set(0,1.48,-.15);g.add(cab);for(let wx of [-1.12,1.12])for(let wz of [-1.25,1.25]){let w=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.22,10),mat(0x17191c));w.rotation.z=Math.PI/2;w.position.set(wx,.45,wz);g.add(w)}g.position.set(x,0,z);g.userData.name=name;scene.add(g);cars.push(g);return g}
+// Небольшая АЗС с навесом, колонками и вывеской.
+function addFuelStation(x,z){
+ const g=new THREE.Group();
+ const base=new THREE.Mesh(new THREE.BoxGeometry(25,.18,18),mat(0x555b60));base.position.y=.05;g.add(base);
+ const canopy=new THREE.Mesh(new THREE.BoxGeometry(22,.55,12),mat(0xe8e8e2));canopy.position.set(0,4.1,0);g.add(canopy);
+ const redStripe=new THREE.Mesh(new THREE.BoxGeometry(22,.18,12.05),mat(0xb83232));redStripe.position.set(0,3.78,0);g.add(redStripe);
+ for(const px of [-9,9])for(const pz of [-4.5,4.5]){const col=new THREE.Mesh(new THREE.BoxGeometry(.35,4,.35),mat(0xd7d9dc));col.position.set(px,2,pz);g.add(col);}
+ for(const pz of [-3,3]){
+  const pump=new THREE.Group();
+  const pedestal=new THREE.Mesh(new THREE.BoxGeometry(1.05,1.7,.8),mat(0xe7e9e9));pedestal.position.y=.9;pump.add(pedestal);
+  const screen=new THREE.Mesh(new THREE.BoxGeometry(.72,.36,.04),mat(0x142b38));screen.position.set(0,1.25,.42);pump.add(screen);
+  const hose=new THREE.Mesh(new THREE.TorusGeometry(.34,.045,6,12,Math.PI),mat(0x202326));hose.position.set(.48,.9,.2);hose.rotation.z=Math.PI/2;pump.add(hose);
+  pump.position.set(pz===-3?-4:4,0,pz);g.add(pump);
+ }
+ const sign=new THREE.Mesh(new THREE.BoxGeometry(5,1.25,.22),mat(0xb83232));sign.position.set(0,5.15,-5.7);g.add(sign);
+ g.position.set(x,0,z);scene.add(g);
+ addCollider(x,z,12,9,'АЗС');
+ return {x,z,group:g};
+}
+const fuelStations=[addFuelStation(82,-52)];
 makeCar(3,15,0x2479b7,'Седан');makeCar(-22,4,0xb8bfc5,'Хэтчбек');makeCar(34,-12,0x9a2929,'Спорткар');makeCar(-35,-34,0xd3a52b,'Такси');makeCar(55,48,0xeeeeee,'Внедорожник');
 // Детализированная низкополигональная модель человека: одежда, обувь, лицо и подвижные суставы.
 function makeHuman(shirtColor,pantsColor,skinColor,hairColor){
@@ -894,6 +914,15 @@ stick.addEventListener('pointerdown',e=>{joy=true;stick.setPointerCapture(e.poin
 renderer.domElement.addEventListener('pointerdown',e=>{cameraDrag=true;lastCamX=e.clientX;lastCamY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId)});renderer.domElement.addEventListener('pointermove',e=>{if(!cameraDrag)return;let dx=e.clientX-lastCamX,dy=e.clientY-lastCamY;lastCamX=e.clientX;lastCamY=e.clientY;cameraYaw-=dx*.006;cameraPitch=THREE.MathUtils.clamp(cameraPitch+dy*.004,.16,1.15)});const cameraDragEnd=()=>cameraDrag=false;renderer.domElement.addEventListener('pointerup',cameraDragEnd);renderer.domElement.addEventListener('pointercancel',cameraDragEnd);
 const keys={};addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 $('start').addEventListener('click',()=>{let n=$('name').value.trim();if(n)nick=n;save();$('menu').style.display='none';toast('Добро пожаловать в Душанбе!')});
+$('interactBtn').onclick=()=>{
+ if(inCar){toast('Сначала выйди из автомобиля');return;}
+ const station=fuelStations.find(st=>Math.hypot(player.position.x-st.x,player.position.z-st.z)<19);
+ if(!station){toast('Подойди к АЗС поближе');return;}
+ const price=Math.ceil((100-fuel)*2);
+ if(fuel>=99.5){toast('Бак уже полный');return;}
+ if(money<price){toast('Не хватает '+price+' сомони для полного бака');return;}
+ money-=price;fuel=100;save();toast('⛽ Бак заправлен! −'+price+' сомони');
+};
 $('carBtn').onclick=()=>{if(inCar){player.position.copy(inCar.position);player.position.x+=3;inCar=null;carSpeed=0;$('carName').textContent='Пешком';$('pedals').style.display='none';$('speedometer').style.display='none';toast('Ты вышел из автомобиля');return}let near=null,dst=5;cars.forEach(c=>{let d=c.position.distanceTo(player.position);if(d<dst){dst=d;near=c}});if(near){inCar=near;carSpeed=0;$('carName').textContent=near.userData.name;$('pedals').style.display='flex';$('speedometer').style.display='block';toast('Ты сел: '+near.userData.name+' · Газ и тормоз справа')}else toast('Подойди ближе к автомобилю')};
 function closePanel(){$('modal').style.display='none'}window.closePanel=closePanel;
 function openPanel(type){let title='',html='';const row=(a,b,btn)=>'<div class="item"><span>'+a+'<br><small class="muted">'+(b||'')+'</small></span>'+btn+'</div>';
@@ -917,11 +946,11 @@ $('saveBtn').onclick=()=>{save();toast('Прогресс сохранён на �
 function pedal(id,key){let b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);if(key==='gas')throttle=true;else braking=true});const end=()=>{if(key==='gas')throttle=false;else braking=false};b.addEventListener('pointerup',end);b.addEventListener('pointercancel',end);b.addEventListener('lostpointercapture',end)}pedal('gas','gas');pedal('brake','brake');
 let last=0;function animate(t){requestAnimationFrame(animate);let dt=Math.min((t-last)/1000,.04);last=t;let inputX=dir.x+(keys.d?1:0)-(keys.a?1:0),inputY=dir.y+(keys.s?1:0)-(keys.w?1:0),l=Math.hypot(inputX,inputY);if(l>1){inputX/=l;inputY/=l}let x=Math.cos(cameraYaw)*inputX+Math.sin(cameraYaw)*inputY,z=-Math.sin(cameraYaw)*inputX+Math.cos(cameraYaw)*inputY;
 if(inCar){
- if(throttle)carSpeed=Math.min(carSpeed+32*dt,55);else if(!braking)carSpeed*=Math.pow(.985,dt*60);
+ if(throttle&&fuel>0)carSpeed=Math.min(carSpeed+32*dt,55);else if(!braking)carSpeed*=Math.pow(.985,dt*60);
  if(braking)carSpeed=Math.max(0,carSpeed-38*dt);
  if(Math.abs(carSpeed)<.08)carSpeed=0;
- if(Math.abs(carSpeed)>.15){inCar.rotation.y-=inputX*1.65*dt*(carSpeed>=0?1:-1);let nx=inCar.position.x-Math.sin(inCar.rotation.y)*carSpeed*dt,nz=inCar.position.z-Math.cos(inCar.rotation.y)*carSpeed*dt;if(!blockedAt(nx,nz,1.55,inCar)){inCar.position.x=nx;inCar.position.z=nz}else{carSpeed=0;toast('Столкновение! Путь перекрыт');}}
- $('speedValue').textContent=Math.round(Math.abs(carSpeed)*3.6);
+ if(Math.abs(carSpeed)>.15){fuel=Math.max(0,fuel-Math.abs(carSpeed)*dt*.00072);inCar.rotation.y-=inputX*1.65*dt*(carSpeed>=0?1:-1);let nx=inCar.position.x-Math.sin(inCar.rotation.y)*carSpeed*dt,nz=inCar.position.z-Math.cos(inCar.rotation.y)*carSpeed*dt;if(!blockedAt(nx,nz,1.55,inCar)){inCar.position.x=nx;inCar.position.z=nz}else{carSpeed=0;toast('Столкновение! Путь перекрыт');}}
+ $('speedValue').textContent=Math.round(Math.abs(carSpeed)*3.6);$('fuelValue').textContent='⛽ '+Math.floor(fuel)+'%';$('fuelValue').style.color=fuel<20?'#ff7777':'#8df0b0';
 }else if(l>.05){let nx=player.position.x+x*6*dt,nz=player.position.z+z*6*dt;if(!blockedAt(nx,player.position.z,.62))player.position.x=nx;if(!blockedAt(player.position.x,nz,.62))player.position.z=nz;player.rotation.y=Math.atan2(x,z)}
 let target=inCar||player;target.position.x=THREE.MathUtils.clamp(target.position.x,-9000,9000);target.position.z=THREE.MathUtils.clamp(target.position.z,-9000,9000);
  if(!inCar){const moving=l>.05;legs.forEach((a,i)=>a.rotation.x=moving?Math.sin(t*.009+i*Math.PI)*.58:0);playerModel.arms.forEach((a,i)=>a.rotation.x=moving?-Math.sin(t*.009+i*Math.PI)*.38:0);}
