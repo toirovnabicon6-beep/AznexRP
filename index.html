@@ -131,7 +131,7 @@ async function loadOSMBuildings(){
   for(let i=1;i<points.length;i++)shape.lineTo(points[i].x,-points[i].z);
   shape.closePath();
   const tags=way.tags||{};
-  let h=parseFloat(String(tags.height||'').replace(/[^d.]/g,''));
+  let h=parseFloat(String(tags.height||'').replace(/[^\\d.]/g,''));
   if(!Number.isFinite(h)||h<2)h=(parseInt(tags['building:levels']||'2',10)||2)*3.1;
   h=THREE.MathUtils.clamp(h,3,90);
   try{
