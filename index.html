@@ -33,7 +33,7 @@ function toast(t){let e=$('toast');e.textContent=t;e.style.display='block';clear
 function addXP(n){xp+=n;while(xp>=level*100){xp-=level*100;level++;toast('Новый уровень: '+level+'!')}save()}
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x91b8c9);scene.fog=new THREE.Fog(0x91b8c9,45,150);
 const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,260);
-let cameraYaw=0,cameraPitch=.52,cameraDistance=22,cameraDrag=false,lastCamX=0,lastCamY=0;const cameraCanvasTarget=()=>{};
+let cameraYaw=Math.PI,cameraPitch=.52,cameraDistance=22,cameraDrag=false,lastCamX=0,lastCamY=0;const cameraCanvasTarget=()=>{};
 const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));renderer.setSize(innerWidth,innerHeight);root.appendChild(renderer.domElement);
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;const hemi=new THREE.HemisphereLight(0xd9efff,0x53604b,2.1);scene.add(hemi);const sun=new THREE.DirectionalLight(0xffedcf,2.3);sun.position.set(-30,55,25);scene.add(sun);
 const mat=c=>new THREE.MeshStandardMaterial({color:c,roughness:.9});
@@ -91,6 +91,7 @@ const monumentPhotoUrl='https://upload.wikimedia.org/wikipedia/commons/d/d3/Dush
 const monumentPhotoMaterial=new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.DoubleSide});
 const monumentPhoto=new THREE.Mesh(new THREE.PlaneGeometry(38,19.14),monumentPhotoMaterial);
 monumentPhoto.position.set(0,9.62,-27);
+monumentPhoto.rotation.y=Math.PI; // turn the photo toward the default camera side
 scene.add(monumentPhoto);
 const monumentPhotoLoader=new THREE.TextureLoader();
 monumentPhotoLoader.setCrossOrigin('anonymous');
@@ -101,7 +102,7 @@ monumentPhotoLoader.load(monumentPhotoUrl,texture=>{
 },undefined,()=>{
  toast('Фото памятника не загрузилось. Проверь интернет.');
 });
-addCollider(0,-27,19,1.2,'monument-photo');
+addCollider(0,-27,18,0.65,'monument-photo');
 // Три декоративных фонтана вокруг площади Исмоили Сомони.
 function fountain(x,z,scale=1){
  addCollider(x,z,4.6*scale,4.6*scale,'fountain');
