@@ -113,7 +113,56 @@ function addParliament3D(){
  for(let floor=0;floor<4;floor++)for(let i=0;i<11;i++){const x=-31+i*6.2;lmBox(g,x,3+floor*3.4,-18.12,2.2,1.7,.16,lmGlass);lmBox(g,x,3+floor*3.4,18.12,2.2,1.7,.16,lmGlass);}
  lmBox(g,0,.5,-25,32,1,12,lmStone);addCollider(p.x,p.z,38,22,'supreme-assembly');
 }
-addLibrary3D();addParliament3D();
+function addOperaTheatre3D(){
+ const p=geoToWorld(38.56869,68.79492),g=new THREE.Group();g.position.set(p.x,0,p.z);scene.add(g);
+ // Театр оперы и балета им. Садриддина Айни: советская неоклассика,
+ // длинный симметричный фасад, центральный портик и фронтон.
+ lmBox(g,0,.65,0,72,1.3,43,lmStone);
+ lmBox(g,0,8,0,62,14,34,lmWhite);
+ lmBox(g,-25,6,1,15,11,37,lmStone);lmBox(g,25,6,1,15,11,37,lmStone);
+ lmBox(g,0,15,0,66,1.5,37,lmRoof);
+ lmBox(g,0,10,17.35,30,9,2.2,lmWhite);
+ for(let i=0;i<9;i++){
+  const x=-24+i*6;
+  const c=new THREE.Mesh(new THREE.CylinderGeometry(.48,.62,9,12),lmStone);
+  c.position.set(x,5.6,18.7);g.add(c);
+  lmBox(g,x,10.3,18.7,1.3,.35,1.3,lmGold);
+ }
+ const ped=new THREE.Shape();ped.moveTo(-18,0);ped.lineTo(18,0);ped.lineTo(0,8);ped.closePath();
+ const pedMesh=new THREE.Mesh(new THREE.ExtrudeGeometry(ped,{depth:1.3,bevelEnabled:false}),lmStone);
+ pedMesh.position.set(0,14.7,18.6);g.add(pedMesh);
+ lmBox(g,0,5.3,19.85,8,7,.28,lmDark);
+ for(let floor=0;floor<3;floor++)for(let i=0;i<13;i++){
+  const x=-29+i*4.85;
+  lmBox(g,x,3.3+floor*3.2,17.2,1.7,1.7,.16,lmGlass);
+ }
+ lmBox(g,0,1.2,27,28,1.2,9,lmStone);
+ addCollider(p.x,p.z,38,24,'ayni-opera');
+}
+function addNationalMuseum3D(){
+ const p=geoToWorld(38.582104,68.778953),g=new THREE.Group();g.position.set(p.x,0,p.z);scene.add(g);
+ // Национальный музей Таджикистана: крупный современный музейный корпус,
+ // центральный вход, симметричные боковые объёмы и многоярусная крыша.
+ lmBox(g,0,.8,0,78,1.6,54,lmStone);
+ lmBox(g,0,9,0,68,16,44,lmWhite);
+ lmBox(g,-23,12,0,22,22,40,lmStone);
+ lmBox(g,23,12,0,22,22,40,lmStone);
+ lmBox(g,0,19,0,28,4,32,lmWhite);
+ lmBox(g,0,22,0,22,2,26,lmRoof);
+ lmBox(g,0,14,23,28,12,4,lmWhite);
+ for(let i=0;i<7;i++){
+  const x=-18+i*6;
+  const c=new THREE.Mesh(new THREE.CylinderGeometry(.5,.62,8,12),lmGold);
+  c.position.set(x,4.7,25.3);g.add(c);
+ }
+ for(let floor=0;floor<4;floor++)for(let i=0;i<13;i++){
+  const x=-30+i*5;
+  lmBox(g,x,3.3+floor*3.5,22.15,2.1,1.9,.18,lmGlass);
+ }
+ lmBox(g,0,1.1,31,34,1.1,10,lmStone);
+ addCollider(p.x,p.z,41,29,'national-museum');
+}
+addLibrary3D();addParliament3D();addOperaTheatre3D();addNationalMuseum3D();
 // Площадь Дусти и объёмная 3D-реконструкция памятника Исмоили Сомони.
 // Это процедурная игровая модель из геометрии Three.js, не фотография и не плоский billboard.
 const plaza=new THREE.Mesh(new THREE.PlaneGeometry(52,42),mat(0xc9c4b7));
