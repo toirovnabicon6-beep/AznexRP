@@ -34,11 +34,11 @@ function addXP(n){xp+=n;while(xp>=level*100){xp-=level*100;level++;toast('Нов
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9fc4d7);scene.fog=new THREE.Fog(0x9fc4d7,10500,23500);
 const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,26000);
 let cameraYaw=Math.PI,cameraPitch=.52,cameraDistance=22,cameraDrag=false,lastCamX=0,lastCamY=0;const cameraCanvasTarget=()=>{};
-const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance',precision:'mediump'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));renderer.setSize(innerWidth,innerHeight);root.appendChild(renderer.domElement);
+const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance',precision:'highp'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);root.appendChild(renderer.domElement);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.04;renderer.sortObjects=true;
 const hemi=new THREE.HemisphereLight(0xdceeff,0x5a604b,1.05);scene.add(hemi);
-const sun=new THREE.DirectionalLight(0xffedcf,1.15);sun.position.set(-420,780,260);scene.add(sun);
-const fillLight=new THREE.DirectionalLight(0xa8cfff,.22);fillLight.position.set(360,180,-420);scene.add(fillLight);
+const sun=new THREE.DirectionalLight(0xffedcf,2.0);sun.position.set(-180,360,220);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-260;sun.shadow.camera.right=260;sun.shadow.camera.top=260;sun.shadow.camera.bottom=-260;sun.shadow.camera.near=1;sun.shadow.camera.far=900;sun.shadow.bias=-0.00018;sun.shadow.normalBias=0.025;scene.add(sun);
+const fillLight=new THREE.DirectionalLight(0xa8cfff,.38);fillLight.position.set(360,180,-420);scene.add(fillLight);
 const mat=c=>new THREE.MeshStandardMaterial({color:c,roughness:.9});
 const colliders=[];
 function addCollider(x,z,hx,hz,type='obstacle'){colliders.push({x,z,hx,hz,type});}
@@ -47,7 +47,7 @@ function blockedAt(x,z,r,ignoreCar=null){
  for(const c of cars){if(c===ignoreCar)continue;const dx=x-c.position.x,dz=z-c.position.z;if(dx*dx+dz*dz<(r+1.35)*(r+1.35))return true;}
  return false;
 }
-function cube(x,y,z,sx,sy,sz,color){let m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),mat(color));m.position.set(x,y,z);scene.add(m);return m}
+function cube(x,y,z,sx,sy,sz,color){let m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),mat(color));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m}
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(240,240),mat(0x829078));ground.rotation.x=-Math.PI/2;ground.position.y=-.08;ground.visible=false;scene.add(ground);
 // Ручная статическая 3D-сцена центрального Душанбе. Никаких запросов к Overpass/API.
 // Реальная картографическая подложка Душанбе. 3D-здания будем обводить по видимым контурам кварталов.
@@ -76,7 +76,7 @@ function addOSMTileLayer(zoom,layerY,radius){
    const mesh=new THREE.Mesh(new THREE.PlaneGeometry(tileMeters,tileMeters),new THREE.MeshBasicMaterial({map:texture,toneMapped:false}));
    mesh.rotation.x=-Math.PI/2;
    mesh.position.set(OSM_CENTER.worldX+(ix+.5-tx)*tileMeters,layerY,OSM_CENTER.worldZ+(iy+.5-ty)*tileMeters);
-   mesh.renderOrder=1;scene.add(mesh);osmTileMeshes.push(mesh);osmLoaded++;
+   mesh.renderOrder=1;if(!osmBuildingsLoaded){scene.add(mesh);osmTileMeshes.push(mesh);}else{texture.dispose();mesh.geometry.dispose();mesh.material.dispose();}osmLoaded++;
    if(osmLoaded===1)$('mapAttribution').textContent='© OpenStreetMap contributors · карта Душанбе';
   },undefined,()=>{
    osmFailed++;
@@ -105,35 +105,56 @@ function geoToWorld(lat,lon){
 // пока сервер не вернул полноценные данные зданий.
 async function loadOSMBuildings(){
  const bbox='38.558,68.765,38.590,68.805';
- const query='[out:json][timeout:35];(way["building"]('+bbox+'););out tags geom;';
- const endpoints=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
- let elements=null;
+ const query='[out:json][timeout:45];way["building"]('+bbox+');out tags geom;';
+ const endpoints=[
+  'https://overpass-api.de/api/interpreter',
+  'https://overpass.kumi.systems/api/interpreter',
+  'https://overpass.private.coffee/api/interpreter'
+ ];
+ let elements=null,lastError='Нет ответа от серверов OSM';
  for(const endpoint of endpoints){
   try{
-   const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:'data='+encodeURIComponent(query)});
-   if(!response.ok)throw new Error('HTTP '+response.status);
-   const json=await response.json();elements=json.elements||[];if(elements.length)break;
-  }catch(err){console.warn('OSM buildings endpoint failed:',endpoint,err);}
+   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),50000);
+   let response;
+   try{
+    response=await fetch(endpoint+'?data='+encodeURIComponent(query),{
+     method:'GET',mode:'cors',credentials:'omit',cache:'no-store',signal:controller.signal,
+     headers:{'Accept':'application/json'}
+    });
+    if(!response.ok)throw new Error('HTTP '+response.status);
+    const json=await response.json();elements=json.elements||[];
+   }finally{clearTimeout(timer);}
+   if(elements&&elements.length)break;
+   lastError='Сервер OSM вернул пустой список';
+  }catch(err){
+   lastError=err&&err.message?err.message:'Ошибка сети';
+   console.warn('OSM endpoint failed:',endpoint,lastError);
+  }
  }
- if(!elements||!elements.length){toast('3D-здания OSM пока недоступны · карта оставлена');return;}
+ if(!elements||!elements.length){
+  $('mapAttribution').textContent='3D OSM: сервер недоступен · © OpenStreetMap';
+  toast('Не удалось загрузить 3D OSM: '+lastError);
+  return;
+ }
+ toast('Получены данные OSM: '+elements.length+' контуров');
  const positions=[],normals=[],indices=[];let vertexOffset=0,added=0;
- const material=new THREE.MeshStandardMaterial({color:0xb8b5aa,roughness:.92,metalness:.02});
+ const material=new THREE.MeshStandardMaterial({color:0xc2b9a8,roughness:.88,metalness:.025});
  const candidates=elements.filter(e=>e.type==='way'&&e.geometry&&e.geometry.length>=4);
- // Сначала ближайшие к центру: ограничение защищает мобильные устройства от тысяч draw calls.
  candidates.sort((a,b)=>{
   const center=e=>{let x=0,z=0;for(const p of e.geometry){const q=geoToWorld(p.lat,p.lon);x+=q.x;z+=q.z;}return Math.hypot(x/e.geometry.length,z/e.geometry.length)};
   return center(a)-center(b);
  });
- for(const way of candidates.slice(0,1800)){
+ for(const way of candidates.slice(0,2200)){
   const points=way.geometry.map(p=>geoToWorld(p.lat,p.lon));
+  if(points.some(p=>!Number.isFinite(p.x)||!Number.isFinite(p.z)))continue;
   const shape=new THREE.Shape();
   shape.moveTo(points[0].x,-points[0].z);
   for(let i=1;i<points.length;i++)shape.lineTo(points[i].x,-points[i].z);
   shape.closePath();
   const tags=way.tags||{};
-  let h=parseFloat(String(tags.height||'').replace(/[^\\d.]/g,''));
+  let h=parseFloat(String(tags.height||'').replace(/[^\d.]/g,''));
   if(!Number.isFinite(h)||h<2)h=(parseInt(tags['building:levels']||'2',10)||2)*3.1;
-  h=THREE.MathUtils.clamp(h,3,90);
+  h=THREE.MathUtils.clamp(h,3,100);
   try{
    const geometry=new THREE.ExtrudeGeometry(shape,{depth:h,bevelEnabled:false,curveSegments:1});
    geometry.rotateX(-Math.PI/2);
@@ -144,18 +165,19 @@ async function loadOSMBuildings(){
    if(idx){for(let i=0;i<idx.length;i++)indices.push(idx[i]+vertexOffset);}
    else{for(let i=0;i<p.length/3;i++)indices.push(vertexOffset+i);}
    vertexOffset+=p.length/3;added++;geometry.dispose();
-  }catch(err){/* пропускаем некорректный контур, не ломая загрузку остальных */}
+  }catch(err){console.warn('Skipped invalid OSM building:',way.id);}
  }
- if(!added){toast('В этом районе OSM не вернул контуры зданий');return;}
+ if(!added){toast('OSM не вернул пригодные контуры зданий');return;}
  const merged=new THREE.BufferGeometry();
  merged.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
  merged.setAttribute('normal',new THREE.Float32BufferAttribute(normals,3));
- merged.setIndex(indices);
- const buildingMesh=new THREE.Mesh(merged,material);buildingMesh.frustumCulled=true;buildingMesh.renderOrder=2;scene.add(buildingMesh);
+ merged.setIndex(indices);merged.computeBoundingSphere();
+ const buildingMesh=new THREE.Mesh(merged,material);buildingMesh.frustumCulled=true;buildingMesh.renderOrder=2;buildingMesh.castShadow=true;buildingMesh.receiveShadow=true;scene.add(buildingMesh);
  osmBuildingsLoaded=true;
- osmTileMeshes.forEach(tile=>{tile.visible=false;});
+ osmTileMeshes.forEach(tile=>{scene.remove(tile);tile.geometry.dispose();tile.material.map?.dispose();tile.material.dispose();});
+ osmTileMeshes.length=0;
  $('mapAttribution').textContent='3D-здания © OpenStreetMap contributors';
- toast('Загружено 3D-зданий OSM: '+added);
+ toast('Построено 3D-зданий OSM: '+added);
 }
 
 function lmBox(parent,x,y,z,w,h,d,material){
