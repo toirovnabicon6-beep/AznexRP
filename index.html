@@ -15,7 +15,7 @@
 @media(min-width:800px){#controls{padding:0 30px 25px}#stick{width:140px;height:140px}#nub{left:45px;top:45px}#actions{grid-template-columns:repeat(3,68px)}}
 </style></head><body>
 <div id="game"></div>
-<div id="top"><div class="panel"><div id="brand">AZNEX RP <span style="font-size:9px;color:#fff">2.0</span></div><div id="nick">Гражданин</div><div id="level">Уровень 1 · 0 XP</div></div><div class="panel" id="stats">💵 <b id="money">2500</b> сомони<br>📍 Душанбе · Сомони<br>🚗 <span id="carName">Пешком</span></div></div>
+<div id="top"><div class="panel"><div id="brand">AZNEX RP <span style="font-size:9px;color:#fff">2.0</span></div><div id="nick">Гражданин</div><div id="level">Уровень 1 · 0 XP</div></div><div class="panel" id="stats">💵 <b id="money">2500</b> сомони<br>📍 Душанбе · И. Сомони<br>🚗 <span id="carName">Пешком</span></div></div>
 <div id="hudBtns"><button onclick="openPanel('profile')">👤 Профиль</button><button onclick="openPanel('inventory')">🎒 Инвентарь</button><button onclick="openPanel('garage')">🚘 Гараж</button><button onclick="openPanel('tasks')">📋 Задания</button></div>
 <div id="controls"><div id="stick"><div id="nub"></div></div><div id="actions"><button id="carBtn">🚗 АВТО</button><button onclick="openPanel('work')">💼 РАБОТА</button><button onclick="openPanel('map')">🗺 КАРТА</button><button onclick="openPanel('shop')">🛒 МАГАЗИН</button><button onclick="openPanel('weather')">🌦 ПОГОДА</button><button id="saveBtn">💾 SAVE</button></div></div>
 <div id="speedometer"><div id="speedValue">0</div><small>КМ/Ч</small></div><div id="pedals"><button id="brake">ТОРМОЗ</button><button id="gas">ГАЗ</button></div><div id="toast"></div>
@@ -37,6 +37,13 @@ let cameraYaw=0,cameraPitch=.52,cameraDistance=22,cameraDrag=false,lastCamX=0,la
 const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));renderer.setSize(innerWidth,innerHeight);root.appendChild(renderer.domElement);
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;const hemi=new THREE.HemisphereLight(0xd9efff,0x53604b,2.1);scene.add(hemi);const sun=new THREE.DirectionalLight(0xffedcf,2.3);sun.position.set(-30,55,25);scene.add(sun);
 const mat=c=>new THREE.MeshStandardMaterial({color:c,roughness:.9});
+const colliders=[];
+function addCollider(x,z,hx,hz,type='obstacle'){colliders.push({x,z,hx,hz,type});}
+function blockedAt(x,z,r,ignoreCar=null){
+ for(const c of colliders){if(Math.abs(x-c.x)<c.hx+r && Math.abs(z-c.z)<c.hz+r)return true;}
+ for(const c of cars){if(c===ignoreCar)continue;const dx=x-c.position.x,dz=z-c.position.z;if(dx*dx+dz*dz<(r+1.35)*(r+1.35))return true;}
+ return false;
+}
 function cube(x,y,z,sx,sy,sz,color){let m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),mat(color));m.position.set(x,y,z);scene.add(m);return m}
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(240,240),mat(0x829078));ground.rotation.x=-Math.PI/2;ground.position.y=-.08;scene.add(ground);
 const road=mat(0x303740),sidewalk=mat(0xbab8ad),lineMat=mat(0xf0e4b2),windowMat=new THREE.MeshStandardMaterial({color:0x8fc2d2,roughness:.28,metalness:.12}),darkGlass=new THREE.MeshStandardMaterial({color:0x345364,roughness:.22,metalness:.25});
@@ -56,9 +63,13 @@ function crosswalk(cx,cz,vertical=false){
 for(let ix of [-52,70])for(let iz of [-63,32]){crosswalk(ix,iz,true);crosswalk(ix,iz,false)}
 for(let ix of [-105,105])for(let iz of [-100,76]){crosswalk(ix,iz,true);crosswalk(ix,iz,false)}
 
-function tree(x,z,scale=1){\n // Не размещаем деревья на проезжей части, тротуарах и в коридорах перекрёстков.\n const roadCorridors=[[-52,0,10,240],[70,0,9,240],[-105,0,8,240],[105,0,8,240],[0,-63,240,10],[0,32,240,9],[0,-100,240,8],[0,76,240,8]];\n for(const [cx,cz,wx,wz] of roadCorridors){if(Math.abs(x-cx)<wx && Math.abs(z-cz)<wz)return;}\n cube(x,.9*scale,z,.22*scale,1.8*scale,.22*scale,0x6b4a32);let crown=new THREE.Mesh(new THREE.SphereGeometry(1.25*scale,9,7),mat(0x39734d));crown.position.set(x,2.25*scale,z);scene.add(crown);let crown2=new THREE.Mesh(new THREE.SphereGeometry(.8*scale,8,6),mat(0x4b8758));crown2.position.set(x+.35*scale,2.65*scale,z-.2*scale);scene.add(crown2)}
-function lamp(x,z){cube(x,2.3,z,.13,4.6,.13,0x333b42);cube(x,4.55,z,.75,.12,.18,0x39444b);let bulb=new THREE.Mesh(new THREE.SphereGeometry(.18,8,6),new THREE.MeshBasicMaterial({color:0xffe7a3}));bulb.position.set(x+.28,4.48,z);scene.add(bulb)}
-function building(cx,cz,w,d,h,color){cube(cx,-.015,cz,w+1,.16,d+1,0xb7b3a8);cube(cx,h/2,cz,w,h,d,color);cube(cx,h+.12,cz,w+.25,.24,d+.25,0x777d80);for(let y=2.1;y<h-1;y+=2.5){for(let x=-w/2+1.1;x<w/2-0.4;x+=2.2){cube(cx+x,y,cz+d/2+.035,1.05,1.25,.09,0x526b78);cube(cx+x,y,cz+d/2+.09,.82,.98,.035,0x91bdca)}}cube(cx,h*.55,cz-d/2-.06,w*.48,h*.72,.12,darkGlass.color.getHex())}
+function tree(x,z,scale=1){
+ // Деревья только вне проезжей части и тротуаров.
+ const roadCorridors=[[-52,0,17,240],[70,0,17,240],[-105,0,14,240],[105,0,14,240],[0,-63,240,17],[0,32,240,16],[0,-100,240,14],[0,76,240,14]];
+ for(const [cx,cz,wx,wz] of roadCorridors){if(Math.abs(x-cx)<wx && Math.abs(z-cz)<wz)return;}
+ cube(x,.9*scale,z,.22*scale,1.8*scale,.22*scale,0x6b4a32);let crown=new THREE.Mesh(new THREE.SphereGeometry(1.25*scale,9,7),mat(0x39734d));crown.position.set(x,2.25*scale,z);scene.add(crown);let crown2=new THREE.Mesh(new THREE.SphereGeometry(.8*scale,8,6),mat(0x4b8758));crown2.position.set(x+.35*scale,2.65*scale,z-.2*scale);scene.add(crown2);addCollider(x,z,.65*scale,.65*scale,'tree');}
+function lamp(x,z){cube(x,2.3,z,.13,4.6,.13,0x333b42);cube(x,4.55,z,.75,.12,.18,0x39444b);let bulb=new THREE.Mesh(new THREE.SphereGeometry(.18,8,6),new THREE.MeshBasicMaterial({color:0xffe7a3}));bulb.position.set(x+.28,4.48,z);scene.add(bulb);addCollider(x,z,.45,.45,'lamp')}
+function building(cx,cz,w,d,h,color){addCollider(cx,cz,w/2+.9,d/2+.9,'building');cube(cx,-.015,cz,w+1,.16,d+1,0xb7b3a8);cube(cx,h/2,cz,w,h,d,color);cube(cx,h+.12,cz,w+.25,.24,d+.25,0x777d80);for(let y=2.1;y<h-1;y+=2.5){for(let x=-w/2+1.1;x<w/2-0.4;x+=2.2){cube(cx+x,y,cz+d/2+.035,1.05,1.25,.09,0x526b78);cube(cx+x,y,cz+d/2+.09,.82,.98,.035,0x91bdca)}}cube(cx,h*.55,cz-d/2-.06,w*.48,h*.72,.12,darkGlass.color.getHex())}
 // Застройка кварталами: здания стоят по краям улиц, центр оставлен открытым.
 building(-82,-28,20,24,17,0xc9bba4);
 building(88,-28,22,25,20,0xb9c5c9);
@@ -103,8 +114,10 @@ cube(0,36.4,-27,2.8,.55,1.2,0xb98b2e);for(let i=-2;i<=2;i++){let peak=new THREE.
 // Two reclining bronze lions flank the steps.
 function lion(x,z){let body=new THREE.Mesh(new THREE.SphereGeometry(1,10,8),bronze);body.scale.set(1.65,.75,.72);body.position.set(x,4.9,z);scene.add(body);let h=new THREE.Mesh(new THREE.SphereGeometry(.62,10,8),bronze);h.position.set(x,5.45,z+1.05);scene.add(h);for(let sx of [-1,1]){let ear=new THREE.Mesh(new THREE.SphereGeometry(.22,7,6),bronze);ear.position.set(x+sx*.42,5.92,z+1.05);scene.add(ear);let paw=new THREE.Mesh(new THREE.SphereGeometry(.34,8,6),bronze);paw.scale.set(1,.65,1);paw.position.set(x+sx*.85,4.55,z+.75);scene.add(paw)}let tail=new THREE.Mesh(new THREE.TorusGeometry(.55,.12,6,12,Math.PI),bronze);tail.position.set(x-1.45,5.25,z-.35);tail.rotation.z=1.4;scene.add(tail)}
 lion(-12,-27);lion(12,-27);
+addCollider(-8,-27,1.8,2.2,'monument');addCollider(8,-27,1.8,2.2,'monument');addCollider(0,-27,2.2,2.2,'statue');
 // Три декоративных фонтана вокруг площади Исмоили Сомони.
 function fountain(x,z,scale=1){
+ addCollider(x,z,4.6*scale,4.6*scale,'fountain');
  const basin=new THREE.Mesh(new THREE.CylinderGeometry(4.3*scale,4.6*scale,.65*scale,32),mat(0xb9b7ad));basin.position.set(x,.34,z);scene.add(basin);
  const water=new THREE.Mesh(new THREE.CylinderGeometry(3.75*scale,3.75*scale,.12*scale,32),new THREE.MeshStandardMaterial({color:0x249fc0,metalness:.25,roughness:.22,transparent:true,opacity:.82}));water.position.set(x,.72*scale,z);scene.add(water);
  const rim=new THREE.Mesh(new THREE.TorusGeometry(4.05*scale,.18*scale,8,32),mat(0xe0d5bd));rim.rotation.x=Math.PI/2;rim.position.set(x,.73*scale,z);scene.add(rim);
@@ -129,7 +142,8 @@ cube(35,15.2,-27,21,.5,13,0x9ba6a6);cube(35,8,-20.7,8,3,.35,0x2b4654);
 for(let i=-90;i<=90;i+=18){tree(i,18,.7);tree(i,-58,.7)}
 const cars=[];function makeCar(x,z,color,name){let g=new THREE.Group();let body=new THREE.Mesh(new THREE.BoxGeometry(2.2,.8,4),mat(color));body.position.y=.8;g.add(body);let cab=new THREE.Mesh(new THREE.BoxGeometry(1.65,.75,2),mat(0x9cb9c7));cab.position.set(0,1.48,-.15);g.add(cab);for(let wx of [-1.12,1.12])for(let wz of [-1.25,1.25]){let w=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.22,10),mat(0x17191c));w.rotation.z=Math.PI/2;w.position.set(wx,.45,wz);g.add(w)}g.position.set(x,0,z);g.userData.name=name;scene.add(g);cars.push(g);return g}
 makeCar(3,15,0x2479b7,'Седан');makeCar(-22,4,0xb8bfc5,'Хэтчбек');makeCar(34,-12,0x9a2929,'Спорткар');makeCar(-35,-34,0xd3a52b,'Такси');makeCar(55,48,0xeeeeee,'Внедорожник');
-const player=new THREE.Group();const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.42,.85,3,6),mat(0x176f9a));torso.position.y=1.25;player.add(torso);const head=new THREE.Mesh(new THREE.SphereGeometry(.34,10,8),mat(0xd5a47e));head.position.y=2.05;player.add(head);const legs=[];for(let x of [-.2,.2]){let l=new THREE.Mesh(new THREE.BoxGeometry(.22,.8,.25),mat(0x202c3b));l.position.set(x,.45,0);player.add(l);legs.push(l)}scene.add(player);player.position.set(data.position?.x||0,0,data.position?.z||12);
+const player=new THREE.Group();const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.42,.85,3,6),mat(0x176f9a));torso.position.y=1.25;player.add(torso);const head=new THREE.Mesh(new THREE.SphereGeometry(.34,10,8),mat(0xd5a47e));head.position.y=2.05;player.add(head);const legs=[];for(let x of [-.2,.2]){let l=new THREE.Mesh(new THREE.BoxGeometry(.22,.8,.25),mat(0x202c3b));l.position.set(x,.45,0);player.add(l);legs.push(l)}scene.add(player);if(!data.spawnVersion){data.position={x:-10,z:-52};data.spawnVersion=1;localStorage.setItem('aznex_save',JSON.stringify({...data,position:{x:-10,z:-52},spawnVersion:1}));}
+player.position.set(data.position?.x??-10,0,data.position?.z??-52);
 let inCar=null;let carSpeed=0,throttle=false,braking=false;const dir={x:0,y:0};let joy=false;const stick=$('stick'),nub=$('nub');
 function joyMove(e){let r=stick.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),len=Math.hypot(dx,dy),max=42;if(len>max){dx*=max/len;dy*=max/len}nub.style.transform='translate('+dx+'px,'+dy+'px)';dir.x=dx/max;dir.y=dy/max}
 stick.addEventListener('pointerdown',e=>{joy=true;stick.setPointerCapture(e.pointerId);joyMove(e)});stick.addEventListener('pointermove',e=>{if(joy)joyMove(e)});function joyEnd(){joy=false;dir.x=dir.y=0;nub.style.transform=''}stick.addEventListener('pointerup',joyEnd);stick.addEventListener('pointercancel',joyEnd);
@@ -163,9 +177,9 @@ if(inCar){
  if(throttle)carSpeed=Math.min(carSpeed+22*dt,34);else if(!braking)carSpeed*=Math.pow(.985,dt*60);
  if(braking)carSpeed=Math.max(0,carSpeed-38*dt);
  if(Math.abs(carSpeed)<.08)carSpeed=0;
- if(Math.abs(carSpeed)>.15){inCar.rotation.y-=inputX*1.65*dt*(carSpeed>=0?1:-1);inCar.position.x-=Math.sin(inCar.rotation.y)*carSpeed*dt;inCar.position.z-=Math.cos(inCar.rotation.y)*carSpeed*dt}
+ if(Math.abs(carSpeed)>.15){inCar.rotation.y-=inputX*1.65*dt*(carSpeed>=0?1:-1);let nx=inCar.position.x-Math.sin(inCar.rotation.y)*carSpeed*dt,nz=inCar.position.z-Math.cos(inCar.rotation.y)*carSpeed*dt;if(!blockedAt(nx,nz,1.55,inCar)){inCar.position.x=nx;inCar.position.z=nz}else{carSpeed=0;toast('Столкновение! Путь перекрыт');}}
  $('speedValue').textContent=Math.round(Math.abs(carSpeed)*3.6);
-}else if(l>.05){player.position.x+=x*6*dt;player.position.z+=z*6*dt;player.rotation.y=Math.atan2(x,z)}
+}else if(l>.05){let nx=player.position.x+x*6*dt,nz=player.position.z+z*6*dt;if(!blockedAt(nx,player.position.z,.62))player.position.x=nx;if(!blockedAt(player.position.x,nz,.62))player.position.z=nz;player.rotation.y=Math.atan2(x,z)}
 let target=inCar||player;target.position.x=THREE.MathUtils.clamp(target.position.x,-100,100);target.position.z=THREE.MathUtils.clamp(target.position.z,-100,100);if(!inCar)legs.forEach((a,i)=>a.rotation.x=Math.sin(t*.012+i*Math.PI)*.45);let f=target.position;let camOffset=new THREE.Vector3(Math.sin(cameraYaw)*Math.cos(cameraPitch)*cameraDistance,Math.sin(cameraPitch)*cameraDistance,Math.cos(cameraYaw)*Math.cos(cameraPitch)*cameraDistance);camera.position.lerp(new THREE.Vector3(f.x+camOffset.x,f.y+camOffset.y,f.z+camOffset.z),.12);camera.lookAt(f.x,f.y+1,f.z);renderer.render(scene,camera)}
 requestAnimationFrame(animate);addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});$('name').value=nick;$('money').textContent=money;$('nick').textContent=nick;$('level').textContent='Уровень '+level+' · '+xp+' XP';$('carName').textContent='Пешком';if(skin!=='Синий')window.setSkin(skin);
 })();
