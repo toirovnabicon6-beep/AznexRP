@@ -128,12 +128,24 @@ const ground=new THREE.Mesh(new THREE.PlaneGeometry(240,240),mat(0x829078));grou
 // Ручная статическая 3D-сцена центрального Душанбе. Никаких запросов к Overpass/API.
 // Реальная картографическая подложка Душанбе. 3D-здания будем обводить по видимым контурам кварталов.
 // Ненавязчивая бесшовная фактура земли вместо однотонной заливки.
-const groundCanvas=document.createElement('canvas');groundCanvas.width=256;groundCanvas.height=256;
-const groundCtx=groundCanvas.getContext('2d'),groundPixels=groundCtx.createImageData(256,256);
-let groundSeed=90210;for(let i=0;i<groundPixels.data.length;i+=4){groundSeed=(groundSeed*1664525+1013904223)>>>0;const n=((groundSeed>>>24)&255)-128;groundPixels.data[i]=116+n*.12;groundPixels.data[i+1]=126+n*.13;groundPixels.data[i+2]=105+n*.11;groundPixels.data[i+3]=255;}
+// AZNEX CITY ground: warm stone/concrete atlas instead of a green field.
+const groundCanvas=document.createElement('canvas');groundCanvas.width=512;groundCanvas.height=512;
+const groundCtx=groundCanvas.getContext('2d'),groundPixels=groundCtx.createImageData(512,512);
+let groundSeed=90210;
+for(let y=0;y<512;y++)for(let x=0;x<512;x++){
+ groundSeed=(groundSeed*1664525+1013904223)>>>0;
+ const n=((groundSeed>>>24)&255)-128,idx=(y*512+x)*4;
+ const seam=(x%64<2||y%64<2)?-13:0;
+ const base=132+n*.105+seam;
+ groundPixels.data[idx]=base+3;groundPixels.data[idx+1]=base+1;groundPixels.data[idx+2]=base-3;groundPixels.data[idx+3]=255;
+}
 groundCtx.putImageData(groundPixels,0,0);
-const groundTexture=new THREE.CanvasTexture(groundCanvas);groundTexture.wrapS=groundTexture.wrapT=THREE.RepeatWrapping;groundTexture.repeat.set(72,72);groundTexture.colorSpace=THREE.SRGBColorSpace;groundTexture.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
-const cityGround=new THREE.Mesh(new THREE.PlaneGeometry(18000,18000),new THREE.MeshStandardMaterial({map:groundTexture,color:0x87927e,roughness:1}));
+groundCtx.globalAlpha=.12;groundCtx.strokeStyle='#e8e0d0';groundCtx.lineWidth=1;
+for(let y=0;y<=512;y+=64){groundCtx.beginPath();groundCtx.moveTo(0,y);groundCtx.lineTo(512,y);groundCtx.stroke();}
+for(let x=0;x<=512;x+=64){groundCtx.beginPath();groundCtx.moveTo(x,0);groundCtx.lineTo(x,512);groundCtx.stroke();}
+groundCtx.globalAlpha=1;
+const groundTexture=new THREE.CanvasTexture(groundCanvas);groundTexture.wrapS=groundTexture.wrapT=THREE.RepeatWrapping;groundTexture.repeat.set(240,240);groundTexture.colorSpace=THREE.SRGBColorSpace;groundTexture.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
+const cityGround=new THREE.Mesh(new THREE.PlaneGeometry(18000,18000),new THREE.MeshStandardMaterial({map:groundTexture,color:0xffffff,roughness:1}));
 cityGround.rotation.x=-Math.PI/2;cityGround.position.set(0,-.12,0);cityGround.receiveShadow=false;scene.add(cityGround);
 const OSM_CENTER={lat:38.57393,lon:68.78536,worldX:0,worldZ:-27};
 const osmLoader=new THREE.TextureLoader();osmLoader.setCrossOrigin('anonymous');
@@ -435,6 +447,22 @@ function addPalaceOfNation3D(){
  addBuildingSign(g,'ҚАСРИ МИЛЛАТ',0,15,32.25,24,3.6,'front');
  addCollider(p.x,p.z,52,38,'palace-of-nation');
 }
+function addAznexSkyspire3D(){
+ const g=new THREE.Group();g.position.set(760,0,760);scene.add(g);
+ const stone=new THREE.MeshStandardMaterial({color:0x303d43,roughness:.82});
+ const glass=new THREE.MeshStandardMaterial({color:0x164b58,metalness:.62,roughness:.22,emissive:0x062a31,emissiveIntensity:.55});
+ const gold=new THREE.MeshStandardMaterial({color:0xe7bd72,metalness:.72,roughness:.24,emissive:0x8b5b19,emissiveIntensity:.35});
+ const cyan=new THREE.MeshStandardMaterial({color:0x63e6d1,metalness:.5,roughness:.2,emissive:0x20bca9,emissiveIntensity:1.15});
+ const plinth=new THREE.Mesh(new THREE.CylinderGeometry(30,34,2,8),stone);plinth.position.y=1;g.add(plinth);
+ const core=new THREE.Mesh(new THREE.CylinderGeometry(5.5,11,82,8,1,true),glass);core.position.y=43;g.add(core);
+ const spine=new THREE.Mesh(new THREE.CylinderGeometry(1.1,2.2,102,8),gold);spine.position.y=54;g.add(spine);
+ for(let i=0;i<4;i++){const a=i*Math.PI/2,beam=new THREE.Mesh(new THREE.BoxGeometry(1.1,67,1.1),gold);beam.position.set(Math.cos(a)*9,35,Math.sin(a)*9);g.add(beam);}
+ for(let i=0;i<3;i++){const ring=new THREE.Mesh(new THREE.TorusGeometry(13+i*4,.48,8,64),i===1?gold:cyan);ring.rotation.x=Math.PI/2;ring.rotation.z=i*.42;ring.position.y=40+i*16;g.add(ring);}
+ const crown=new THREE.Mesh(new THREE.OctahedronGeometry(5,1),gold);crown.position.y=98;g.add(crown);
+ const halo=new THREE.PointLight(0x45e6d2,2.1,150);halo.position.y=65;g.add(halo);
+ addBuildingSign(g,'AZNEX SKY SPIRE',0,8,31,30,3.4,'front');
+ addCollider(760,760,28,28,'aznex-skyspire');
+}
 function addFlagpoleParkLandmark3D(){
  const p=geoToWorld(38.57905,68.78026),g=new THREE.Group();g.position.set(p.x,0,p.z);scene.add(g);
  const pale=new THREE.MeshStandardMaterial({color:0xd4d2c9,roughness:.9});
@@ -442,8 +470,23 @@ function addFlagpoleParkLandmark3D(){
  const base=new THREE.Mesh(new THREE.CylinderGeometry(18,21,1.2,32),pale);base.position.y=.6;g.add(base);
  const podium=new THREE.Mesh(new THREE.CylinderGeometry(8,10,3.5,24),pale);podium.position.y=2.8;g.add(podium);
  const pole=new THREE.Mesh(new THREE.CylinderGeometry(.42,.72,165,16),poleMat);pole.position.y=85;g.add(pole);
- const flag=new THREE.Mesh(new THREE.PlaneGeometry(12,6),new THREE.MeshStandardMaterial({color:0xffffff,side:THREE.DoubleSide,roughness:.8}));
- flag.position.set(6,158,0);g.add(flag);
+ // Полноценный флаг Таджикистана: красный, белый, зелёный и золотая корона со звёздами.
+ const flagCanvas=document.createElement('canvas');flagCanvas.width=768;flagCanvas.height=384;
+ const fc=flagCanvas.getContext('2d');
+ fc.fillStyle='#d71920';fc.fillRect(0,0,768,115);
+ fc.fillStyle='#ffffff';fc.fillRect(0,115,768,154);
+ fc.fillStyle='#168b45';fc.fillRect(0,269,768,115);
+ fc.save();fc.translate(384,192);fc.fillStyle='#d6a62e';fc.strokeStyle='#b98519';fc.lineWidth=5;
+ // seven-point crown and its three ornamental peaks
+ fc.beginPath();fc.moveTo(-91,24);fc.lineTo(-78,-26);fc.lineTo(-42,0);fc.lineTo(-18,-55);fc.lineTo(0,-12);fc.lineTo(18,-55);fc.lineTo(42,0);fc.lineTo(78,-26);fc.lineTo(91,24);fc.closePath();fc.fill();fc.stroke();
+ fc.fillRect(-92,27,184,12);fc.fillRect(-70,42,140,9);
+ for(let k=0;k<7;k++){const a=-Math.PI/2+(k-3)*.22;const x=Math.cos(a)*112,y=Math.sin(a)*78-12;fc.save();fc.translate(x,y);fc.rotate(a+Math.PI/2);fc.beginPath();for(let q=0;q<10;q++){const rr=q%2?8:19,ang=-Math.PI/2+q*Math.PI/5;fc.lineTo(Math.cos(ang)*rr,Math.sin(ang)*rr)}fc.closePath();fc.fill();fc.restore();}
+ fc.restore();
+ const flagTexture=new THREE.CanvasTexture(flagCanvas);flagTexture.colorSpace=THREE.SRGBColorSpace;
+ const flagGeometry=new THREE.PlaneGeometry(12,6,24,12);
+ window.aznexFlagGeometry=flagGeometry;
+ const flag=new THREE.Mesh(flagGeometry,new THREE.MeshStandardMaterial({map:flagTexture,side:THREE.DoubleSide,roughness:.72,metalness:.02}));
+ flag.position.set(6,158,0);g.add(flag);window.aznexFlagMesh=flag;
  lmBox(g,0,1.2,0,35,.6,35,pale);
  addCollider(p.x,p.z,20,20,'flagpole-base');
 }
@@ -907,7 +950,7 @@ function addOuterDistrictFill(){
 // loadOSMBuildings(); // Вымышленная карта не загружает реальные здания OSM.
 addLibrary3D();addParliament3D();addOperaTheatre3D();addNationalMuseum3D();addWritersUnion3D();addRohatTeahouse3D();addMonumentDistrictAndSadbargHomes();addPalaceOfNation3D();addFlagpoleParkLandmark3D();addIndependenceTower3D();addKokhiNavruz3D();addIsmailiCentre3D();addKokhiBorbad3D();addCentralCityBuildings();
 addDushanbeCityExpansion();
-addTojTelekomPlaceholder3D();
+addTojTelekomPlaceholder3D();addAznexSkyspire3D();
 // Площадь Дусти и объёмная 3D-реконструкция памятника Исмоили Сомони.
 // Это процедурная игровая модель из геометрии Three.js, не фотография и не плоский billboard.
 const plaza=new THREE.Mesh(new THREE.PlaneGeometry(52,42),mat(0xc9c4b7));
@@ -1128,7 +1171,10 @@ window.spawnCar=name=>{let c=cars.find(x=>x.userData.name===name);if(!c){toast('
 window.setWeather=w=>{weather=w;if(w==='Ночь'){scene.background.set(0x101a35);scene.fog.color.set(0x101a35);hemi.intensity=.55;sun.intensity=.35}else if(w==='Облачно'){scene.background.set(0x71808c);scene.fog.color.set(0x71808c);hemi.intensity=1.3;sun.intensity=.8}else if(w==='Дождь'){scene.background.set(0x526574);scene.fog.color.set(0x526574);hemi.intensity=1;sun.intensity=.65}else{scene.background.set(0x91b8c9);scene.fog.color.set(0x91b8c9);hemi.intensity=2;sun.intensity=2}save();openPanel('weather')};
 $('saveBtn').onclick=()=>{save();toast('Прогресс сохранён на устройстве')};
 function pedal(id,key){let b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);if(key==='gas')throttle=true;else braking=true});const end=()=>{if(key==='gas')throttle=false;else braking=false};b.addEventListener('pointerup',end);b.addEventListener('pointercancel',end);b.addEventListener('lostpointercapture',end)}pedal('gas','gas');pedal('brake','brake');
-let last=0,lastAutoSave=0;function animate(t){requestAnimationFrame(animate);let dt=Math.min((t-last)/1000,.04);last=t;if(t-lastAutoSave>15000){save();lastAutoSave=t;}let inputX=dir.x+(keys.d?1:0)-(keys.a?1:0),inputY=dir.y+(keys.s?1:0)-(keys.w?1:0),l=Math.hypot(inputX,inputY);if(l>1){inputX/=l;inputY/=l}let x=Math.cos(cameraYaw)*inputX+Math.sin(cameraYaw)*inputY,z=-Math.sin(cameraYaw)*inputX+Math.cos(cameraYaw)*inputY;
+let last=0,lastAutoSave=0;function animate(t){requestAnimationFrame(animate);
+ // Subtle cloth ripple on the national flag; pole-side edge stays anchored.
+ if(window.aznexFlagGeometry){const a=window.aznexFlagGeometry.attributes.position;for(let i=0;i<a.count;i++){const x=a.getX(i),y=a.getY(i),u=(x+6)/12;a.setZ(i,Math.sin(t*.0028+x*.78+y*.42)*.24*u); }a.needsUpdate=true;window.aznexFlagGeometry.computeVertexNormals();}
+let dt=Math.min((t-last)/1000,.04);last=t;if(t-lastAutoSave>15000){save();lastAutoSave=t;}let inputX=dir.x+(keys.d?1:0)-(keys.a?1:0),inputY=dir.y+(keys.s?1:0)-(keys.w?1:0),l=Math.hypot(inputX,inputY);if(l>1){inputX/=l;inputY/=l}let x=Math.cos(cameraYaw)*inputX+Math.sin(cameraYaw)*inputY,z=-Math.sin(cameraYaw)*inputX+Math.cos(cameraYaw)*inputY;
 if(inCar){
  if(throttle&&fuel>0)carSpeed=Math.min(carSpeed+32*dt,55);else if(!braking)carSpeed*=Math.pow(.985,dt*60);
  if(braking)carSpeed=Math.max(0,carSpeed-38*dt);
