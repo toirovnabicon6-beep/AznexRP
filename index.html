@@ -62,6 +62,7 @@ cityGround.rotation.x=-Math.PI/2;cityGround.position.set(0,-.12,0);cityGround.re
 const OSM_CENTER={lat:38.57393,lon:68.78536,worldX:0,worldZ:-27};
 const osmLoader=new THREE.TextureLoader();osmLoader.setCrossOrigin('anonymous');
 let osmLoaded=0,osmFailed=0,osmFailureToast=false;
+const osmTileMeshes=[];let osmBuildingsLoaded=false;
 function addOSMTileLayer(zoom,layerY,radius){
  const n=2**zoom,latRad=OSM_CENTER.lat*Math.PI/180;
  const tx=(OSM_CENTER.lon+180)/360*n;
@@ -75,7 +76,7 @@ function addOSMTileLayer(zoom,layerY,radius){
    const mesh=new THREE.Mesh(new THREE.PlaneGeometry(tileMeters,tileMeters),new THREE.MeshBasicMaterial({map:texture,toneMapped:false}));
    mesh.rotation.x=-Math.PI/2;
    mesh.position.set(OSM_CENTER.worldX+(ix+.5-tx)*tileMeters,layerY,OSM_CENTER.worldZ+(iy+.5-ty)*tileMeters);
-   mesh.renderOrder=1;scene.add(mesh);osmLoaded++;
+   mesh.renderOrder=1;scene.add(mesh);osmTileMeshes.push(mesh);osmLoaded++;
    if(osmLoaded===1)$('mapAttribution').textContent='© OpenStreetMap contributors · карта Душанбе';
   },undefined,()=>{
    osmFailed++;
@@ -98,6 +99,65 @@ function geoToWorld(lat,lon){
  const lat0=OSM_CENTER.lat*Math.PI/180;
  return {x:(lon-OSM_CENTER.lon)*111319.49*Math.cos(lat0),z:OSM_CENTER.worldZ-(lat-OSM_CENTER.lat)*111319.49};
 }
+
+// Реальные контуры зданий из OpenStreetMap. Геометрия строится по координатам OSM,
+// а не по случайным прямоугольным кварталам. Растровая карта остаётся резервом,
+// пока сервер не вернул полноценные данные зданий.
+async function loadOSMBuildings(){
+ const bbox='38.558,68.765,38.590,68.805';
+ const query='[out:json][timeout:35];(way["building"]('+bbox+'););out tags geom;';
+ const endpoints=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
+ let elements=null;
+ for(const endpoint of endpoints){
+  try{
+   const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:'data='+encodeURIComponent(query)});
+   if(!response.ok)throw new Error('HTTP '+response.status);
+   const json=await response.json();elements=json.elements||[];if(elements.length)break;
+  }catch(err){console.warn('OSM buildings endpoint failed:',endpoint,err);}
+ }
+ if(!elements||!elements.length){toast('3D-здания OSM пока недоступны · карта оставлена');return;}
+ const positions=[],normals=[],indices=[];let vertexOffset=0,added=0;
+ const material=new THREE.MeshStandardMaterial({color:0xb8b5aa,roughness:.92,metalness:.02});
+ const candidates=elements.filter(e=>e.type==='way'&&e.geometry&&e.geometry.length>=4);
+ // Сначала ближайшие к центру: ограничение защищает мобильные устройства от тысяч draw calls.
+ candidates.sort((a,b)=>{
+  const center=e=>{let x=0,z=0;for(const p of e.geometry){const q=geoToWorld(p.lat,p.lon);x+=q.x;z+=q.z;}return Math.hypot(x/e.geometry.length,z/e.geometry.length)};
+  return center(a)-center(b);
+ });
+ for(const way of candidates.slice(0,1800)){
+  const points=way.geometry.map(p=>geoToWorld(p.lat,p.lon));
+  const shape=new THREE.Shape();
+  shape.moveTo(points[0].x,-points[0].z);
+  for(let i=1;i<points.length;i++)shape.lineTo(points[i].x,-points[i].z);
+  shape.closePath();
+  const tags=way.tags||{};
+  let h=parseFloat(String(tags.height||'').replace(/[^d.]/g,''));
+  if(!Number.isFinite(h)||h<2)h=(parseInt(tags['building:levels']||'2',10)||2)*3.1;
+  h=THREE.MathUtils.clamp(h,3,90);
+  try{
+   const geometry=new THREE.ExtrudeGeometry(shape,{depth:h,bevelEnabled:false,curveSegments:1});
+   geometry.rotateX(-Math.PI/2);
+   const p=geometry.attributes.position.array,n=geometry.attributes.normal.array;
+   for(let i=0;i<p.length;i++)positions.push(p[i]);
+   for(let i=0;i<n.length;i++)normals.push(n[i]);
+   const idx=geometry.index?geometry.index.array:null;
+   if(idx){for(let i=0;i<idx.length;i++)indices.push(idx[i]+vertexOffset);}
+   else{for(let i=0;i<p.length/3;i++)indices.push(vertexOffset+i);}
+   vertexOffset+=p.length/3;added++;geometry.dispose();
+  }catch(err){/* пропускаем некорректный контур, не ломая загрузку остальных */}
+ }
+ if(!added){toast('В этом районе OSM не вернул контуры зданий');return;}
+ const merged=new THREE.BufferGeometry();
+ merged.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+ merged.setAttribute('normal',new THREE.Float32BufferAttribute(normals,3));
+ merged.setIndex(indices);
+ const buildingMesh=new THREE.Mesh(merged,material);buildingMesh.frustumCulled=true;buildingMesh.renderOrder=2;scene.add(buildingMesh);
+ osmBuildingsLoaded=true;
+ osmTileMeshes.forEach(tile=>{tile.visible=false;});
+ $('mapAttribution').textContent='3D-здания © OpenStreetMap contributors';
+ toast('Загружено 3D-зданий OSM: '+added);
+}
+
 function lmBox(parent,x,y,z,w,h,d,material){
  const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);parent.add(m);return m;
 }
@@ -666,7 +726,7 @@ function addCitywideAsphaltRoads(){
   strip(-8800,p,8800,p-75,8.5,.019,asphalt);
  }
 }
-addCitywideAsphaltRoads();
+// Отключена условная сетка магистралей: она не соответствует реальным улицам.
 
 /* Заполнение пустых кварталов: малоэтажные районы, дворы и зелёные зоны.
    Инстансинг уменьшает количество draw calls для мобильных устройств. */
@@ -717,10 +777,11 @@ function addOuterDistrictFill(){
  batches.forEach((m,i)=>{m.count=counts[i];m.instanceMatrix.needsUpdate=true});
  roofs.forEach((m,i)=>{m.count=roofCounts[i];m.instanceMatrix.needsUpdate=true});
 }
-addOuterDistrictFill();
+// Случайные инстанс-кварталы отключены: здания загружаются из OpenStreetMap.
 
 
 
+loadOSMBuildings();
 addLibrary3D();addParliament3D();addOperaTheatre3D();addNationalMuseum3D();addWritersUnion3D();addRohatTeahouse3D();addMonumentDistrictAndSadbargHomes();addPalaceOfNation3D();addFlagpoleParkLandmark3D();addIndependenceTower3D();addKokhiNavruz3D();addIsmailiCentre3D();addKokhiBorbad3D();addCentralCityBuildings();
 addDushanbeCityExpansion();
 addTojTelekomPlaceholder3D();
