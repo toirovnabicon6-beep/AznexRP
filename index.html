@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>AZNEX RP</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;color:#fff;font-family:Arial,sans-serif;touch-action:none}
+#game{position:fixed;inset:0}canvas{display:block}
+#top{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;pointer-events:none;gap:8px}
+.panel{background:#101820cc;border:1px solid #ffffff25;border-radius:12px;padding:9px 12px;backdrop-filter:blur(8px);font-size:13px}
+#brand{font-weight:900;letter-spacing:2px;color:#64d8ff}#stats{ text-align:right}
+#hint{position:fixed;top:72px;left:50%;transform:translateX(-50%);background:#101820bb;padding:8px 12px;border-radius:10px;font-size:12px;white-space:nowrap}
+#controls{position:fixed;inset:auto 0 18px 0;display:flex;justify-content:space-between;align-items:end;padding:0 18px;pointer-events:none}
+#stick{width:128px;height:128px;border-radius:50%;background:#ffffff18;border:2px solid #ffffff55;position:relative;pointer-events:auto}
+#nub{position:absolute;width:48px;height:48px;left:38px;top:38px;border-radius:50%;background:#7adfffaa;border:2px solid #fff}
+#actions{display:grid;grid-template-columns:repeat(2,62px);gap:9px;pointer-events:auto}
+button{border:1px solid #ffffff55;background:#142b3ddd;color:white;border-radius:14px;padding:13px 8px;font-weight:bold;font-size:12px}
+#menu{position:fixed;inset:0;background:linear-gradient(135deg,#07131fee,#0c2539ee);display:flex;align-items:center;justify-content:center;padding:22px}
+#box{width:min(420px,100%);background:#101c29;border:1px solid #64d8ff66;border-radius:22px;padding:25px;text-align:center;box-shadow:0 20px 70px #0009}
+h1{margin:0;color:#64d8ff;letter-spacing:5px;font-size:32px}#box p{color:#b9c8d3;font-size:13px;line-height:1.5}
+input{width:100%;padding:14px;border-radius:10px;border:1px solid #ffffff44;background:#07131f;color:#fff;margin:10px 0}
+#start{width:100%;padding:15px;background:#168bb7;border:0;font-size:15px}
+#toast{position:fixed;bottom:165px;left:50%;transform:translateX(-50%);background:#101820dd;padding:9px 14px;border-radius:10px;display:none}
+@media(min-width:800px){#controls{padding:0 35px 25px}#stick{width:145px;height:145px}#nub{left:46px;top:46px}}
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div id="top"><div class="panel"><div id="brand">AZNEX RP</div><div id="nick">Гражданин</div></div><div class="panel" id="stats">💵 <span id="money">2500</span> сомони<br>📍 Душанбе</div></div>
+<div id="hint">Исследуй город · Подойди к машине и нажми «Авто»</div>
+<div id="controls"><div id="stick"><div id="nub"></div></div><div id="actions"><button id="car">🚗 АВТО</button><button id="job">💼 РАБОТА</button><button id="map">🗺 КАРТА</button><button id="save">💾 SAVE</button></div></div>
+<div id="toast"></div>
+<div id="menu"><div id="box"><h1>AZNEX RP</h1><p>Добро пожаловать в Душанбе.<br>Твой город. Твоя история.</p><input id="name" maxlength="18" placeholder="Введи игровой ник"><button id="start">ВОЙТИ В ГОРОД</button><p>Ранняя версия · Прогресс сохраняется на устройстве</p></div></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>
+(()=>{
+const root=document.getElementById('game');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x91b8c9);scene.fog=new THREE.Fog(0x91b8c9,45,145);
+const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,250);
+const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=false;root.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xd9efff,0x53604b,2));
+const sun=new THREE.DirectionalLight(0xffedcf,2.1);sun.position.set(-30,55,25);scene.add(sun);
+const mat=(c)=>new THREE.MeshStandardMaterial({color:c,roughness:.9});
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(220,220),mat(0x78856e));ground.rotation.x=-Math.PI/2;ground.position.y=-.08;scene.add(ground);
+function cube(x,y,z,sx,sy,sz,color){const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),mat(color));m.position.set(x,y,z);scene.add(m);return m}
+const road=mat(0x343b43),side=mat(0xb5b4a8),line=mat(0xe7dfbd);
+for(let k=-3;k<=3;k++){
+let r=new THREE.Mesh(new THREE.PlaneGeometry(12,220),road);r.rotation.x=-Math.PI/2;r.position.set(k*28,.005,0);scene.add(r);
+let r2=new THREE.Mesh(new THREE.PlaneGeometry(220,12),road);r2.rotation.x=-Math.PI/2;r2.position.set(0,.006,k*28);scene.add(r2);
+for(let t=-95;t<100;t+=8){cube(k*28,.02,t,.18,.025,3,0xe8dca8);cube(t,.02,k*28,3,.025,.18,0xe8dca8)}
+}
+for(let x=-3;x<=3;x++)for(let z=-3;z<=3;z++){
+if(Math.abs(x)%2===0&&Math.abs(z)%2===0)continue;
+let cx=x*28+14,cz=z*28+14;
+cube(cx,-.01,cz,15,.12,15,0xb0ad9d);
+let h=7+Math.random()*17,w=7+Math.random()*4,d=7+Math.random()*4;
+let colors=[0xc9bba4,0xb9c5c9,0xd0c6b5,0x9eafb5,0xd7d0c2];
+cube(cx,h/2,cz,w,h,d,colors[Math.floor(Math.random()*colors.length)]);
+for(let yy=2;yy<h-1;yy+=2.5)for(let xx=-w/2+1;xx<w/2;xx+=2.2){
+cube(cx+xx,yy,cz+d/2+.03,.8,1,.08,0x547b91);
+cube(cx+xx,yy,cz-d/2-.03,.8,1,.08,0x547b91);
+}
+}
+function tree(x,z){let trunk=cube(x,1,z,.45,2,.45,0x60452f);let top=new THREE.Mesh(new THREE.SphereGeometry(1.5,7,6),mat(0x47734c));top.position.set(x,2.7,z);scene.add(top)}
+for(let i=-90;i<=90;i+=14){tree(i,8);tree(i,-8);tree(8,i);tree(-8,i)}
+// central square and landmark
+cube(0,.04,0,17,.12,17,0xc6c0ae);
+cube(0,4,0,3,8,3,0xb7a58b);cube(0,8.5,0,4,.6,4,0x6e8790);
+const cars=[];
+function makeCar(x,z,color){
+const g=new THREE.Group();const body=new THREE.Mesh(new THREE.BoxGeometry(2.2,.8,4),mat(color));body.position.y=.8;g.add(body);
+const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.65,.75,2),mat(0x9cb9c7));cabin.position.set(0,1.48,-.15);g.add(cabin);
+for(const wx of [-1.12,1.12])for(const wz of [-1.25,1.25]){let w=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.22,10),mat(0x17191c));w.rotation.z=Math.PI/2;w.position.set(wx,.45,wz);g.add(w)}
+g.position.set(x,0,z);scene.add(g);cars.push(g);return g}
+makeCar(5,19,0x2479b7);makeCar(-22,4,0xb8bfc5);makeCar(34,-12,0x9a2929);makeCar(-35,-34,0xd3a52b);makeCar(55,48,0xeeeeee);
+const player=new THREE.Group();const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.42,.85,3,6),mat(0x176f9a));torso.position.y=1.25;player.add(torso);
+const head=new THREE.Mesh(new THREE.SphereGeometry(.34,10,8),mat(0xd5a47e));head.position.y=2.05;player.add(head);
+const legs=[];for(let x of [-.2,.2]){let l=new THREE.Mesh(new THREE.BoxGeometry(.22,.8,.25),mat(0x202c3b));l.position.set(x,.45,0);player.add(l);legs.push(l)}
+scene.add(player);player.position.set(0,0,12);
+let money=Number(localStorage.getItem('aznex_money')||2500),nick=localStorage.getItem('aznex_nick')||'Гражданин',inCar=null,jobCount=Number(localStorage.getItem('aznex_jobs')||0);
+document.getElementById('money').textContent=money;document.getElementById('nick').textContent=nick;
+const toast=t=>{let e=document.getElementById('toast');e.textContent=t;e.style.display='block';clearTimeout(window._toast);window._toast=setTimeout(()=>e.style.display='none',2100)};
+const dir={x:0,y:0};let joy=false;
+const stick=document.getElementById('stick'),nub=document.getElementById('nub');
+function joyMove(e){let r=stick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=e.clientX-cx,dy=e.clientY-cy,len=Math.hypot(dx,dy),max=42;if(len>max){dx*=max/len;dy*=max/len}nub.style.transform='translate('+dx+'px,'+dy+'px)';dir.x=dx/max;dir.y=dy/max}
+stick.addEventListener('pointerdown',e=>{joy=true;stick.setPointerCapture(e.pointerId);joyMove(e)});
+stick.addEventListener('pointermove',e=>{if(joy)joyMove(e)});
+function joyEnd(){joy=false;dir.x=dir.y=0;nub.style.transform=''}
+stick.addEventListener('pointerup',joyEnd);stick.addEventListener('pointercancel',joyEnd);
+const keys={};addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+document.getElementById('start').onclick=()=>{let n=document.getElementById('name').value.trim();if(n)nick=n;localStorage.setItem('aznex_nick',nick);document.getElementById('nick').textContent=nick;document.getElementById('menu').style.display='none';toast('Добро пожаловать, '+nick+'!')};
+document.getElementById('car').onclick=()=>{
+if(inCar){player.position.copy(inCar.position);player.position.x+=3;inCar=null;toast('Ты вышел из автомобиля');return}
+let nearest=null,dist=5;cars.forEach(c=>{let d=c.position.distanceTo(player.position);if(d<dist){dist=d;nearest=c}});
+if(nearest){inCar=nearest;toast('Автомобиль взят. Управляй джойстиком')}else toast('Подойди ближе к автомобилю')};
+document.getElementById('job').onclick=()=>{jobCount++;money+=150;document.getElementById('money').textContent=money;localStorage.setItem('aznex_money',money);localStorage.setItem('aznex_jobs',jobCount);toast('Работа выполнена! +150 сомони')};
+document.getElementById('map').onclick=()=>toast('Душанбе · Центр города · Найди автомобили и исследуй улицы');
+document.getElementById('save').onclick=()=>{localStorage.setItem('aznex_money',money);localStorage.setItem('aznex_nick',nick);toast('Прогресс сохранён на устройстве')};
+let last=0;
+function animate(t){requestAnimationFrame(animate);let dt=Math.min((t-last)/1000,.04);last=t;
+let x=dir.x+(keys.d?1:0)-(keys.a?1:0),z=dir.y+(keys.s?1:0)-(keys.w?1:0);let l=Math.hypot(x,z);if(l>1){x/=l;z/=l}
+let target=inCar||player;let speed=inCar?13:6;
+if(l>.05){target.position.x+=x*speed*dt;target.position.z+=z*speed*dt;if(!inCar)player.rotation.y=Math.atan2(x,z);else inCar.rotation.y=Math.atan2(x,z)}
+target.position.x=THREE.MathUtils.clamp(target.position.x,-100,100);target.position.z=THREE.MathUtils.clamp(target.position.z,-100,100);
+if(!inCar){legs.forEach((a,i)=>a.rotation.x=Math.sin(t*.012+i*Math.PI)*.45)}
+let focus=inCar?inCar.position:player.position;
+camera.position.lerp(new THREE.Vector3(focus.x,focus.y+13,focus.z+18),.09);camera.lookAt(focus.x,focus.y+1,focus.z);
+renderer.render(scene,camera)}
+requestAnimationFrame(animate);
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+if(localStorage.getItem('aznex_nick'))document.getElementById('name').value=nick;
+})();
+</script>
+</body></html>
