@@ -13,6 +13,82 @@
 #speedometer{display:none;position:fixed;right:18px;bottom:265px;background:#101820f2;border:2px solid #64d8ff;border-radius:14px;padding:10px 15px;text-align:center;min-width:105px;z-index:1000;pointer-events:none}#speedValue{font-size:28px;font-weight:900;color:#64d8ff;font-variant-numeric:tabular-nums}#speedometer small{font-size:10px;color:#c5d6df}#pedals{display:none;position:fixed;right:18px;bottom:155px;z-index:1001;gap:10px;align-items:end;pointer-events:auto}#pedals button{width:76px;height:76px;border-radius:18px;font-size:13px;touch-action:none;user-select:none;box-shadow:0 4px 16px #0009}#gas{background:#168b54}#brake{background:#a63838}#hudBtns{position:fixed;top:75px;left:10px;display:flex;gap:6px;flex-wrap:wrap;max-width:75%}#hudBtns button{padding:8px 10px}
 #modal{display:none;position:fixed;inset:0;background:#030a11c9;z-index:15;align-items:center;justify-content:center;padding:18px}#modalCard{width:min(440px,100%);max-height:82vh;overflow:auto;background:#101c29;border:1px solid #64d8ff66;border-radius:18px;padding:18px}#modalCard h2{margin:0 0 12px;color:#64d8ff;font-size:20px}.item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #ffffff18;font-size:13px}.item button{min-width:74px}.muted{color:#9fb2c0;font-size:12px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.grid button{padding:13px}
 @media(min-width:800px){#controls{padding:0 30px 25px}#stick{width:140px;height:140px}#nub{left:45px;top:45px}#actions{grid-template-columns:repeat(3,68px)}}
+
+/* ===== AZNEX RP // SIGNATURE INTERFACE ===== */
+:root{--ax-bg:#071116;--ax-glass:rgba(7,19,25,.82);--ax-line:rgba(113,231,214,.24);--ax-cyan:#63e6d1;--ax-gold:#e7bd72;--ax-muted:#9bb4b8}
+html,body{font-family:Inter,system-ui,Arial,sans-serif;background:#071116;color:#f3fbfa}
+.panel{background:linear-gradient(145deg,rgba(9,28,34,.94),rgba(5,15,21,.82));border:1px solid var(--ax-line);border-radius:15px;box-shadow:0 8px 28px #0007,inset 0 1px #ffffff0b;backdrop-filter:blur(16px);padding:10px 13px}
+#top{top:12px;left:12px;right:12px;align-items:flex-start;gap:10px}
+#top .panel:first-child{min-width:150px;position:relative;padding-left:15px}
+#top .panel:first-child:before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:5px;background:linear-gradient(var(--ax-cyan),var(--ax-gold))}
+#brand{font-size:15px;letter-spacing:3px;color:var(--ax-cyan);text-shadow:0 0 18px #63e6d155}
+#nick{font-weight:750;font-size:12px;margin-top:5px}
+#level{font-size:10px;color:var(--ax-muted);margin-top:3px}
+#stats{font-size:11px;line-height:1.8;color:#d9e8e7;border-color:#e7bd7244}
+#stats b{color:var(--ax-gold);font-size:14px}
+#hudBtns{top:91px;left:12px;right:12px;max-width:none;display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:7px;pointer-events:auto}
+#hudBtns::-webkit-scrollbar{display:none}
+button{font-family:inherit;border:1px solid #8adfd044;background:linear-gradient(145deg,#18343aee,#0a1c24ee);color:#eaf8f5;border-radius:13px;padding:10px 9px;font-size:10px;font-weight:800;letter-spacing:.35px;box-shadow:0 4px 12px #0005;transition:transform .12s,border-color .12s,filter .12s}
+button:active{transform:scale(.94);filter:brightness(1.25)}
+.primary{background:linear-gradient(110deg,#1caa9c,#167b78);border:1px solid #83f3e0;color:#041716}
+#controls{bottom:13px;padding:0 13px;align-items:end;gap:12px}
+#stick{width:116px;height:116px;border-radius:50%;background:radial-gradient(circle,#24434a88 0 38%,#0b1b22bb 39% 100%);border:1px solid #8de6d477;box-shadow:0 8px 28px #0008,inset 0 0 0 7px #ffffff08;backdrop-filter:blur(8px)}
+#stick:after{content:"MOVE";position:absolute;left:0;right:0;bottom:12px;text-align:center;font-size:8px;letter-spacing:2px;color:#a8d5cf88;font-weight:900;pointer-events:none}
+#nub{width:43px;height:43px;left:35px;top:35px;border-radius:50%;background:linear-gradient(145deg,#a0fff0,#35bdb0);border:2px solid #e5fffa;box-shadow:0 3px 16px #35cbb988}
+#actions{grid-template-columns:repeat(3,minmax(54px,60px));gap:6px}
+#actions button{min-height:43px;padding:8px 3px;border-radius:12px;font-size:9px;line-height:1.2}
+#actions #carBtn{border-color:#e7bd7288;color:#ffe2a6}
+#speedometer{right:13px;bottom:218px;min-width:100px;border:1px solid #63e6d1aa;border-radius:17px;background:linear-gradient(145deg,#09232aee,#061116f5);box-shadow:0 8px 28px #0008;padding:9px 13px}
+#speedValue{font-size:32px;color:var(--ax-cyan);letter-spacing:-1px}
+#speedometer small{letter-spacing:2px;color:#a7c7c4}
+#pedals{right:13px;bottom:112px;gap:8px}
+#pedals button{width:66px;height:66px;border-radius:20px;font-size:10px;box-shadow:0 6px 18px #0008}
+#gas{background:linear-gradient(145deg,#188e72,#075342);border:1px solid #6ce5bd}
+#brake{background:linear-gradient(145deg,#a54d4d,#5d252d);border:1px solid #ef9292}
+#mapAttribution{top:auto;bottom:5px;right:7px;background:#061318aa;color:#a6c5c0;font-size:8px;letter-spacing:.5px}
+#toast{bottom:145px;background:#092128f2;border:1px solid var(--ax-line);border-radius:14px;box-shadow:0 8px 24px #0008;color:#eafffb}
+#menu{background:radial-gradient(ellipse at 50% 28%,#16434a 0%,#0b2028 42%,#050d12 100%);padding:22px;overflow:auto}
+#menu:before{content:"";position:absolute;width:280px;height:280px;border:1px solid #63e6d122;border-radius:50%;box-shadow:0 0 0 24px #63e6d00a,0 0 0 54px #63e6d008;top:calc(50% - 245px);left:50%;transform:translateX(-50%);pointer-events:none}
+#box{position:relative;width:min(410px,100%);padding:31px 25px 24px;background:linear-gradient(155deg,#102a32f5,#07151cf7);border:1px solid #63e6d155;border-radius:27px;text-align:left;box-shadow:0 25px 90px #000b,inset 0 1px #ffffff12;overflow:hidden}
+#box:before{content:"CENTRAL ASIA LIFE SIMULATOR  •  ONLINE WORLD";display:block;color:var(--ax-gold);font-size:8px;letter-spacing:2px;font-weight:900;margin-bottom:22px}
+#box h1{font-size:clamp(32px,9vw,43px);letter-spacing:7px;color:#eafffb;text-shadow:0 0 28px #63e6d055}
+#box h1:after{content:"RP";display:inline-block;margin-left:9px;font-size:12px;letter-spacing:2px;color:#071a1b;background:var(--ax-cyan);border-radius:5px;padding:5px 7px;vertical-align:middle}
+#box p{color:#a9c3c3;font-size:12px;line-height:1.7}
+#box input{margin:13px 0 9px;padding:15px 14px;border-radius:13px;border:1px solid #63e6d144;background:#061319;color:#f4fffc;font-size:14px;outline:none}
+#box input:focus{border-color:var(--ax-cyan);box-shadow:0 0 0 3px #63e6d01b}
+#start{margin-top:4px;padding:16px;border-radius:13px;font-size:12px;letter-spacing:1.5px;box-shadow:0 8px 22px #0e8f7b44}
+#box p:last-child{border-top:1px solid #ffffff12;padding-top:13px;margin-top:17px;font-size:10px}
+#modal{background:#02090dd9;backdrop-filter:blur(9px)}
+#modalCard{background:linear-gradient(150deg,#102a32,#07151c);border:1px solid #63e6d155;border-radius:22px;padding:20px;box-shadow:0 22px 70px #000b}
+#modalCard h2{color:var(--ax-cyan);font-size:16px;letter-spacing:1.5px}
+.item{border-bottom:1px solid #8adfd01c;padding:12px 0}
+.item button{background:linear-gradient(110deg,#167d75,#104e50);border-color:#63e6d066}
+.muted{color:#9bb4b8}
+.grid button{min-height:44px}
+@media(max-width:430px){
+ #top{top:8px;left:8px;right:8px}
+ #top .panel:first-child{min-width:128px;padding:8px 9px 8px 13px}
+ #stats{padding:8px 9px;font-size:9px}
+ #brand{font-size:13px}
+ #hudBtns{top:82px;left:8px;right:8px}
+ #hudBtns button{white-space:nowrap;padding:8px 9px;font-size:9px}
+ #controls{padding:0 8px 12px}
+ #stick{width:104px;height:104px}
+ #nub{left:30px;top:30px}
+ #actions{grid-template-columns:repeat(3,52px);gap:5px}
+ #actions button{font-size:8px;min-height:40px}
+ #speedometer{bottom:203px;right:9px}
+ #pedals{right:9px;bottom:112px}
+ #pedals button{width:59px;height:59px}
+}
+@media(min-width:800px){
+ #hudBtns{top:88px;left:14px;right:auto}
+ #controls{padding:0 30px 25px}
+ #stick{width:140px;height:140px}
+ #nub{left:45px;top:45px}
+ #actions{grid-template-columns:repeat(3,68px)}
+}
+
 </style></head><body>
 <div id="game"></div><div id="mapAttribution">Карта © участники OpenStreetMap</div>
 <div id="top"><div class="panel"><div id="brand">AZNEX RP <span style="font-size:9px;color:#fff">2.0</span></div><div id="nick">Гражданин</div><div id="level">Уровень 1 · 0 XP</div></div><div class="panel" id="stats">💵 <b id="money">2500</b> сомони<br>📍 Душанбе · И. Сомони<br>🚗 <span id="carName">Пешком</span></div></div>
