@@ -930,7 +930,7 @@ function makeHuman(shirtColor,pantsColor,skinColor,hairColor){
  const hair=new THREE.MeshStandardMaterial({color:hairColor,roughness:1});
  const shoe=new THREE.MeshStandardMaterial({color:0x202326,roughness:.95});
  const detail=new THREE.MeshStandardMaterial({color:0x292b2d,roughness:.8});
- const sphere=(geo,matr,x,y,z)=>{const m=new THREE.Mesh(geo,matr);m.position.set(x,y,z);g.add(m);return m};
+ const sphere=(geo,matr,x,y,z)=>{const m=new THREE.Mesh(geo,matr);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;g.add(m);return m};
  // Таз и корпус с небольшим сужением к плечам.
  sphere(new THREE.CapsuleGeometry(.29,.42,4,8),cloth,0,1.18,0);
  sphere(new THREE.BoxGeometry(.55,.17,.29),cloth,0,1.48,0);
@@ -965,7 +965,7 @@ function makeHuman(shirtColor,pantsColor,skinColor,hairColor){
   const foot=new THREE.Mesh(new THREE.BoxGeometry(.19,.12,.34),shoe);foot.position.set(0,-.73,-.075);leg.add(foot);
   legs.push(leg);
  }
- return {group:g,shirt:cloth,legs,arms};
+ g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});return {group:g,shirt:cloth,legs,arms};
 }
 const playerModel=makeHuman(0x176f9a,0x202c3b,0xd5a47e,0x29221d);
 const player=playerModel.group,torso=playerModel.shirt,legs=playerModel.legs;
