@@ -357,7 +357,7 @@ function addKokhiBorbad3D(){
  addCollider(p.x,p.z,48,34,'kokhi-borbad');
 }
 
-function addResidentialBlock(lat,lon,w,d,floors,variant=0){
+function addResidentialBlock(lat,lon,w,d,floors,variant=0,signText='ЖИЛОЙ ДОМ'){
  const p=geoToWorld(lat,lon),g=new THREE.Group();g.position.set(p.x,0,p.z);scene.add(g);
  const colors=[0xd4c8b1,0xc7c1b4,0xb9c7c7,0xd9d0c2,0xb7b0a5];
  const wall=new THREE.MeshStandardMaterial({color:colors[variant%colors.length],roughness:.92});
@@ -391,7 +391,7 @@ function addResidentialBlock(lat,lon,w,d,floors,variant=0){
  // Vertical stairwell strip and rooftop service structure.
  lmBox(g,w*.29,h/2+1.0,d/2+.12,w*.16,h-1,.22,lmStone);
  lmBox(g,-w*.28,h+2.4,0,w*.22,2.0,d*.3,lmWhite);
- if(floors>=6) addBuildingSign(g,'ЖИЛОЙ ДОМ',0,Math.min(h-1.5,12),d/2+.22,Math.min(w-5,18),2.8,'front');
+ if(floors>=6) addBuildingSign(g,signText,0,Math.min(h-1.5,12),d/2+.22,Math.min(w-5,18),2.8,'front');
  addCollider(p.x,p.z,w/2+2,d/2+2,'residential');
 }
 function addSadbarg3D(){
@@ -437,6 +437,20 @@ function addMonumentDistrictAndSadbargHomes(){
  addResidentialBlock(38.56305,68.80045,42,27,7,2);
  addResidentialBlock(38.56185,68.79795,35,25,6,3);
  addSadbarg3D();
+}
+
+
+
+function addCentralCityBuildings(){
+ // Дополнительные кварталы центра Душанбе: жилые корпуса, гостиницы и деловые здания.
+ addResidentialBlock(38.57965,68.78725,34,25,8,0,'ГОСТИНИЦА');
+ addResidentialBlock(38.58105,68.79015,29,24,7,2,'БИЗНЕС-ЦЕНТР');
+ addResidentialBlock(38.57745,68.79215,38,27,9,1,'ЖИЛОЙ ДОМ');
+ addResidentialBlock(38.57515,68.79135,27,23,6,3,'ОФИСНЫЙ ЦЕНТР');
+ addResidentialBlock(38.57415,68.79415,33,25,8,4,'ГОСТИНИЦА');
+ addResidentialBlock(38.57045,68.79045,31,24,7,0,'БИЗНЕС-ЦЕНТР');
+ addResidentialBlock(38.56715,68.78905,36,26,8,2,'ЖИЛОЙ ДОМ');
+ addResidentialBlock(38.58345,68.78615,30,23,7,3,'ОФИСНЫЙ ЦЕНТР');
 }
 
 
@@ -514,7 +528,7 @@ function addRoadNetwork(){
 }
 addRoadNetwork();
 
-addLibrary3D();addParliament3D();addOperaTheatre3D();addNationalMuseum3D();addWritersUnion3D();addRohatTeahouse3D();addMonumentDistrictAndSadbargHomes();addPalaceOfNation3D();addFlagpoleParkLandmark3D();addIndependenceTower3D();addKokhiNavruz3D();addIsmailiCentre3D();addKokhiBorbad3D();
+addLibrary3D();addParliament3D();addOperaTheatre3D();addNationalMuseum3D();addWritersUnion3D();addRohatTeahouse3D();addMonumentDistrictAndSadbargHomes();addPalaceOfNation3D();addFlagpoleParkLandmark3D();addIndependenceTower3D();addKokhiNavruz3D();addIsmailiCentre3D();addKokhiBorbad3D();addCentralCityBuildings();
 // Площадь Дусти и объёмная 3D-реконструкция памятника Исмоили Сомони.
 // Это процедурная игровая модель из геометрии Three.js, не фотография и не плоский billboard.
 const plaza=new THREE.Mesh(new THREE.PlaneGeometry(52,42),mat(0xc9c4b7));
@@ -641,7 +655,7 @@ $('saveBtn').onclick=()=>{save();toast('Прогресс сохранён на �
 function pedal(id,key){let b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);if(key==='gas')throttle=true;else braking=true});const end=()=>{if(key==='gas')throttle=false;else braking=false};b.addEventListener('pointerup',end);b.addEventListener('pointercancel',end);b.addEventListener('lostpointercapture',end)}pedal('gas','gas');pedal('brake','brake');
 let last=0;function animate(t){requestAnimationFrame(animate);let dt=Math.min((t-last)/1000,.04);last=t;let inputX=dir.x+(keys.d?1:0)-(keys.a?1:0),inputY=dir.y+(keys.s?1:0)-(keys.w?1:0),l=Math.hypot(inputX,inputY);if(l>1){inputX/=l;inputY/=l}let x=Math.cos(cameraYaw)*inputX+Math.sin(cameraYaw)*inputY,z=-Math.sin(cameraYaw)*inputX+Math.cos(cameraYaw)*inputY;
 if(inCar){
- if(throttle)carSpeed=Math.min(carSpeed+22*dt,34);else if(!braking)carSpeed*=Math.pow(.985,dt*60);
+ if(throttle)carSpeed=Math.min(carSpeed+32*dt,55);else if(!braking)carSpeed*=Math.pow(.985,dt*60);
  if(braking)carSpeed=Math.max(0,carSpeed-38*dt);
  if(Math.abs(carSpeed)<.08)carSpeed=0;
  if(Math.abs(carSpeed)>.15){inCar.rotation.y-=inputX*1.65*dt*(carSpeed>=0?1:-1);let nx=inCar.position.x-Math.sin(inCar.rotation.y)*carSpeed*dt,nz=inCar.position.z-Math.cos(inCar.rotation.y)*carSpeed*dt;if(!blockedAt(nx,nz,1.55,inCar)){inCar.position.x=nx;inCar.position.z=nz}else{carSpeed=0;toast('Столкновение! Путь перекрыт');}}
