@@ -81,58 +81,27 @@ building(-82,65,22,22,15,0xb9c5c9);
 building(88,65,22,22,19,0xd0c6b5);
 for(let z=-105;z<=105;z+=21){tree(-60,z,.82);tree(58,z,.82)}
 for(let x=-105;x<=105;x+=21){tree(x,-78,.78);tree(x,48,.78)}
-// Площадь Дусти и узнаваемая архитектура памятника Исмоили Сомони.
-const plaza=new THREE.Mesh(new THREE.PlaneGeometry(52,42),mat(0xc9c4b7));plaza.rotation.x=-Math.PI/2;plaza.position.set(0,.035,-27);scene.add(plaza);
-const redStone=mat(0x783e35),redEdge=mat(0x9b5a4c),bronze=mat(0x66513d),gold=mat(0xd5a52e),ivory=mat(0xd9d2bf);
-for(let i=0;i<7;i++){let w=34-i*3.1,d=2.5,h=.42;cube(0,.22+i*.42,-43+i*1.35,w,h,d,0x87483e);cube(0,.44+i*.42,-43+i*1.35,w,.08,d+.12,0xa76855)}
-cube(0,3.35,-27,20,.55,13,0x8b5144);cube(0,3.68,-27,15,.35,10,0xa45c4c);
-// Tall pale stone triumphal arch with a deep gold-patterned inner vault.
-cube(-8,20,-27,2.4,32,3.1,0xd7d0bd);cube(8,20,-27,2.4,32,3.1,0xd7d0bd);
-cube(-6.45,20,-25.35,.35,29,.12,0xc69d45);cube(6.45,20,-25.35,.35,29,.12,0xc69d45);
-for(let y=7;y<34;y+=2.2){cube(-6.25,y,-25.2,.8,.16,.16,0xe0b84f);cube(6.25,y,-25.2,.8,.16,.16,0xe0b84f)}
-let archRing=new THREE.Mesh(new THREE.TorusGeometry(8,1.15,10,48,Math.PI),ivory);archRing.position.set(0,29.5,-27);scene.add(archRing);
-let innerRing=new THREE.Mesh(new THREE.TorusGeometry(6.55,.58,8,48,Math.PI),gold);innerRing.position.set(0,29.5,-25.65);scene.add(innerRing);
-cube(0,34.5,-27,13,1.2,3.2,0xd7d0bd);cube(0,35.25,-27,11,.45,2.8,0xc39b46);
-// Decorative gold coffer pattern inside the arch.
-for(let row=0;row<5;row++)for(let col=-4;col<=4;col++){let yy=23+row*2.1,xx=col*1.35;let tile=cube(xx,yy,-25.92,.72,.72,.18,(row+col)%2?0xb98c32:0xe0bd62);tile.rotation.z=(col%2)*.12}
-for(let side of [-1,1]){cube(side*8,5.1,-27,3.4,3.2,4.2,0x87483e);cube(side*8,6.85,-27,3.7,.35,4.5,0xa45c4c)}
-// Детализированная бронзовая статуя Исмоили Сомони.
-function limb(a,b,r1,r2,color=0x756047){let va=new THREE.Vector3(...a),vb=new THREE.Vector3(...b),d=new THREE.Vector3().subVectors(vb,va),m=new THREE.Mesh(new THREE.CylinderGeometry(r2,r1,d.length(),14),mat(color));m.position.copy(va).add(vb).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());scene.add(m);return m}
-function statueShape(x,y,z,sx,sy,sz,color=0x756047){let m=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),mat(color));m.position.set(x,y,z);m.scale.set(sx,sy,sz);scene.add(m);return m}
-const bronzeDark=0x514337,bronzeMid=0x756047,bronzeGold=0xc29a43;
-// Boots, long royal robe, mantle and belt.
-statueShape(-.43,4.55,-27,.48,.52,.72,bronzeDark);statueShape(.43,4.55,-27,.48,.52,.72,bronzeDark);
-let robePts=[new THREE.Vector2(.48,0),new THREE.Vector2(.7,.5),new THREE.Vector2(.9,1.8),new THREE.Vector2(.96,3),new THREE.Vector2(.72,4.4),new THREE.Vector2(.43,4.8)];
-let robe=new THREE.Mesh(new THREE.LatheGeometry(robePts,28),mat(bronzeMid));robe.position.set(0,4.7,-27);scene.add(robe);
-statueShape(0,10.25,-27,.92,.7,.62,bronzeDark);
-let belt=new THREE.Mesh(new THREE.CylinderGeometry(.78,.78,.2,24),mat(bronzeGold));belt.position.set(0,7.45,-27);scene.add(belt);
-cube(0,7.48,-26.19,.42,.38,.12,0xe0b85a);
-// Arms: one lowered, the other raised in a ceremonial gesture.
-limb([-.7,10.55,-27],[-1.12,9,-26.9],.29,.23);limb([-1.12,9,-26.9],[-.98,7.55,-26.65],.22,.16);statueShape(-.98,7.42,-26.6,.18,.25,.15);
-limb([.7,10.55,-27],[1.3,11.55,-27],.29,.23);limb([1.3,11.55,-27],[1.68,13.35,-26.95],.22,.16);statueShape(1.7,13.52,-26.9,.19,.26,.16);
-// Neck, head, ears, facial relief and traditional crown.
-limb([0,9.1,-27],[0,10.1,-27],.28,.24,bronzeDark);
-statueShape(0,10.82,-27,.57,.78,.48);statueShape(0,11.02,-26.56,.42,.5,.18,0x80694b);
-statueShape(-.56,10.85,-26.96,.12,.22,.13,bronzeDark);statueShape(.56,10.85,-26.96,.12,.22,.13,bronzeDark);
-statueShape(-.17,11.05,-26.36,.045,.06,.035,bronzeGold);statueShape(.17,11.05,-26.36,.045,.06,.035,bronzeGold);
-limb([-.13,10.78,-26.36],[.13,10.78,-26.36],.03,.03,bronzeDark);
-statueShape(0,10.43,-26.42,.2,.12,.1,bronzeDark);
-let crownBand=new THREE.Mesh(new THREE.CylinderGeometry(.55,.6,.2,18),mat(bronzeGold));crownBand.position.set(0,11.52,-27);scene.add(crownBand);
-let crownTop=new THREE.Mesh(new THREE.SphereGeometry(.51,16,10,0,Math.PI*2,0,Math.PI/2),mat(bronzeMid));crownTop.position.set(0,11.6,-27);scene.add(crownTop);
-for(let i=-2;i<=2;i++)statueShape(i*.19,11.67,-26.49,.05,.07,.035,0xe0b85a);
-// Raised golden staff and radiant finial.
-limb([1.7,13.55,-26.9],[1.82,18.45,-26.9],.055,.055,bronzeGold);
-statueShape(1.82,18.62,-26.9,.34,.34,.2,0xe0b13f);
-for(let i=0;i<8;i++){let q=i*Math.PI/4;limb([1.82+Math.cos(q)*.29,18.62+Math.sin(q)*.29,-26.9],[1.82+Math.cos(q)*.57,18.62+Math.sin(q)*.57,-26.9],.05,.02,0xe0b13f)}
-// Robe folds and chest ornament catch the light.
-for(let i=-3;i<=3;i++){let x=i*.19;limb([x,9,-26.39],[x*1.6,5.25,-26.55],.022,.014,0x9b8054)}
-statueShape(0,9.5,-26.4,.18,.24,.07,bronzeGold);
-// Crown emblem at the summit of the arch.
-cube(0,36.4,-27,2.8,.55,1.2,0xb98b2e);for(let i=-2;i<=2;i++){let peak=new THREE.Mesh(new THREE.ConeGeometry(.42,1.15,5),gold);peak.position.set(i*.48,37.15,-27);scene.add(peak)}
-// Two reclining bronze lions flank the steps.
-function lion(x,z){let body=new THREE.Mesh(new THREE.SphereGeometry(1,10,8),bronze);body.scale.set(1.65,.75,.72);body.position.set(x,4.9,z);scene.add(body);let h=new THREE.Mesh(new THREE.SphereGeometry(.62,10,8),bronze);h.position.set(x,5.45,z+1.05);scene.add(h);for(let sx of [-1,1]){let ear=new THREE.Mesh(new THREE.SphereGeometry(.22,7,6),bronze);ear.position.set(x+sx*.42,5.92,z+1.05);scene.add(ear);let paw=new THREE.Mesh(new THREE.SphereGeometry(.34,8,6),bronze);paw.scale.set(1,.65,1);paw.position.set(x+sx*.85,4.55,z+.75);scene.add(paw)}let tail=new THREE.Mesh(new THREE.TorusGeometry(.55,.12,6,12,Math.PI),bronze);tail.position.set(x-1.45,5.25,z-.35);tail.rotation.z=1.4;scene.add(tail)}
-lion(-12,-27);lion(12,-27);
-addCollider(-8,-27,1.8,2.2,'monument');addCollider(8,-27,1.8,2.2,'monument');addCollider(0,-27,2.2,2.2,'statue');
+// Площадь Дусти: вместо неточной самодельной модели используем реальную фотографию монумента.
+const plaza=new THREE.Mesh(new THREE.PlaneGeometry(52,42),mat(0xc9c4b7));
+plaza.rotation.x=-Math.PI/2;plaza.position.set(0,.035,-27);scene.add(plaza);
+// Photo: Prince Roy, "Dushanbe City Walk (17545397665).jpg", Wikimedia Commons.
+// Source: https://commons.wikimedia.org/wiki/File:Dushanbe_City_Walk_(17545397665).jpg
+// License: Creative Commons Attribution 2.0 (CC BY 2.0). The photo is displayed as a 3D scene texture.
+const monumentPhotoUrl='https://upload.wikimedia.org/wikipedia/commons/d/d3/Dushanbe_City_Walk_%2817545397665%29.jpg';
+const monumentPhotoMaterial=new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.DoubleSide});
+const monumentPhoto=new THREE.Mesh(new THREE.PlaneGeometry(38,19.14),monumentPhotoMaterial);
+monumentPhoto.position.set(0,9.62,-27);
+scene.add(monumentPhoto);
+const monumentPhotoLoader=new THREE.TextureLoader();
+monumentPhotoLoader.setCrossOrigin('anonymous');
+monumentPhotoLoader.load(monumentPhotoUrl,texture=>{
+ texture.colorSpace=THREE.SRGBColorSpace;
+ monumentPhotoMaterial.map=texture;
+ monumentPhotoMaterial.needsUpdate=true;
+},undefined,()=>{
+ toast('Фото памятника не загрузилось. Проверь интернет.');
+});
+addCollider(0,-27,19,1.2,'monument-photo');
 // Три декоративных фонтана вокруг площади Исмоили Сомони.
 function fountain(x,z,scale=1){
  addCollider(x,z,4.6*scale,4.6*scale,'fountain');
