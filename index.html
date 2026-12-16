@@ -68,32 +68,84 @@ function addOSMTileLayer(zoom,radius,y){
 }
 addOSMTileLayer(13,2,-.065);
 addOSMTileLayer(16,2,-.045);
-const road=mat(0x303740),sidewalk=mat(0xbab8ad),lineMat=mat(0xf0e4b2),windowMat=new THREE.MeshStandardMaterial({color:0x8fc2d2,roughness:.28,metalness:.12}),darkGlass=new THREE.MeshStandardMaterial({color:0x345364,roughness:.22,metalness:.25});
-// Упорядоченная схема центра: две главные улицы и спокойные кварталы.
-function roadH(z,width=13){}
-function roadV(x,width=13){}
-roadH(-63,14);roadV(-52,14);roadV(70,12);roadH(32,12);
-// Второстепенные улицы и связки кварталов.
-roadH(-100,10);roadH(76,10);roadV(-105,10);roadV(105,10);
-// Разметка пешеходных переходов на крупных перекрёстках.
-function crosswalk(cx,cz,vertical=false){}
-for(let ix of [-52,70])for(let iz of [-63,32]){crosswalk(ix,iz,true);crosswalk(ix,iz,false)}
-for(let ix of [-105,105])for(let iz of [-100,76]){crosswalk(ix,iz,true);crosswalk(ix,iz,false)}
-
-function tree(x,z,scale=1){}
-function lamp(x,z){cube(x,2.3,z,.13,4.6,.13,0x333b42);cube(x,4.55,z,.75,.12,.18,0x39444b);let bulb=new THREE.Mesh(new THREE.SphereGeometry(.18,8,6),new THREE.MeshBasicMaterial({color:0xffe7a3}));bulb.position.set(x+.28,4.48,z);scene.add(bulb);addCollider(x,z,.45,.45,'lamp')}
-function building(cx,cz,w,d,h,color){}
-// Застройка кварталами: здания стоят по краям улиц, центр оставлен открытым.
-building(-82,-28,20,24,17,0xc9bba4);
-building(88,-28,22,25,20,0xb9c5c9);
-building(-82,4,20,18,13,0xd0c6b5);
-building(88,4,22,18,15,0x9eafb5);
-building(-82,-91,24,22,18,0xb7ad9c);
-building(88,-91,24,22,16,0xc9bba4);
-building(-82,65,22,22,15,0xb9c5c9);
-building(88,65,22,22,19,0xd0c6b5);
-for(let z=-105;z<=105;z+=21){tree(-60,z,.82);tree(58,z,.82)}
-for(let x=-105;x<=105;x+=21){tree(x,-78,.78);tree(x,48,.78)}
+// 3D-город строится по векторным объектам OpenStreetMap: здания и дорожная сеть.
+const road3DMat=new THREE.MeshStandardMaterial({color:0x343a40,roughness:1});
+const buildingMats=[0xb8b5ad,0xc6b9a8,0xaeb9bd,0xd0c8b8,0x9daeb4].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:.92}));
+const osmCityGroup=new THREE.Group();scene.add(osmCityGroup);
+const cityBounds={south:38.566,north:38.582,west:68.775,east:68.796};
+function osmToWorld(lat,lon){
+ const scale=111320*Math.cos(OSM_CENTER.lat*Math.PI/180);
+ return {x:(lon-OSM_CENTER.lon)*scale,z:-(lat-OSM_CENTER.lat)*111320+OSM_CENTER.worldZ};
+}
+function roadWidth(tags){
+ const h=tags.highway||'';
+ if(h==='motorway'||h==='trunk'||h==='primary')return 13;
+ if(h==='secondary')return 10;
+ if(h==='tertiary')return 8;
+ if(h==='residential'||h==='unclassified')return 6;
+ if(h==='service')return 4;
+ if(h==='pedestrian'||h==='footway')return 2.4;
+ return 5;
+}
+function addOSMRoad(way){
+ const pts=way.geometry||[];if(pts.length<2)return;
+ const width=roadWidth(way.tags||{});
+ for(let i=1;i<pts.length;i++){
+  const a=osmToWorld(pts[i-1].lat,pts[i-1].lon),b=osmToWorld(pts[i].lat,pts[i].lon);
+  const dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz);if(len<1||len>500)continue;
+  const m=new THREE.Mesh(new THREE.BoxGeometry(width,.12,len+1),road3DMat);
+  m.position.set((a.x+b.x)/2,.015,(a.z+b.z)/2);m.rotation.y=Math.atan2(dx,dz);osmCityGroup.add(m);
+ }
+}
+function addOSMBuilding(way,index){
+ const pts=way.geometry||[];if(pts.length<4||pts.length>180)return;
+ const first=pts[0],last=pts[pts.length-1];
+ if(Math.abs(first.lat-last.lat)>1e-7||Math.abs(first.lon-last.lon)>1e-7)return;
+ const shape=new THREE.Shape();
+ let minX=Infinity,maxX=-Infinity,minZ=Infinity,maxZ=-Infinity;
+ pts.slice(0,-1).forEach((p,i)=>{
+  const q=osmToWorld(p.lat,p.lon);
+  const localY=(p.lat-OSM_CENTER.lat)*111320;
+  if(i===0)shape.moveTo(q.x,localY);else shape.lineTo(q.x,localY);
+  minX=Math.min(minX,q.x);maxX=Math.max(maxX,q.x);minZ=Math.min(minZ,q.z);maxZ=Math.max(maxZ,q.z);
+ });
+ shape.closePath();
+ const tags=way.tags||{};
+ let h=parseFloat(tags.height);
+ if(!Number.isFinite(h)&&tags['building:levels'])h=parseFloat(tags['building:levels'])*3.1;
+ if(!Number.isFinite(h))h=tags.building==='apartments'?15:tags.building==='commercial'?12:7.5;
+ h=THREE.MathUtils.clamp(h,3.2,65);
+ const geo=new THREE.ExtrudeGeometry(shape,{depth:h,bevelEnabled:false,curveSegments:1,steps:1});
+ geo.rotateX(-Math.PI/2);
+ const material=buildingMats[index%buildingMats.length];
+ const mesh=new THREE.Mesh(geo,[material,material]);
+ mesh.position.set(0,.04,OSM_CENTER.worldZ);mesh.castShadow=false;mesh.receiveShadow=true;osmCityGroup.add(mesh);
+ const hx=(maxX-minX)/2,hz=(maxZ-minZ)/2;
+ if(hx>.8&&hz>.8)addCollider((minX+maxX)/2,(minZ+maxZ)/2,hx,hz,'osm-building');
+}
+async function loadOSM3DCity(){
+ const b=cityBounds;
+ const query='[out:json][timeout:35];(way["building"]('+b.south+','+b.west+','+b.north+','+b.east+');way["highway"]('+b.south+','+b.west+','+b.north+','+b.east+'););out geom;';
+ const endpoints=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
+ let result=null;
+ for(const endpoint of endpoints){
+  try{
+   const response=await fetch(endpoint+'?data='+encodeURIComponent(query),{method:'GET'});
+   if(!response.ok)continue;
+   result=await response.json();if(result&&Array.isArray(result.elements))break;
+  }catch(e){}
+ }
+ if(!result||!Array.isArray(result.elements)){toast('3D-карта OSM недоступна. Проверь интернет.');return;}
+ let buildings=0,roads=0;
+ const ways=result.elements.filter(e=>e.type==='way');
+ ways.forEach(w=>{
+  if(w.tags&&w.tags.building&&buildings<1000){addOSMBuilding(w,buildings++);}
+  else if(w.tags&&w.tags.highway&&roads<1200){addOSMRoad(w);roads++;}
+ });
+ toast('3D-город загружен: '+buildings+' зданий · '+roads+' участков дорог');
+}
+loadOSM3DCity();
+// Авторство геоданных: © OpenStreetMap contributors (ODbL).
 // Площадь Дусти и объёмная 3D-реконструкция памятника Исмоили Сомони.
 // Это процедурная игровая модель из геометрии Three.js, не фотография и не плоский billboard.
 const plaza=new THREE.Mesh(new THREE.PlaneGeometry(52,42),mat(0xc9c4b7));
