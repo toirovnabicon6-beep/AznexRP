@@ -659,6 +659,58 @@ function addCitywideAsphaltRoads(){
 }
 addCitywideAsphaltRoads();
 
+/* Заполнение пустых кварталов: малоэтажные районы, дворы и зелёные зоны.
+   Инстансинг уменьшает количество draw calls для мобильных устройств. */
+function addOuterDistrictFill(){
+ const blockTint=new THREE.MeshBasicMaterial({color:0x9b9b82,transparent:true,opacity:.24,depthWrite:false});
+ const parkMat=new THREE.MeshBasicMaterial({color:0x557b54,transparent:true,opacity:.72});
+ const houseMat=[0xb9b1a2,0xaaa99c,0xc5b9a6,0x8e9b9b].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:.95}));
+ const roofMat=[0x555b5d,0x6a5549,0x77736a].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:1}));
+ const houseGeo=new THREE.BoxGeometry(1,1,1);
+ const roofGeo=new THREE.BoxGeometry(1,1,1);
+ const batches=houseMat.map(m=>new THREE.InstancedMesh(houseGeo,m,520));
+ const roofs=roofMat.map(m=>new THREE.InstancedMesh(roofGeo,m,520));
+ batches.forEach(m=>{m.castShadow=false;m.receiveShadow=false;scene.add(m)});
+ roofs.forEach(m=>{m.castShadow=false;m.receiveShadow=false;scene.add(m)});
+ const dummy=new THREE.Object3D(),counts=[0,0,0,0],roofCounts=[0,0,0];
+ let seed=73191;
+ const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+ // Между магистралями оставляем широкие коридоры под дороги.
+ for(let gx=-12;gx<=12;gx++)for(let gz=-12;gz<=12;gz++){
+  const cx=gx*650+325,cz=gz*650+325;
+  if(Math.abs(cx)>8200||Math.abs(cz)>8200)continue;
+  const roll=rand();
+  const patch=new THREE.Mesh(new THREE.PlaneGeometry(520,520),roll<.13?parkMat:blockTint);
+  patch.rotation.x=-Math.PI/2;patch.position.set(cx,-.026,cz);patch.renderOrder=2;scene.add(patch);
+  if(roll<.13){
+   // Аллеи и небольшие скверы вместо плотной застройки.
+   for(let t=0;t<5;t++){
+    const x=cx+(rand()-.5)*330,z=cz+(rand()-.5)*330;
+    const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.7,.9,5,6),new THREE.MeshStandardMaterial({color:0x65513b}));
+    trunk.position.set(x,2.5,z);scene.add(trunk);
+    const crown=new THREE.Mesh(new THREE.SphereGeometry(3.6,7,5),new THREE.MeshStandardMaterial({color:0x3e7045,roughness:1}));
+    crown.position.set(x,6.2,z);scene.add(crown);
+   }
+   continue;
+  }
+  // Один-два дворовых здания на квартал, не занимая дорожные коридоры.
+  const n=roll>.72?2:1;
+  for(let j=0;j<n;j++){
+   const x=cx+(rand()-.5)*300,z=cz+(rand()-.5)*300;
+   const w=22+rand()*28,d=20+rand()*30,h=8+rand()*25;
+   const mi=Math.floor(rand()*houseMat.length),ri=Math.floor(rand()*roofMat.length);
+   dummy.position.set(x,h/2-.01,z);dummy.rotation.set(0,(rand()-.5)*.16,0);dummy.scale.set(w,h,d);dummy.updateMatrix();
+   batches[mi].setMatrixAt(counts[mi]++,dummy.matrix);
+   dummy.position.set(x,h+.12,z);dummy.rotation.set(0,0,0);dummy.scale.set(w*1.03,.35,d*1.03);dummy.updateMatrix();
+   roofs[ri].setMatrixAt(roofCounts[ri]++,dummy.matrix);
+  }
+ }
+ batches.forEach((m,i)=>{m.count=counts[i];m.instanceMatrix.needsUpdate=true});
+ roofs.forEach((m,i)=>{m.count=roofCounts[i];m.instanceMatrix.needsUpdate=true});
+}
+addOuterDistrictFill();
+
+
 
 addLibrary3D();addParliament3D();addOperaTheatre3D();addNationalMuseum3D();addWritersUnion3D();addRohatTeahouse3D();addMonumentDistrictAndSadbargHomes();addPalaceOfNation3D();addFlagpoleParkLandmark3D();addIndependenceTower3D();addKokhiNavruz3D();addIsmailiCentre3D();addKokhiBorbad3D();addCentralCityBuildings();
 addDushanbeCityExpansion();
