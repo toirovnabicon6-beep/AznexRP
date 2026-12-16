@@ -28,7 +28,7 @@ const $=id=>document.getElementById(id), root=$('game');
 const defaults={money:2500,nick:'Гражданин',xp:0,level:1,jobs:0,inventory:['📱 Телефон','🥪 Перекус'],cars:['Седан'],ownedSkins:['Синий'],skin:'Синий',weather:'Ясно',completed:[],position:{x:0,z:12}};
 let data;try{data={...defaults,...JSON.parse(localStorage.getItem('aznex_save')||'{}')}}catch(e){data={...defaults}}
 let money=data.money||2500,nick=data.nick||'Гражданин',xp=data.xp||0,level=data.level||1,jobs=data.jobs||0,inventory=data.inventory||defaults.inventory,carsOwned=data.cars||['Седан'],skin=data.skin||'Синий',weather=data.weather||'Ясно',completed=data.completed||[];
-function save(){data={money,nick,xp,level,jobs,inventory,cars:carsOwned,skin,weather,completed,position:{x:player.position.x,z:player.position.z}};localStorage.setItem('aznex_save',JSON.stringify(data));$('money').textContent=money;$('nick').textContent=nick;$('level').textContent='Уровень '+level+' · '+xp+' XP'}
+function save(){data={money,nick,xp,level,jobs,inventory,cars:carsOwned,skin,weather,completed,spawnVersion:1,position:{x:player.position.x,z:player.position.z}};localStorage.setItem('aznex_save',JSON.stringify(data));$('money').textContent=money;$('nick').textContent=nick;$('level').textContent='Уровень '+level+' · '+xp+' XP'}
 function toast(t){let e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(window._toast);window._toast=setTimeout(()=>e.style.display='none',2200)}
 function addXP(n){xp+=n;while(xp>=level*100){xp-=level*100;level++;toast('Новый уровень: '+level+'!')}save()}
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x91b8c9);scene.fog=new THREE.Fog(0x91b8c9,45,150);
