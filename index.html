@@ -96,19 +96,37 @@ cube(0,34.5,-27,13,1.2,3.2,0xd7d0bd);cube(0,35.25,-27,11,.45,2.8,0xc39b46);
 // Decorative gold coffer pattern inside the arch.
 for(let row=0;row<5;row++)for(let col=-4;col<=4;col++){let yy=23+row*2.1,xx=col*1.35;let tile=cube(xx,yy,-25.92,.72,.72,.18,(row+col)%2?0xb98c32:0xe0bd62);tile.rotation.z=(col%2)*.12}
 for(let side of [-1,1]){cube(side*8,5.1,-27,3.4,3.2,4.2,0x87483e);cube(side*8,6.85,-27,3.7,.35,4.5,0xa45c4c)}
-// Bronze ruler, 13m class scale: robe, legs, arms, raised hand and golden seven-star sceptre.
-function limb(a,b,r1,r2,color){let va=new THREE.Vector3(...a),vb=new THREE.Vector3(...b),delta=new THREE.Vector3().subVectors(vb,va);let m=new THREE.Mesh(new THREE.CylinderGeometry(r2,r1,delta.length(),10),mat(color));m.position.copy(va).add(vb).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),delta.normalize());scene.add(m);return m}
-cube(0,5.1,-27,2.6,2.6,2.2,0x9a5b4c);
-limb([-.65,4.1,-27],[ -.62,7.3,-27],.55,.38,0x594b3e);limb([.65,4.1,-27],[.62,7.3,-27],.55,.38,0x594b3e);
-let robe=new THREE.Mesh(new THREE.CylinderGeometry(.72,1.35,4.8,12),bronze);robe.position.set(0,9.55,-27);scene.add(robe);
-let sash=cube(0,9.8,-25.9,.22,4.1,.12,0x9c7a43);sash.rotation.z=-.12;
-limb([-.38,11.1,-27],[-1.35,12.3,-27],.34,.28,0x66513d);limb([-.0,11.2,-27],[1.25,12.1,-27],.34,.28,0x66513d);limb([1.25,12.1,-27],[1.75,14.0,-27],.27,.22,0x66513d);
-let somoniHead=new THREE.Mesh(new THREE.SphereGeometry(.62,12,10),bronze);somoniHead.position.set(0,12.55,-27);scene.add(somoniHead);
-let crownHat=new THREE.Mesh(new THREE.CylinderGeometry(.48,.62,.55,8),gold);crownHat.position.set(0,13.05,-27);scene.add(crownHat);
-limb([1.75,14,-27],[2.0,16.1,-27],.13,.1,0x66513d);limb([2,16.1,-27],[2.05,17.1,-27],.09,.08,0x66513d);
-limb([2.05,14.5,-27],[2.05,18.2,-27],.045,.045,0xd5a52e);
-let sunDisc=new THREE.Mesh(new THREE.SphereGeometry(.38,12,10),gold);sunDisc.position.set(2.05,18.35,-27);scene.add(sunDisc);
-for(let i=0;i<7;i++){let a=i*Math.PI*2/7;let star=new THREE.Mesh(new THREE.SphereGeometry(.11,6,5),gold);star.position.set(2.05+Math.cos(a)*.56,18.35+Math.sin(a)*.56,-27);scene.add(star)}
+// Детализированная бронзовая статуя Исмоили Сомони.
+function limb(a,b,r1,r2,color=0x756047){let va=new THREE.Vector3(...a),vb=new THREE.Vector3(...b),d=new THREE.Vector3().subVectors(vb,va),m=new THREE.Mesh(new THREE.CylinderGeometry(r2,r1,d.length(),14),mat(color));m.position.copy(va).add(vb).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());scene.add(m);return m}
+function statueShape(x,y,z,sx,sy,sz,color=0x756047){let m=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),mat(color));m.position.set(x,y,z);m.scale.set(sx,sy,sz);scene.add(m);return m}
+const bronzeDark=0x514337,bronzeMid=0x756047,bronzeGold=0xc29a43;
+// Boots, long royal robe, mantle and belt.
+statueShape(-.43,4.55,-27,.48,.52,.72,bronzeDark);statueShape(.43,4.55,-27,.48,.52,.72,bronzeDark);
+let robePts=[new THREE.Vector2(.48,0),new THREE.Vector2(.7,.5),new THREE.Vector2(.9,1.8),new THREE.Vector2(.96,3),new THREE.Vector2(.72,4.4),new THREE.Vector2(.43,4.8)];
+let robe=new THREE.Mesh(new THREE.LatheGeometry(robePts,28),mat(bronzeMid));robe.position.set(0,4.7,-27);scene.add(robe);
+statueShape(0,10.25,-27,.92,.7,.62,bronzeDark);
+let belt=new THREE.Mesh(new THREE.CylinderGeometry(.78,.78,.2,24),mat(bronzeGold));belt.position.set(0,7.45,-27);scene.add(belt);
+cube(0,7.48,-26.19,.42,.38,.12,0xe0b85a);
+// Arms: one lowered, the other raised in a ceremonial gesture.
+limb([-.7,10.55,-27],[-1.12,9,-26.9],.29,.23);limb([-1.12,9,-26.9],[-.98,7.55,-26.65],.22,.16);statueShape(-.98,7.42,-26.6,.18,.25,.15);
+limb([.7,10.55,-27],[1.3,11.55,-27],.29,.23);limb([1.3,11.55,-27],[1.68,13.35,-26.95],.22,.16);statueShape(1.7,13.52,-26.9,.19,.26,.16);
+// Neck, head, ears, facial relief and traditional crown.
+limb([0,9.1,-27],[0,10.1,-27],.28,.24,bronzeDark);
+statueShape(0,10.82,-27,.57,.78,.48);statueShape(0,11.02,-26.56,.42,.5,.18,0x80694b);
+statueShape(-.56,10.85,-26.96,.12,.22,.13,bronzeDark);statueShape(.56,10.85,-26.96,.12,.22,.13,bronzeDark);
+statueShape(-.17,11.05,-26.36,.045,.06,.035,bronzeGold);statueShape(.17,11.05,-26.36,.045,.06,.035,bronzeGold);
+limb([-.13,10.78,-26.36],[.13,10.78,-26.36],.03,.03,bronzeDark);
+statueShape(0,10.43,-26.42,.2,.12,.1,bronzeDark);
+let crownBand=new THREE.Mesh(new THREE.CylinderGeometry(.55,.6,.2,18),mat(bronzeGold));crownBand.position.set(0,11.52,-27);scene.add(crownBand);
+let crownTop=new THREE.Mesh(new THREE.SphereGeometry(.51,16,10,0,Math.PI*2,0,Math.PI/2),mat(bronzeMid));crownTop.position.set(0,11.6,-27);scene.add(crownTop);
+for(let i=-2;i<=2;i++)statueShape(i*.19,11.67,-26.49,.05,.07,.035,0xe0b85a);
+// Raised golden staff and radiant finial.
+limb([1.7,13.55,-26.9],[1.82,18.45,-26.9],.055,.055,bronzeGold);
+statueShape(1.82,18.62,-26.9,.34,.34,.2,0xe0b13f);
+for(let i=0;i<8;i++){let q=i*Math.PI/4;limb([1.82+Math.cos(q)*.29,18.62+Math.sin(q)*.29,-26.9],[1.82+Math.cos(q)*.57,18.62+Math.sin(q)*.57,-26.9],.05,.02,0xe0b13f)}
+// Robe folds and chest ornament catch the light.
+for(let i=-3;i<=3;i++){let x=i*.19;limb([x,9,-26.39],[x*1.6,5.25,-26.55],.022,.014,0x9b8054)}
+statueShape(0,9.5,-26.4,.18,.24,.07,bronzeGold);
 // Crown emblem at the summit of the arch.
 cube(0,36.4,-27,2.8,.55,1.2,0xb98b2e);for(let i=-2;i<=2;i++){let peak=new THREE.Mesh(new THREE.ConeGeometry(.42,1.15,5),gold);peak.position.set(i*.48,37.15,-27);scene.add(peak)}
 // Two reclining bronze lions flank the steps.
