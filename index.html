@@ -47,101 +47,36 @@ function blockedAt(x,z,r,ignoreCar=null){
 function cube(x,y,z,sx,sy,sz,color){let m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),mat(color));m.position.set(x,y,z);scene.add(m);return m}
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(240,240),mat(0x829078));ground.rotation.x=-Math.PI/2;ground.position.y=-.08;ground.visible=false;scene.add(ground);
 // Ручная статическая 3D-сцена центрального Душанбе. Никаких запросов к Overpass/API.
-const cityGround=new THREE.Mesh(new THREE.PlaneGeometry(430,430),mat(0x78836f));
-cityGround.rotation.x=-Math.PI/2;cityGround.position.set(0,-.09,0);scene.add(cityGround);
-const asphalt=new THREE.MeshStandardMaterial({color:0x30363c,roughness:1});
-const sidewalkMat=new THREE.MeshStandardMaterial({color:0xb7b2a7,roughness:1});
-const lineMat=new THREE.MeshBasicMaterial({color:0xe8dfbd});
-const curbMat=new THREE.MeshStandardMaterial({color:0x8e918c,roughness:1});
-const facadeMats=[0xc8bca9,0xb9c4c4,0xd0c9bc,0xaaa99f,0xc2b5a3,0x9eafb4].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:.92}));
-const glassMat=new THREE.MeshStandardMaterial({color:0x426477,roughness:.32,metalness:.18});
-const darkGlassMat=new THREE.MeshStandardMaterial({color:0x253b48,roughness:.28,metalness:.2});
-const roofMat=new THREE.MeshStandardMaterial({color:0x777b79,roughness:1});
-function cityBox(parent,x,y,z,w,h,d,material){
- const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);parent.add(m);return m;
-}
-function cityRoadH(z,width=12){
- cityBox(scene,0,-.005,z,360,.12,width,asphalt);
- cityBox(scene,0,.025,z-width/2-.65,360,.16,1.3,sidewalkMat);
- cityBox(scene,0,.025,z+width/2+.65,360,.16,1.3,sidewalkMat);
- for(let x=-170;x<170;x+=12)cityBox(scene,x,.066,z,5,.018,.13,lineMat);
-}
-function cityRoadV(x,width=12){
- cityBox(scene,x,-.004,0,width,.12,360,asphalt);
- cityBox(scene,x-width/2-.65,.025,0,1.3,.16,360,sidewalkMat);
- cityBox(scene,x+width/2+.65,.025,0,1.3,.16,360,sidewalkMat);
- for(let z=-170;z<170;z+=12)cityBox(scene,x,.066,z,.13,.018,5,lineMat);
-}
-// Главные улицы и поперечные проезды вокруг площади.
-[-125,-65,65,125].forEach(x=>cityRoadV(x, x===-65||x===65?14:10));
-[-125,-82,18,72,125].forEach(z=>cityRoadH(z,z===18?14:10));
-// Пешеходные переходы у основных перекрёстков.
-function cityCrosswalk(x,z,vertical){
- for(let i=-4;i<=4;i++){
-  if(vertical)cityBox(scene,x+i*1.15,.075,z, .58,.025,5.8,lineMat);
-  else cityBox(scene,x,.075,z+i*1.15,5.8,.025,.58,lineMat);
+// Реальная картографическая подложка Душанбе. 3D-здания будем обводить по видимым контурам кварталов.
+const cityGround=new THREE.Mesh(new THREE.PlaneGeometry(2400,2400),new THREE.MeshBasicMaterial({color:0x777f73}));
+cityGround.rotation.x=-Math.PI/2;cityGround.position.set(0,-.12,0);scene.add(cityGround);
+const OSM_CENTER={lat:38.57393,lon:68.78536,worldX:0,worldZ:-27};
+const osmLoader=new THREE.TextureLoader();osmLoader.setCrossOrigin('anonymous');
+let osmLoaded=0,osmFailed=0,osmFailureToast=false;
+function addOSMTileLayer(zoom,layerY){
+ const n=2**zoom,latRad=OSM_CENTER.lat*Math.PI/180;
+ const tx=(OSM_CENTER.lon+180)/360*n;
+ const ty=(1-Math.asinh(Math.tan(latRad))/Math.PI)/2*n;
+ const tileMeters=40075016.686*Math.cos(latRad)/n;
+ for(let dx=-2;dx<2;dx++)for(let dy=-2;dy<2;dy++){
+  const ix=Math.floor(tx)+dx,iy=Math.floor(ty)+dy;
+  const url='https://tile.openstreetmap.org/'+zoom+'/'+ix+'/'+iy+'.png';
+  osmLoader.load(url,texture=>{
+   texture.colorSpace=THREE.SRGBColorSpace;
+   const mesh=new THREE.Mesh(new THREE.PlaneGeometry(tileMeters,tileMeters),new THREE.MeshBasicMaterial({map:texture,toneMapped:false}));
+   mesh.rotation.x=-Math.PI/2;
+   mesh.position.set(OSM_CENTER.worldX+(ix+.5-tx)*tileMeters,layerY,OSM_CENTER.worldZ+(iy+.5-ty)*tileMeters);
+   mesh.renderOrder=1;scene.add(mesh);osmLoaded++;
+   if(osmLoaded===1)$('mapAttribution').textContent='© OpenStreetMap contributors · карта Душанбе';
+  },undefined,()=>{
+   osmFailed++;
+   if(!osmFailureToast){osmFailureToast=true;console.warn('OSM tile load failed:',url);}
+  });
  }
 }
-for(const x of [-125,-65,65,125])for(const z of [-82,18,72]){cityCrosswalk(x,z,true);cityCrosswalk(x,z,false);}
-function cityBuilding(x,z,w,d,h,index,kind='residential'){
- const group=new THREE.Group();scene.add(group);group.position.set(x,0,z);
- const wall=facadeMats[index%facadeMats.length];
- cityBox(group,0,h/2,0,w,h,d,wall);
- // Flat roof with a low parapet and a small rooftop utility room.
- cityBox(group,0,h+.22,0,w+.45,.42,d+.45,roofMat);
- cityBox(group,0,h+.9,0,w*.28,1.35,d*.25,wall);
- // Shopfronts on selected street-level buildings.
- if(kind==='shop'){
-  cityBox(group,0,1.45,d/2+.035,w*.76,2.55,.09,darkGlassMat);
-  cityBox(group,0,2.85,d/2+.12,w*.82,.18,.28,roofMat);
- }
- const floors=Math.max(2,Math.floor((h-2.5)/3.1));
- const cols=Math.max(2,Math.floor(w/3.4));
- for(let f=0;f<floors;f++){
-  const yy=2.2+f*3.05;
-  for(let c=0;c<cols;c++){
-   const xx=(c-(cols-1)/2)*(w/(cols+0.4));
-   // Front and rear windows.
-   cityBox(group,xx,yy,d/2+.035,1.05,1.45,.09,glassMat);
-   cityBox(group,xx,yy,-d/2-.035,1.05,1.45,.09,glassMat);
-   // Side windows.
-   if(c<Math.max(2,Math.floor(d/3.8))){
-    const zz=(c-(Math.max(2,Math.floor(d/3.8))-1)/2)*(d/(Math.max(2,Math.floor(d/3.8))+.4));
-    cityBox(group,w/2+.035,yy,zz,.09,1.4,1.05,glassMat);
-    cityBox(group,-w/2-.035,yy,zz,.09,1.4,1.05,glassMat);
-   }
-  }
- }
- // Entrance canopy and door.
- cityBox(group,0,2.45,d/2+.42,2.7,.16,.85,roofMat);
- cityBox(group,0,1.05,d/2+.045,1.15,2.05,.1,darkGlassMat);
- addCollider(x,z,w/2+.45,d/2+.45,'city-building');
- return group;
-}
-// Жилые дома и общественные здания: размещены вручную, не загружаются с внешнего сервера.
-const blocks=[
- [-96,-105,22,25,19,'residential'],[-30,-108,20,24,13,'shop'],[30,-108,24,25,22,'residential'],[96,-105,25,24,28,'residential'],
- [-96,-48,25,24,31,'residential'],[96,-48,23,26,17,'shop'],
- [-96,-5,22,24,15,'shop'],[-34,-5,18,22,11,'shop'],[34,-5,18,22,14,'shop'],[96,-5,25,24,25,'residential'],
- [-96,43,24,24,22,'residential'],[96,43,24,24,19,'residential'],
- [-96,98,26,25,30,'residential'],[-32,98,22,24,16,'shop'],[32,98,22,24,20,'residential'],[96,98,25,25,24,'residential'],
- [-155,-48,18,25,13,'shop'],[155,-48,18,25,18,'residential'],[-155,43,18,25,16,'residential'],[155,43,18,25,14,'shop']
-];
-blocks.forEach((v,i)=>cityBuilding(v[0],v[1],v[2],v[3],v[4],i,v[5]));
-// Small public squares, planted strips and street lamps.
-function cityTree(x,z,scale=1){
- const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.16*scale,.22*scale,2.2*scale,7),mat(0x66503a));trunk.position.set(x,1.1*scale,z);scene.add(trunk);
- const crown=new THREE.Mesh(new THREE.SphereGeometry(1.35*scale,8,7),mat(0x426b48));crown.position.set(x,2.65*scale,z);scene.add(crown);
-}
-function cityLamp(x,z){
- cityBox(scene,x,2.3,z,.12,4.6,.12,mat(0x343b40));
- cityBox(scene,x+.35,4.55,z,.8,.12,.18,mat(0x343b40));
- const bulb=new THREE.Mesh(new THREE.SphereGeometry(.16,8,6),new THREE.MeshBasicMaterial({color:0xffe8ad}));
- bulb.position.set(x+.62,4.45,z);scene.add(bulb);
-}
-for(let z=-145;z<=145;z+=24){cityTree(-57,z,.9);cityTree(57,z,.9);cityLamp(-52,z);cityLamp(52,z);}
-for(let x=-150;x<=150;x+=30){cityTree(x,-75,.75);cityTree(x,85,.8);}
-$('mapAttribution').textContent='AZNEX RP · 3D ДУШАНБЕ';
+addOSMTileLayer(16,-.075);
+addOSMTileLayer(17,-.045);
+$('mapAttribution').textContent='Загрузка карты Душанбе · © OpenStreetMap contributors';
 // Площадь Дусти и объёмная 3D-реконструкция памятника Исмоили Сомони.
 // Это процедурная игровая модель из геометрии Three.js, не фотография и не плоский billboard.
 const plaza=new THREE.Mesh(new THREE.PlaneGeometry(52,42),mat(0xc9c4b7));
