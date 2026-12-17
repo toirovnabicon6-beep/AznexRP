@@ -130,7 +130,7 @@ function addXP(n){xp+=n;while(xp>=level*100){xp-=level*100;level++;toast('Нов
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9fc4d7);scene.fog=new THREE.Fog(0x9fc4d7,10500,23500);
 const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,26000);
 let cameraYaw=Math.PI,cameraPitch=.52,cameraDistance=22,cameraDrag=false,lastCamX=0,lastCamY=0;const cameraCanvasTarget=()=>{};
-const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance',precision:'highp'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);root.appendChild(renderer.domElement);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance',precision:'highp'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);root.appendChild(renderer.domElement);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=true;renderer.toneMappingExposure=1.18;sun.shadow.mapSize.set(1536,1536);
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.04;renderer.sortObjects=true;
 const hemi=new THREE.HemisphereLight(0xdceeff,0x5a604b,1.05);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xffedcf,2.0);sun.position.set(-180,360,220);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-260;sun.shadow.camera.right=260;sun.shadow.camera.top=260;sun.shadow.camera.bottom=-260;sun.shadow.camera.near=1;sun.shadow.camera.far=900;sun.shadow.bias=-0.00018;sun.shadow.normalBias=0.025;scene.add(sun);
@@ -635,42 +635,66 @@ function addKokhiBorbad3D(){
 
 function addResidentialBlock(lat,lon,w,d,floors,variant=0,signText='ЖИЛОЙ ДОМ'){
  const p=geoToWorld(lat,lon),g=new THREE.Group();g.position.set(p.x,0,p.z);scene.add(g);
- const colors=[0xd4c8b1,0xc7c1b4,0xb9c7c7,0xd9d0c2,0xb7b0a5];
- const wall=new THREE.MeshStandardMaterial({color:colors[variant%colors.length],roughness:.92});
- const balcony=new THREE.MeshStandardMaterial({color:0xaaa79f,roughness:.86});
- const groundMat=new THREE.MeshStandardMaterial({color:0x8c8172,roughness:.9});
- const h=floors*3.05;
- lmBox(g,0,.45,0,w+2,.9,d+2,lmStone);
- lmBox(g,0,h/2+.8,0,w,h,d,wall);
- lmBox(g,0,h+1.45,0,w+1.2,1.3,d+1.2,lmRoof);
- // Ground-floor entrances and shopfront-like windows.
- for(let i=0;i<Math.max(3,Math.floor(w/6));i++){
-  const x=-w/2+3+i*(w-6)/(Math.max(3,Math.floor(w/6))-1);
-  lmBox(g,x,1.65,d/2+.08,2.1,2.25,.18,lmGlass);
+ const palettes=[
+  {wall:0x87979b,glass:0x163d50,metal:0xb8c8c9,accent:0x49b7c4},
+  {wall:0xc4b9a6,glass:0x1b4050,metal:0xd9d1c3,accent:0xd5a85e},
+  {wall:0x7e8d96,glass:0x102f42,metal:0xa9bac4,accent:0x6aa9cf},
+  {wall:0xb7b8b2,glass:0x1d4656,metal:0xe0e0d8,accent:0x7cbaa3},
+  {wall:0x9b8f83,glass:0x203d4b,metal:0xd0c3ae,accent:0xd18d68}
+ ];
+ const pal=palettes[variant%palettes.length];
+ const wall=new THREE.MeshStandardMaterial({color:pal.wall,roughness:.72,metalness:.12});
+ const glass=new THREE.MeshStandardMaterial({color:pal.glass,metalness:.48,roughness:.2,emissive:pal.glass,emissiveIntensity:.12});
+ const metal=new THREE.MeshStandardMaterial({color:pal.metal,metalness:.58,roughness:.32});
+ const accent=new THREE.MeshStandardMaterial({color:pal.accent,metalness:.35,roughness:.3,emissive:pal.accent,emissiveIntensity:.08});
+ const podium=new THREE.MeshStandardMaterial({color:0x606d70,roughness:.75});
+ const floorsCount=Math.round(floors*2.05+7),floorH=3.35,h=floorsCount*floorH;
+ const base=new THREE.Mesh(new THREE.BoxGeometry(w+12,1.5,d+12),lmStone);base.position.y=.75;g.add(base);
+ const pod=new THREE.Mesh(new THREE.BoxGeometry(w+7,6,d+7),podium);pod.position.y=4.5;g.add(pod);
+ // Светлое коммерческое остекление первого этажа.
+ for(let i=0;i<Math.max(4,Math.floor((w+6)/4));i++){
+  const x=-(w+2)/2+1.8+i*(w+2)/(Math.max(4,Math.floor((w+6)/4))-1);
+  lmBox(g,x,4.4,(d+7)/2+.06,2.8,3.7,.16,glass);
  }
- for(let floor=0;floor<floors;floor++){
-  const y=3.25+floor*3.05;
-  for(let i=0;i<Math.max(3,Math.floor(w/5));i++){
-   const x=-w/2+2.7+i*(w-5.4)/(Math.max(3,Math.floor(w/5))-1);
-   lmBox(g,x,y,d/2+.09,1.55,1.85,.16,lmGlass);
-   if((i+floor+variant)%3!==0){
-    lmBox(g,x,y-.85,d/2+.42,1.85,.12,.72,balcony);
-    lmBox(g,x,y-.38,d/2+.77,1.7,.08,.08,lmDark);
+ const towerW=w*.78,towerD=d*.78;
+ const shaft=new THREE.Mesh(new THREE.BoxGeometry(towerW,h,towerD),wall);shaft.position.y=6+h/2;shaft.castShadow=true;shaft.receiveShadow=true;g.add(shaft);
+ // Тёмные стеклянные фасады с регулярным ритмом этажей.
+ for(let floor=0;floor<floorsCount;floor++){
+  const y=7+floor*floorH;
+  for(let side of [-1,1]){
+   for(let i=0;i<Math.max(3,Math.floor(towerW/3.4));i++){
+    const x=-towerW/2+1.7+i*(towerW-3.4)/(Math.max(3,Math.floor(towerW/3.4))-1);
+    lmBox(g,x,y,side*(towerD/2+.07),2.35,2.45,.14,glass);
+    if(i%2===0)lmBox(g,x,y-1.42,side*(towerD/2+.22),2.55,.12,.48,metal);
    }
   }
-  for(let i=0;i<Math.max(2,Math.floor(d/6));i++){
-   const z=-d/2+3+i*(d-6)/(Math.max(2,Math.floor(d/6))-1);
-   lmBox(g,w/2+.09,y,z,.16,1.85,1.55,lmGlass);
-   lmBox(g,-w/2-.09,y,z,.16,1.85,1.55,lmGlass);
+  for(let side of [-1,1]){
+   for(let i=0;i<Math.max(2,Math.floor(towerD/4));i++){
+    const z=-towerD/2+2+i*(towerD-4)/(Math.max(2,Math.floor(towerD/4))-1);
+    lmBox(g,side*(towerW/2+.07),y,z,.14,2.45,2.5,glass);
+   }
+  }
+  if(floor%4===0){
+   lmBox(g,0,y+1.55,towerD/2+.15,towerW+.35,.16,.18,metal);
+   lmBox(g,0,y+1.55,-towerD/2-.15,towerW+.35,.16,.18,metal);
   }
  }
- // Vertical stairwell strip and rooftop service structure.
- lmBox(g,w*.29,h/2+1.0,d/2+.12,w*.16,h-1,.22,lmStone);
- lmBox(g,-w*.28,h+2.4,0,w*.22,2.0,d*.3,lmWhite);
- if(floors>=6) addBuildingSign(g,signText,0,Math.min(h-1.5,12),d/2+.22,Math.min(w-5,18),2.8,'front');
- addCollider(p.x,p.z,w/2+2,d/2+2,'residential');
-}
-function addSadbarg3D(){
+ // Вертикальные пилоны, архитектурная корона и технический этаж.
+ for(let side of [-1,1]){
+  for(let i=-1;i<=1;i++){
+   const fin=new THREE.Mesh(new THREE.BoxGeometry(.42,h+4,.55),metal);
+   fin.position.set(i*towerW*.36,6+h/2,side*(towerD/2+.2));g.add(fin);
+  }
+ }
+ const crown=new THREE.Mesh(new THREE.BoxGeometry(towerW+2,2.1,towerD+2),metal);crown.position.y=h+7;g.add(crown);
+ const roofCore=new THREE.Mesh(new THREE.BoxGeometry(towerW*.42,5,towerD*.42),podium);roofCore.position.y=h+10.5;g.add(roofCore);
+ // Угловые световые акценты, читаемые в вечернем режиме.
+ for(const x of [-towerW/2-.1,towerW/2+.1]){
+  const strip=new THREE.Mesh(new THREE.BoxGeometry(.22,h,.22),accent);strip.position.set(x,6+h/2,towerD/2+.25);g.add(strip);
+ }
+ if(floorsCount>=15)addBuildingSign(g,signText,0,Math.min(h-3,18),towerD/2+.28,Math.min(w-2,20),2.6,'front');
+ addCollider(p.x,p.z,w/2+8,d/2+8,'residential');
+}function addSadbarg3D(){
  const p=geoToWorld(38.562016,68.799513),g=new THREE.Group();g.position.set(p.x,0,p.z);scene.add(g);
  const walls=new THREE.MeshStandardMaterial({color:0xc8c1b2,roughness:.9});
  const cream=new THREE.MeshStandardMaterial({color:0xe1d8c8,roughness:.86});
@@ -1035,10 +1059,10 @@ function addAznexDistrict(){
  // Жилые корпуса с этажными поясами, балконами и окнами.
  for(let i=0;i<12;i++){
   const row=Math.floor(i/4),col=i%4,x=145+col*105,z=125+row*125;
-  const w=42+(i%3)*5,d=34+(i%2)*8,h=22+(i%4)*7,material=facade[i%facade.length];
+  const w=42+(i%3)*5,d=34+(i%2)*8,h=58+(i%4)*18,material=facade[i%facade.length];
   const b=new THREE.Group();b.position.set(x,0,z);scene.add(b);
   const shell=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);shell.position.y=h/2;shell.castShadow=true;shell.receiveShadow=true;b.add(shell);
-  const roof=new THREE.Mesh(new THREE.BoxGeometry(w+1,.8,d+1),concrete);roof.position.y=h+.4;b.add(roof);
+  const roof=new THREE.Mesh(new THREE.BoxGeometry(w+1,1.1,d+1),concrete);roof.position.y=h+.55;b.add(roof);const crown=new THREE.Mesh(new THREE.BoxGeometry(w*.62,4,d*.62),glass);crown.position.y=h+3;b.add(crown);
   for(let floor=0;floor<Math.floor(h/3.4);floor++){
    const y=2.2+floor*3.4;
    for(let win=0;win<Math.floor(w/5);win++){
@@ -1176,11 +1200,50 @@ addCollider(0,-27,7.2,4.6,'monument');
 // Условные декорации удалены: основу городской географии теперь даёт OpenStreetMap.
 const cars=[];
 function makeCar(x,z,color,name){
- const g=new THREE.Group(),paint=new THREE.MeshStandardMaterial({color,metalness:.48,roughness:.34}),glass=new THREE.MeshStandardMaterial({color:0x243d49,metalness:.25,roughness:.18}),rubber=mat(0x151719),chrome=new THREE.MeshStandardMaterial({color:0x9ba8aa,metalness:.8,roughness:.22}),lamp=new THREE.MeshStandardMaterial({color:0xfff1c4,emissive:0x66502a});
+ const g=new THREE.Group();
+ const paint=new THREE.MeshStandardMaterial({color,metalness:.62,roughness:.23});
+ const darkPaint=new THREE.MeshStandardMaterial({color:0x202b32,metalness:.42,roughness:.28});
+ const glass=new THREE.MeshPhysicalMaterial({color:0x183342,metalness:.25,roughness:.12,transparent:true,opacity:.94,clearcoat:1,clearcoatRoughness:.08});
+ const rubber=new THREE.MeshStandardMaterial({color:0x111315,roughness:.96});
+ const chrome=new THREE.MeshStandardMaterial({color:0xc4d0d2,metalness:.9,roughness:.18});
+ const lamp=new THREE.MeshStandardMaterial({color:0xfff4d6,emissive:0xffd98a,emissiveIntensity:1.35});
+ const tail=new THREE.MeshStandardMaterial({color:0xb51e26,emissive:0x7e1017,emissiveIntensity:.7});
  const part=(geo,m,px,py,pz)=>{const o=new THREE.Mesh(geo,m);o.position.set(px,py,pz);o.castShadow=true;o.receiveShadow=true;g.add(o);return o};
- part(new THREE.BoxGeometry(2.08,.62,4.45),paint,0,.78,0);part(new THREE.BoxGeometry(1.78,.76,2.25),paint,0,1.38,-.25);part(new THREE.BoxGeometry(1.64,.58,1.92),glass,0,1.43,-.25);
- part(new THREE.BoxGeometry(2.12,.18,.18),chrome,0,.55,-2.2);part(new THREE.BoxGeometry(2.12,.18,.18),chrome,0,.55,2.2);
- for(const side of [-1,1]){part(new THREE.BoxGeometry(.08,.13,.48),lamp,side*.73,.92,-2.25);part(new THREE.BoxGeometry(.08,.13,.42),mat(0xb32929),side*.73,.92,2.25);part(new THREE.BoxGeometry(.2,.13,.24),paint,side*1.02,1.42,-.85);for(const wz of [-1.42,1.42]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.39,.39,.25,16),rubber);wheel.rotation.z=Math.PI/2;wheel.position.set(side*1.08,.43,wz);wheel.castShadow=true;g.add(wheel);const hub=new THREE.Mesh(new THREE.CylinderGeometry(.19,.19,.26,12),chrome);hub.rotation.z=Math.PI/2;hub.position.copy(wheel.position);g.add(hub);}}
+ // Sculpted lower body, hood, cabin and rear deck.
+ part(new THREE.BoxGeometry(2.18,.62,4.65),paint,0,.78,0);
+ part(new THREE.BoxGeometry(2.12,.25,1.12),paint,0,1.12,-1.62);
+ part(new THREE.BoxGeometry(2.08,.22,.95),paint,0,1.12,1.72);
+ const cabin=part(new THREE.BoxGeometry(1.76,.82,2.35),glass,0,1.48,-.12);
+ cabin.scale.set(1,.94,1);
+ // Windshield and rear glass, side windows divided by pillars.
+ part(new THREE.BoxGeometry(1.7,.68,.09),glass,0,1.52,-1.31).rotation.x=-.18;
+ part(new THREE.BoxGeometry(1.7,.65,.09),glass,0,1.52,1.08).rotation.x=.18;
+ for(const side of [-1,1]){
+  for(const zz of [-.78,.48]){
+   part(new THREE.BoxGeometry(.08,.72,.09),chrome,side*.9,1.49,zz);
+   part(new THREE.BoxGeometry(.07,.76,.82),glass,side*.91,1.49,zz);
+  }
+  part(new THREE.BoxGeometry(.12,.12,.42),paint,side*1.12,1.28,-1.02);
+  part(new THREE.BoxGeometry(.22,.16,.3),paint,side*1.12,1.36,-1.08);
+  // Four detailed wheels with alloy hubs.
+  for(const wz of [-1.48,1.48]){
+   const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.43,.43,.29,20),rubber);wheel.rotation.z=Math.PI/2;wheel.position.set(side*1.1,.47,wz);wheel.castShadow=true;g.add(wheel);
+   const rim=new THREE.Mesh(new THREE.CylinderGeometry(.29,.29,.3,16),chrome);rim.rotation.z=Math.PI/2;rim.position.copy(wheel.position);g.add(rim);
+   const cap=new THREE.Mesh(new THREE.CylinderGeometry(.11,.11,.31,12),darkPaint);cap.rotation.z=Math.PI/2;cap.position.copy(wheel.position);g.add(cap);
+  }
+ }
+ // Bumpers, grille, LED headlights, tail lamps and license plates.
+ part(new THREE.BoxGeometry(2.12,.2,.18),darkPaint,0,.55,-2.34);
+ part(new THREE.BoxGeometry(1.1,.35,.08),darkPaint,0,.78,-2.37);
+ part(new THREE.BoxGeometry(1.72,.12,.06),chrome,0,.91,-2.42);
+ for(const side of [-1,1]){
+  part(new THREE.BoxGeometry(.48,.2,.1),lamp,side*.69,.91,-2.39);
+  part(new THREE.BoxGeometry(.38,.2,.1),tail,side*.72,.91,2.35);
+  part(new THREE.BoxGeometry(.28,.08,.12),chrome,side*.72,.63,2.37);
+ }
+ part(new THREE.BoxGeometry(.72,.18,.05),chrome,0,.72,2.39);
+ // Roof glazing and subtle roof rails.
+ part(new THREE.BoxGeometry(1.2,.045,1.35),darkPaint,0,1.91,-.1);
  g.position.set(x,0,z);g.userData.name=name;scene.add(g);cars.push(g);return g;
 }
 // Небольшая АЗС с навесом, колонками и вывеской.
