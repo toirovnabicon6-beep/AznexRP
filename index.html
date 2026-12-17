@@ -192,7 +192,43 @@ const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,26000);
 let cameraYaw=Math.PI,cameraPitch=.52,cameraDistance=22,cameraDrag=false,lastCamX=0,lastCamY=0;const cameraCanvasTarget=()=>{};
 let renderer;
 try{renderer=new THREE.WebGLRenderer({antialias:false,alpha:true,powerPreference:'low-power',precision:'mediump',stencil:false,depth:true,failIfMajorPerformanceCaveat:false,preserveDrawingBuffer:false});}
-catch(firstError){console.warn('Low-power WebGL init failed; retrying default context',firstError);try{renderer=new THREE.WebGLRenderer({antialias:false,alpha:true,stencil:false,depth:true,failIfMajorPerformanceCaveat:false});}catch(secondError){console.error('WebGL unavailable:',secondError);const menu=document.getElementById('menu');const box=document.getElementById('box');if(menu&&box){menu.style.display='flex';menu.style.zIndex='10000';box.innerHTML='<h1>AZNEX RP</h1><p>3D-графика сейчас недоступна в браузере. Игровой экран не был запущен.</p><p style="color:#ffd18a">Перезапусти Chrome, закрой лишние вкладки и попробуй снова.</p><button class="primary" style="width:100%;padding:15px" onclick="location.reload()">ПОВТОРИТЬ ЗАПУСК</button><p>Если ошибка повторится, потребуется проверить поддержку WebGL на устройстве.</p>'; }throw secondError;}}
+catch(firstError){console.warn('Low-power WebGL init failed; retrying default context',firstError);try{renderer=new THREE.WebGLRenderer({antialias:false,alpha:true,stencil:false,depth:true,failIfMajorPerformanceCaveat:false});}catch(secondError){
+ console.warn('WebGL unavailable; starting 2D fallback world:',secondError);
+ const canvas=document.getElementById('cityFallback'),ctx2=canvas.getContext('2d');
+ canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1;pointer-events:none';
+ let px=0,steer=0,speed=0,carMode=false,started=false,last=0;
+ function resize2(){const d=Math.min(devicePixelRatio||1,1.25);canvas.width=Math.round(innerWidth*d);canvas.height=Math.round(innerHeight*d);ctx2.setTransform(d,0,0,d,0,0)}
+ function draw2(t){
+  const w=innerWidth,h=innerHeight,hor=h*.39;
+  ctx2.clearRect(0,0,w,h);
+  const sky=ctx2.createLinearGradient(0,0,0,hor);sky.addColorStop(0,'#123747');sky.addColorStop(1,'#a9c9c4');ctx2.fillStyle=sky;ctx2.fillRect(0,0,w,hor);
+  ctx2.fillStyle='#f4d99a';ctx2.beginPath();ctx2.arc(w*.78,h*.15,Math.max(18,w*.035),0,Math.PI*2);ctx2.fill();
+  ctx2.fillStyle='#526b61';ctx2.fillRect(0,hor,w,h-hor);
+  for(let i=0;i<19;i++){const x=((i*97-w*.12+px*.12)%(w*1.25)+w*1.25)%(w*1.25)-w*.12;const bh=25+(i*37%95),bw=22+(i*19%36);ctx2.fillStyle=['#526b75','#71858a','#435d68','#879995'][i%4];ctx2.fillRect(x,hor-bh,bw,bh);ctx2.fillStyle='#d7c9a0';for(let yy=hor-bh+8;yy<hor-5;yy+=13)for(let xx=x+6;xx<x+bw-4;xx+=11){ctx2.fillRect(xx,yy,4,5)}}
+  ctx2.fillStyle='#34464a';ctx2.beginPath();ctx2.moveTo(w*.39,hor);ctx2.lineTo(w*.61,hor);ctx2.lineTo(w*1.12,h);ctx2.lineTo(-w*.12,h);ctx2.closePath();ctx2.fill();
+  ctx2.strokeStyle='#d6d0b4';ctx2.lineWidth=4;ctx2.beginPath();ctx2.moveTo(w*.39,hor);ctx2.lineTo(-w*.12,h);ctx2.moveTo(w*.61,hor);ctx2.lineTo(w*1.12,h);ctx2.stroke();
+  const shift=(t*.00022*speed)%1;
+  ctx2.strokeStyle='#f5d979';ctx2.lineWidth=3;
+  for(let i=0;i<8;i++){const q=((i/8+shift)%1),y=hor+(h-hor)*q*q,x=w/2+steer*60*q;const len=3+q*28;ctx2.beginPath();ctx2.moveTo(x,y);ctx2.lineTo(x,y+len);ctx2.stroke()}
+  for(let side=0;side<2;side++){for(let i=0;i<7;i++){const q=((i/7+shift*.7)%1),y=hor+(h-hor)*q*q,x=w/2+(side?1:-1)*(w*.23+q*w*.5);const r=4+q*22;ctx2.fillStyle='#244c3b';ctx2.beginPath();ctx2.arc(x,y-r,r,0,Math.PI*2);ctx2.fill();ctx2.fillStyle='#66543e';ctx2.fillRect(x-2,y-r,4,r*1.5)}}
+  const cx=w/2+steer*75,cy=h*.82;ctx2.fillStyle=carMode?'#d5b45f':'#d7e9e5';ctx2.beginPath();ctx2.moveTo(cx-27,cy+25);ctx2.lineTo(cx-21,cy-12);ctx2.lineTo(cx-12,cy-29);ctx2.lineTo(cx+12,cy-29);ctx2.lineTo(cx+21,cy-12);ctx2.lineTo(cx+27,cy+25);ctx2.closePath();ctx2.fill();ctx2.fillStyle='#18323b';ctx2.fillRect(cx-14,cy-20,28,17);ctx2.fillStyle='#f8e5b0';ctx2.fillRect(cx-23,cy+13,8,5);ctx2.fillRect(cx+15,cy+13,8,5);
+  ctx2.fillStyle='#e9f6ef';ctx2.font='bold 12px Arial';ctx2.fillText('DUSHANBE · AZNEX CITY',14,hor+22);
+  if(started)requestAnimationFrame(draw2);
+ }
+ resize2();draw2(0);addEventListener('resize',resize2);
+ const menu=document.getElementById('menu'),start=document.getElementById('start'),name=document.getElementById('name');
+ if(start)start.onclick=()=>{started=true;menu.style.display='none';document.getElementById('nick').textContent=(name.value||'Гражданин').slice(0,18);requestAnimationFrame(draw2)};
+ const stick=document.getElementById('stick'),nub=document.getElementById('nub');
+ if(stick){stick.addEventListener('pointerdown',e=>{stick.setPointerCapture(e.pointerId);steer=Math.max(-1,Math.min(1,(e.offsetX-62)/45))});stick.addEventListener('pointermove',e=>{if(e.buttons)steer=Math.max(-1,Math.min(1,(e.offsetX-62)/45))});stick.addEventListener('pointerup',()=>steer=0);stick.addEventListener('pointercancel',()=>steer=0)}
+ const car=document.getElementById('carBtn');if(car)car.onclick=()=>{carMode=!carMode;car.textContent=carMode?'🚶 ВЫЙТИ':'🚗 АВТО'};
+ const gas=document.getElementById('gas'),brake=document.getElementById('brake');
+ if(gas){gas.addEventListener('pointerdown',()=>speed=1);gas.addEventListener('pointerup',()=>speed=0);gas.addEventListener('pointercancel',()=>speed=0)}
+ if(brake){brake.addEventListener('pointerdown',()=>speed=-.5);brake.addEventListener('pointerup',()=>speed=0);brake.addEventListener('pointercancel',()=>speed=0)}
+ window.openPanel=(key)=>{const modal=document.getElementById('modal');document.getElementById('modalTitle').textContent=({map:'Карта города',work:'Работа',shop:'Магазин',weather:'Погода',profile:'Профиль',inventory:'Инвентарь',garage:'Гараж',tasks:'Задания',business:'Бизнес',graphics:'Графика'}[key]||'AZNEX RP');document.getElementById('modalBody').textContent='Этот раздел будет доступен в полном игровом режиме.';modal.style.display='flex'};
+ window.closePanel=()=>document.getElementById('modal').style.display='none';
+ const modal=document.getElementById('modal');if(modal)modal.style.display='none';
+ return;
+}}
 renderer.setPixelRatio(Math.min(devicePixelRatio,1));renderer.setSize(innerWidth,innerHeight);renderer.domElement.style.cssText='position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1;touch-action:none';root.appendChild(renderer.domElement);renderer.shadowMap.enabled=false;renderer.shadowMap.type=THREE.BasicShadowMap;renderer.shadowMap.autoUpdate=false;renderer.toneMappingExposure=1.04;
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.04;renderer.sortObjects=true;
 const hemi=new THREE.HemisphereLight(0xdceeff,0x5a604b,1.05);scene.add(hemi);
