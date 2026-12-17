@@ -110,7 +110,37 @@ button:active{transform:scale(.94);filter:brightness(1.25)}
 #pcDrive span{color:#eaf8f5;background:#07151bdc;border:1px solid #ffffff33;border-radius:10px;padding:10px 12px;font-size:11px}
 @media(min-width:800px) and (pointer:fine){#pcDrive{display:flex}}
 </style></head><body>
-<div id="game"></div><div id="mapAttribution">AZNEX CITY · КАРТА ГОРОДА</div><div id="miniMapDock"><div class="miniMapTitle">ДУШАНБЕ <span>LIVE</span></div><canvas id="miniMapCanvas" width="320" height="320"></canvas><div class="miniMapLegend">● ТЫ　◆ ЦЕНТР　■ AZNEX CITY</div></div>
+<div id="game"><canvas id="cityFallback" aria-hidden="true"></canvas></div>
+<script>
+(function(){
+ const c=document.getElementById('cityFallback'),ctx=c.getContext('2d');
+ c.style.cssText='position:absolute;inset:0;width:100%;height:100%;display:block;z-index:0;pointer-events:none';
+ function draw(){
+  const w=innerWidth,h=innerHeight,d=Math.min(devicePixelRatio||1,2);
+  c.width=Math.round(w*d);c.height=Math.round(h*d);ctx.setTransform(d,0,0,d,0,0);
+  ctx.fillStyle='#263c39';ctx.fillRect(0,0,w,h);
+  const unit=Math.max(58,Math.min(94,w/5));
+  ctx.save();ctx.translate(w/2,h/2);ctx.rotate(-.12);
+  for(let y=-h;y<h;y+=unit)for(let x=-w;x<w;x+=unit){
+   ctx.fillStyle=((Math.floor(x/unit)+Math.floor(y/unit))%4===0)?'#34534a':'#3b5148';
+   ctx.fillRect(x+7,y+7,unit-14,unit-14);
+   ctx.fillStyle='#50665a';ctx.fillRect(x+unit*.18,y+unit*.18,unit*.64,unit*.64);
+   ctx.fillStyle='#60766a';ctx.fillRect(x+unit*.25,y+unit*.25,unit*.5,unit*.5);
+  }
+  ctx.strokeStyle='#c0b89a';ctx.lineWidth=unit*.19;
+  for(let x=-w;x<w;x+=unit){ctx.beginPath();ctx.moveTo(x,-h);ctx.lineTo(x,h);ctx.stroke()}
+  for(let y=-h;y<h;y+=unit){ctx.beginPath();ctx.moveTo(-w,y);ctx.lineTo(w,y);ctx.stroke()}
+  ctx.strokeStyle='#e8d9a8';ctx.lineWidth=2;ctx.setLineDash([12,12]);
+  for(let x=-w;x<w;x+=unit){ctx.beginPath();ctx.moveTo(x,-h);ctx.lineTo(x,h);ctx.stroke()}
+  for(let y=-h;y<h;y+=unit){ctx.beginPath();ctx.moveTo(-w,y);ctx.lineTo(w,y);ctx.stroke()}
+  ctx.setLineDash([]);
+  ctx.fillStyle='#d9e8df';ctx.font='bold 12px Arial';ctx.fillText('DUSHANBE · AZNEX CITY',-w/2+20,-h/2+28);
+  ctx.restore();
+  ctx.beginPath();ctx.arc(w/2,h/2,8,0,Math.PI*2);ctx.fillStyle='#63e6d1';ctx.fill();ctx.lineWidth=3;ctx.strokeStyle='#f2fffb';ctx.stroke();
+ }
+ draw();addEventListener('resize',draw);
+})();
+</script><div id="mapAttribution">AZNEX CITY · КАРТА ГОРОДА</div><div id="miniMapDock"><div class="miniMapTitle">ДУШАНБЕ <span>LIVE</span></div><canvas id="miniMapCanvas" width="320" height="320"></canvas><div class="miniMapLegend">● ТЫ　◆ ЦЕНТР　■ AZNEX CITY</div></div>
 <div id="pcDrive"><button id="pcCarBtn" type="button">🚗 СЕСТЬ В АВТО · E</button><span>W — газ · S — тормоз · A/D — руль</span></div><div id="pcHelp"><strong>AZNEX RP · PC CONTROLS</strong><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Движение / руль<br><kbd>SHIFT</kbd> Ускорение<br><kbd>E</kbd> Сесть / выйти из авто<br><kbd>F</kbd> Взаимодействие<br><kbd>M</kbd> Карта · <kbd>ESC</kbd> Закрыть меню<br>Мышь: зажать и двигать — камера</div><div id="top"><div class="panel"><div id="brand">AZNEX RP <span style="font-size:9px;color:#fff">2.0</span></div><div id="nick">Гражданин</div><div id="level">Уровень 1 · 0 XP</div></div><div class="panel" id="stats">💵 <b id="money">2500</b> сомони<br>📍 Душанбе · И. Сомони<br>🚗 <span id="carName">Пешком</span></div></div>
 <div id="hudBtns"><button onclick="openPanel('profile')">👤 Профиль</button><button onclick="openPanel('inventory')">🎒 Инвентарь</button><button onclick="openPanel('garage')">🚘 Гараж</button><button onclick="openPanel('tasks')">📋 Задания</button><button onclick="openPanel('business')">🏢 БИЗНЕС</button><button onclick="openPanel('graphics')">⚙️ ГРАФИКА</button></div>
 <div id="controls"><div id="stick"><div id="nub"></div></div><div id="actions"><button id="carBtn">🚗 АВТО</button><button onclick="openPanel('work')">💼 РАБОТА</button><button onclick="openPanel('map')">🗺 КАРТА</button><button onclick="openPanel('shop')">🛒 МАГАЗИН</button><button onclick="openPanel('weather')">🌦 ПОГОДА</button><button id="saveBtn">💾 SAVE</button><button id="interactBtn">⛽ ВЗАИМ.</button></div></div>
@@ -139,10 +169,10 @@ let fuel=Number.isFinite(data.fuel)?data.fuel:100;let ownedBusiness=data.ownedBu
 function save(){data={money,nick,xp,level,jobs,inventory,cars:carsOwned,skin,weather,completed,fuel,ownedBusiness,lastBusinessCollect,spawnVersion:1,position:{x:player.position.x,z:player.position.z}};localStorage.setItem('aznex_save',JSON.stringify(data));$('money').textContent=money;$('nick').textContent=nick;$('level').textContent='Уровень '+level+' · '+xp+' XP'}
 function toast(t){let e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(window._toast);window._toast=setTimeout(()=>e.style.display='none',2200)}
 function addXP(n){xp+=n;while(xp>=level*100){xp-=level*100;level++;toast('Новый уровень: '+level+'!')}save()}
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x9fc4d7);scene.fog=new THREE.Fog(0x9fc4d7,10500,23500);
+const scene=new THREE.Scene();scene.background=null;scene.fog=null;
 const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,26000);
 let cameraYaw=Math.PI,cameraPitch=.52,cameraDistance=22,cameraDrag=false,lastCamX=0,lastCamY=0;const cameraCanvasTarget=()=>{};
-const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance',precision:'highp'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);root.appendChild(renderer.domElement);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=true;renderer.toneMappingExposure=1.18;
+const renderer=new THREE.WebGLRenderer({antialias:false,alpha:true,powerPreference:'high-performance',precision:'highp'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);root.appendChild(renderer.domElement);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=true;renderer.toneMappingExposure=1.18;
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.04;renderer.sortObjects=true;
 const hemi=new THREE.HemisphereLight(0xdceeff,0x5a604b,1.05);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xffedcf,2.0);sun.position.set(-180,360,220);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-260;sun.shadow.camera.right=260;sun.shadow.camera.top=260;sun.shadow.camera.bottom=-260;sun.shadow.camera.near=1;sun.shadow.camera.far=900;sun.shadow.bias=-0.00018;sun.shadow.normalBias=0.025;scene.add(sun);
@@ -178,7 +208,7 @@ for(let x=0;x<=512;x+=64){groundCtx.beginPath();groundCtx.moveTo(x,0);groundCtx.
 groundCtx.globalAlpha=1;
 const groundTexture=new THREE.CanvasTexture(groundCanvas);groundTexture.wrapS=groundTexture.wrapT=THREE.RepeatWrapping;groundTexture.repeat.set(240,240);groundTexture.colorSpace=THREE.SRGBColorSpace;groundTexture.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
 const cityGround=new THREE.Mesh(new THREE.PlaneGeometry(18000,18000),new THREE.MeshStandardMaterial({map:groundTexture,color:0xffffff,roughness:1}));
-cityGround.rotation.x=-Math.PI/2;cityGround.position.set(0,-.12,0);cityGround.receiveShadow=false;scene.add(cityGround);
+cityGround.rotation.x=-Math.PI/2;cityGround.position.set(0,-.12,0);cityGround.receiveShadow=false;cityGround.visible=false;scene.add(cityGround);
 const OSM_CENTER={lat:38.57393,lon:68.78536,worldX:0,worldZ:-27};
 const osmLoader=new THREE.TextureLoader();osmLoader.setCrossOrigin('anonymous');
 let osmLoaded=0,osmFailed=0,osmFailureToast=false;
