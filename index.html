@@ -259,7 +259,7 @@ function blockedAt(x,z,r,ignoreCar=null){
  return false;
 }
 function cube(x,y,z,sx,sy,sz,color){let m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),mat(color));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m}
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(240,240),mat(0x829078));ground.rotation.x=-Math.PI/2;ground.position.y=-.08;ground.visible=true;scene.add(ground);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(240,240),new THREE.MeshBasicMaterial({color:0x9b9a86}));ground.rotation.x=-Math.PI/2;ground.position.y=-.08;ground.visible=true;scene.add(ground);
 // Ручная статическая 3D-сцена центрального Душанбе. Никаких запросов к Overpass/API.
 // Реальная картографическая подложка Душанбе. 3D-здания будем обводить по видимым контурам кварталов.
 // Ненавязчивая бесшовная фактура земли вместо однотонной заливки.
@@ -280,7 +280,7 @@ for(let y=0;y<=512;y+=64){groundCtx.beginPath();groundCtx.moveTo(0,y);groundCtx.
 for(let x=0;x<=512;x+=64){groundCtx.beginPath();groundCtx.moveTo(x,0);groundCtx.lineTo(x,512);groundCtx.stroke();}
 groundCtx.globalAlpha=1;
 const groundTexture=new THREE.CanvasTexture(groundCanvas);groundTexture.wrapS=groundTexture.wrapT=THREE.RepeatWrapping;groundTexture.repeat.set(240,240);groundTexture.colorSpace=THREE.SRGBColorSpace;groundTexture.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
-const cityGround=new THREE.Mesh(new THREE.PlaneGeometry(18000,18000),new THREE.MeshStandardMaterial({map:groundTexture,color:0xffffff,roughness:1,metalness:0}));
+const cityGround=new THREE.Mesh(new THREE.PlaneGeometry(18000,18000),new THREE.MeshBasicMaterial({map:groundTexture,color:0xffffff,toneMapped:false}));
 cityGround.rotation.x=-Math.PI/2;cityGround.position.set(0,-.32,0);cityGround.receiveShadow=false;cityGround.visible=true;scene.add(cityGround);
 const OSM_CENTER={lat:38.57393,lon:68.78536,worldX:0,worldZ:-27};
 const osmLoader=new THREE.TextureLoader();osmLoader.setCrossOrigin('anonymous');
