@@ -192,8 +192,10 @@ function addOSMTileLayer(zoom,layerY,radius){
   });
  }
 }
-// AZNEX RP использует выдуманную карту; внешняя OSM-подложка отключена.
-$('mapAttribution').textContent='AZNEX CITY · ВЫМЫШЛЕННЫЙ ГОРОД';
+// Включаем настоящую растровую карту Душанбе поверх игрового грунта.
+// 5×5 тайлов на уровне 16 дают видимую карту центра города вокруг площади Исмоили Сомони.
+$('mapAttribution').textContent='ЗАГРУЗКА КАРТЫ ДУШАНБЕ · © OpenStreetMap';
+addOSMTileLayer(16,-.045,2);
 // Реальные ориентиры центрального Душанбе: позиции привязаны к координатам OSM.
 const lmStone=new THREE.MeshStandardMaterial({color:0xd9d3c7,roughness:.82});
 const lmWhite=new THREE.MeshStandardMaterial({color:0xe7e3d9,roughness:.78});
