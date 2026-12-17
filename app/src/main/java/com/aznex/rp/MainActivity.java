@@ -33,8 +33,15 @@ public class MainActivity extends Activity {
         root.setBackgroundColor(Color.rgb(7, 17, 22));
         webView = new WebView(this);
         webView.setBackgroundColor(Color.rgb(7, 17, 22));
+        // Keep Chromium GPU compositing enabled for the Three.js WebGL renderer.
+        webView.setLayerType(View.LAYER_TYPE_HARDWARE, null);
+        webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
+        settings.setSupportZoom(false);
+        settings.setBuiltInZoomControls(false);
+        settings.setDisplayZoomControls(false);
+        settings.setOffscreenPreRaster(true);
         settings.setDomStorageEnabled(true);
         settings.setDatabaseEnabled(true);
         settings.setLoadsImagesAutomatically(true);
