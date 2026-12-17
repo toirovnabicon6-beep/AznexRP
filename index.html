@@ -103,9 +103,15 @@ button:active{transform:scale(.94);filter:brightness(1.25)}
  #toast{bottom:32px}
 }
 @media(max-width:799px){#pcHelp{display:none}}
+
+/* PC driving quick controls */
+#pcDrive{display:none;position:fixed;left:16px;bottom:20px;z-index:8;gap:8px;align-items:center}
+#pcDrive button{padding:13px 17px;min-width:150px;font-size:12px;background:#075b70;border:1px solid #65e5e0;border-radius:12px;box-shadow:0 6px 20px #0008}
+#pcDrive span{color:#eaf8f5;background:#07151bdc;border:1px solid #ffffff33;border-radius:10px;padding:10px 12px;font-size:11px}
+@media(min-width:800px) and (pointer:fine){#pcDrive{display:flex}}
 </style></head><body>
 <div id="game"></div><div id="mapAttribution">Карта © участники OpenStreetMap</div>
-<div id="pcHelp"><strong>AZNEX RP · PC CONTROLS</strong><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Движение / руль<br><kbd>SHIFT</kbd> Ускорение<br><kbd>E</kbd> Сесть / выйти из авто<br><kbd>F</kbd> Взаимодействие<br><kbd>M</kbd> Карта · <kbd>ESC</kbd> Закрыть меню<br>Мышь: зажать и двигать — камера</div><div id="top"><div class="panel"><div id="brand">AZNEX RP <span style="font-size:9px;color:#fff">2.0</span></div><div id="nick">Гражданин</div><div id="level">Уровень 1 · 0 XP</div></div><div class="panel" id="stats">💵 <b id="money">2500</b> сомони<br>📍 Душанбе · И. Сомони<br>🚗 <span id="carName">Пешком</span></div></div>
+<div id="pcDrive"><button id="pcCarBtn" type="button">🚗 СЕСТЬ В АВТО · E</button><span>W — газ · S — тормоз · A/D — руль</span></div><div id="pcHelp"><strong>AZNEX RP · PC CONTROLS</strong><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Движение / руль<br><kbd>SHIFT</kbd> Ускорение<br><kbd>E</kbd> Сесть / выйти из авто<br><kbd>F</kbd> Взаимодействие<br><kbd>M</kbd> Карта · <kbd>ESC</kbd> Закрыть меню<br>Мышь: зажать и двигать — камера</div><div id="top"><div class="panel"><div id="brand">AZNEX RP <span style="font-size:9px;color:#fff">2.0</span></div><div id="nick">Гражданин</div><div id="level">Уровень 1 · 0 XP</div></div><div class="panel" id="stats">💵 <b id="money">2500</b> сомони<br>📍 Душанбе · И. Сомони<br>🚗 <span id="carName">Пешком</span></div></div>
 <div id="hudBtns"><button onclick="openPanel('profile')">👤 Профиль</button><button onclick="openPanel('inventory')">🎒 Инвентарь</button><button onclick="openPanel('garage')">🚘 Гараж</button><button onclick="openPanel('tasks')">📋 Задания</button></div>
 <div id="controls"><div id="stick"><div id="nub"></div></div><div id="actions"><button id="carBtn">🚗 АВТО</button><button onclick="openPanel('work')">💼 РАБОТА</button><button onclick="openPanel('map')">🗺 КАРТА</button><button onclick="openPanel('shop')">🛒 МАГАЗИН</button><button onclick="openPanel('weather')">🌦 ПОГОДА</button><button id="saveBtn">💾 SAVE</button><button id="interactBtn">⛽ ВЗАИМ.</button></div></div>
 <div id="speedometer"><div id="speedValue">0</div><small>КМ/Ч</small><div id="fuelValue" style="margin-top:5px;color:#8df0b0;font-size:12px">⛽ 100%</div></div><div id="pedals"><button id="brake">ТОРМОЗ</button><button id="gas">ГАЗ</button></div><div id="toast"></div>
@@ -1154,9 +1160,10 @@ stick.addEventListener('pointerdown',e=>{joy=true;stick.setPointerCapture(e.poin
 // Перетаскивание пальцем по игровому полю вращает камеру вокруг персонажа.
 renderer.domElement.addEventListener('pointerdown',e=>{cameraDrag=true;lastCamX=e.clientX;lastCamY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId)});renderer.domElement.addEventListener('pointermove',e=>{if(!cameraDrag)return;let dx=e.clientX-lastCamX,dy=e.clientY-lastCamY;lastCamX=e.clientX;lastCamY=e.clientY;cameraYaw-=dx*.006;cameraPitch=THREE.MathUtils.clamp(cameraPitch+dy*.004,.16,1.15)});const cameraDragEnd=()=>cameraDrag=false;renderer.domElement.addEventListener('pointerup',cameraDragEnd);renderer.domElement.addEventListener('pointercancel',cameraDragEnd);
 const keys={};
+const keyName=e=>({KeyW:'w',KeyA:'a',KeyS:'s',KeyD:'d',ArrowUp:'arrowup',ArrowDown:'arrowdown',ArrowLeft:'arrowleft',ArrowRight:'arrowright',ShiftLeft:'shift',ShiftRight:'shift',Space:' '})[e.code]||e.key.toLowerCase();
 const typingTarget=e=>['INPUT','TEXTAREA','SELECT'].includes(e.target?.tagName);
 addEventListener('keydown',e=>{
- const k=e.key.toLowerCase();
+ const k=keyName(e);
  if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright',' ','shift'].includes(k))e.preventDefault();
  keys[k]=true;
  if(e.repeat||typingTarget(e))return;
@@ -1165,7 +1172,8 @@ addEventListener('keydown',e=>{
  if(k==='m')openPanel('map');
  if(k==='escape'){if($('modal').style.display==='flex')closePanel();else if($('menu').style.display==='none')toast('Нажми M для карты или используй меню');}
 });
-addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+addEventListener('keyup',e=>keys[keyName(e)]=false);
+$('pcCarBtn').addEventListener('click',()=>$('carBtn').click());
 addEventListener('blur',()=>{Object.keys(keys).forEach(k=>keys[k]=false);throttle=false;braking=false;});
 $('start').addEventListener('click',()=>{let n=$('name').value.trim();if(n)nick=n;save();$('menu').style.display='none';toast('Добро пожаловать в Душанбе!')});
 $('interactBtn').onclick=()=>{
@@ -1177,7 +1185,7 @@ $('interactBtn').onclick=()=>{
  if(money<price){toast('Не хватает '+price+' сомони для полного бака');return;}
  money-=price;fuel=100;save();toast('⛽ Бак заправлен! −'+price+' сомони');
 };
-$('carBtn').onclick=()=>{if(inCar){player.position.copy(inCar.position);player.position.x+=3;inCar=null;carSpeed=0;$('carName').textContent='Пешком';$('pedals').style.display='none';$('speedometer').style.display='none';toast('Ты вышел из автомобиля');return}let near=null,dst=5;cars.forEach(c=>{let d=c.position.distanceTo(player.position);if(d<dst){dst=d;near=c}});if(near){inCar=near;carSpeed=0;$('carName').textContent=near.userData.name;$('pedals').style.display='flex';$('speedometer').style.display='block';toast('Ты сел: '+near.userData.name+' · Газ и тормоз справа')}else toast('Подойди ближе к автомобилю')};
+$('carBtn').onclick=()=>{if(inCar){$('pcCarBtn').textContent='🚗 СЕСТЬ В АВТО · E';player.position.copy(inCar.position);player.position.x+=3;inCar=null;carSpeed=0;$('carName').textContent='Пешком';$('pedals').style.display='none';$('speedometer').style.display='none';toast('Ты вышел из автомобиля');return}let near=null,dst=5;cars.forEach(c=>{let d=c.position.distanceTo(player.position);if(d<dst){dst=d;near=c}});if(near){inCar=near;$('pcCarBtn').textContent='🚶 ВЫЙТИ ИЗ АВТО · E';carSpeed=0;$('carName').textContent=near.userData.name;$('pedals').style.display='flex';$('speedometer').style.display='block';toast('Ты сел: '+near.userData.name+' · Газ и тормоз справа')}else toast('Подойди ближе к автомобилю')};
 function closePanel(){$('modal').style.display='none'}window.closePanel=closePanel;
 function openPanel(type){let title='',html='';const row=(a,b,btn)=>'<div class="item"><span>'+a+'<br><small class="muted">'+(b||'')+'</small></span>'+btn+'</div>';
 if(type==='profile'){title='ПРОФИЛЬ И ПЕРСОНАЖ';html='<p>Ник: <b>'+nick+'</b><br>Уровень: '+level+' · '+xp+' XP<br>Выполнено работ: '+jobs+'<br>Баланс: '+money+' сомони</p><p>Выбери одежду:</p><div class="grid">'+['Синий','Красный','Зелёный','Фиолетовый'].map(s=>'<button onclick="setSkin(\''+s+'\')">'+s+(skin===s?' ✓':'')+'</button>').join('')+'</div><p class="muted">Одежда меняет цвет персонажа.</p>'}
