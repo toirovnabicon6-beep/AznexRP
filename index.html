@@ -89,9 +89,23 @@ button:active{transform:scale(.94);filter:brightness(1.25)}
  #actions{grid-template-columns:repeat(3,68px)}
 }
 
+
+/* ===== DESKTOP KEYBOARD + MOUSE CONTROLS ===== */
+#pcHelp{display:none;position:fixed;right:14px;top:145px;z-index:5;width:220px;padding:12px 14px;border:1px solid #63e6d155;border-radius:14px;background:linear-gradient(145deg,#09232aeF,#061116ee);box-shadow:0 8px 28px #0008;color:#eaf8f5;font-size:11px;line-height:1.8;pointer-events:none}
+#pcHelp strong{display:block;color:var(--ax-cyan);font-size:10px;letter-spacing:1.5px;margin-bottom:5px}
+#pcHelp kbd{display:inline-block;min-width:22px;padding:1px 5px;margin-right:3px;text-align:center;border:1px solid #8adfd066;border-radius:5px;background:#ffffff12;color:#ffe2a6;font:700 10px inherit}
+@media(min-width:800px) and (pointer:fine){
+ #pcHelp{display:block}
+ #controls{display:none}
+ #pedals{display:none!important}
+ #hudBtns{top:91px;right:auto;left:14px;max-width:calc(100% - 270px)}
+ #speedometer{right:22px;bottom:24px}
+ #toast{bottom:32px}
+}
+@media(max-width:799px){#pcHelp{display:none}}
 </style></head><body>
 <div id="game"></div><div id="mapAttribution">Карта © участники OpenStreetMap</div>
-<div id="top"><div class="panel"><div id="brand">AZNEX RP <span style="font-size:9px;color:#fff">2.0</span></div><div id="nick">Гражданин</div><div id="level">Уровень 1 · 0 XP</div></div><div class="panel" id="stats">💵 <b id="money">2500</b> сомони<br>📍 Душанбе · И. Сомони<br>🚗 <span id="carName">Пешком</span></div></div>
+<div id="pcHelp"><strong>AZNEX RP · PC CONTROLS</strong><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Движение / руль<br><kbd>SHIFT</kbd> Ускорение<br><kbd>E</kbd> Сесть / выйти из авто<br><kbd>F</kbd> Взаимодействие<br><kbd>M</kbd> Карта · <kbd>ESC</kbd> Закрыть меню<br>Мышь: зажать и двигать — камера</div><div id="top"><div class="panel"><div id="brand">AZNEX RP <span style="font-size:9px;color:#fff">2.0</span></div><div id="nick">Гражданин</div><div id="level">Уровень 1 · 0 XP</div></div><div class="panel" id="stats">💵 <b id="money">2500</b> сомони<br>📍 Душанбе · И. Сомони<br>🚗 <span id="carName">Пешком</span></div></div>
 <div id="hudBtns"><button onclick="openPanel('profile')">👤 Профиль</button><button onclick="openPanel('inventory')">🎒 Инвентарь</button><button onclick="openPanel('garage')">🚘 Гараж</button><button onclick="openPanel('tasks')">📋 Задания</button></div>
 <div id="controls"><div id="stick"><div id="nub"></div></div><div id="actions"><button id="carBtn">🚗 АВТО</button><button onclick="openPanel('work')">💼 РАБОТА</button><button onclick="openPanel('map')">🗺 КАРТА</button><button onclick="openPanel('shop')">🛒 МАГАЗИН</button><button onclick="openPanel('weather')">🌦 ПОГОДА</button><button id="saveBtn">💾 SAVE</button><button id="interactBtn">⛽ ВЗАИМ.</button></div></div>
 <div id="speedometer"><div id="speedValue">0</div><small>КМ/Ч</small><div id="fuelValue" style="margin-top:5px;color:#8df0b0;font-size:12px">⛽ 100%</div></div><div id="pedals"><button id="brake">ТОРМОЗ</button><button id="gas">ГАЗ</button></div><div id="toast"></div>
@@ -1139,7 +1153,20 @@ function joyMove(e){let r=stick.getBoundingClientRect(),dx=e.clientX-(r.left+r.w
 stick.addEventListener('pointerdown',e=>{joy=true;stick.setPointerCapture(e.pointerId);joyMove(e)});stick.addEventListener('pointermove',e=>{if(joy)joyMove(e)});function joyEnd(){joy=false;dir.x=dir.y=0;nub.style.transform=''}stick.addEventListener('pointerup',joyEnd);stick.addEventListener('pointercancel',joyEnd);
 // Перетаскивание пальцем по игровому полю вращает камеру вокруг персонажа.
 renderer.domElement.addEventListener('pointerdown',e=>{cameraDrag=true;lastCamX=e.clientX;lastCamY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId)});renderer.domElement.addEventListener('pointermove',e=>{if(!cameraDrag)return;let dx=e.clientX-lastCamX,dy=e.clientY-lastCamY;lastCamX=e.clientX;lastCamY=e.clientY;cameraYaw-=dx*.006;cameraPitch=THREE.MathUtils.clamp(cameraPitch+dy*.004,.16,1.15)});const cameraDragEnd=()=>cameraDrag=false;renderer.domElement.addEventListener('pointerup',cameraDragEnd);renderer.domElement.addEventListener('pointercancel',cameraDragEnd);
-const keys={};addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+const keys={};
+const typingTarget=e=>['INPUT','TEXTAREA','SELECT'].includes(e.target?.tagName);
+addEventListener('keydown',e=>{
+ const k=e.key.toLowerCase();
+ if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright',' ','shift'].includes(k))e.preventDefault();
+ keys[k]=true;
+ if(e.repeat||typingTarget(e))return;
+ if(k==='e')$('carBtn').click();
+ if(k==='f')$('interactBtn').click();
+ if(k==='m')openPanel('map');
+ if(k==='escape'){if($('modal').style.display==='flex')closePanel();else if($('menu').style.display==='none')toast('Нажми M для карты или используй меню');}
+});
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+addEventListener('blur',()=>{Object.keys(keys).forEach(k=>keys[k]=false);throttle=false;braking=false;});
 $('start').addEventListener('click',()=>{let n=$('name').value.trim();if(n)nick=n;save();$('menu').style.display='none';toast('Добро пожаловать в Душанбе!')});
 $('interactBtn').onclick=()=>{
  if(inCar){toast('Сначала выйди из автомобиля');return;}
@@ -1174,14 +1201,18 @@ function pedal(id,key){let b=$(id);b.addEventListener('pointerdown',e=>{e.preven
 let last=0,lastAutoSave=0;function animate(t){requestAnimationFrame(animate);
  // Subtle cloth ripple on the national flag; pole-side edge stays anchored.
  if(window.aznexFlagGeometry){const a=window.aznexFlagGeometry.attributes.position;for(let i=0;i<a.count;i++){const x=a.getX(i),y=a.getY(i),u=(x+6)/12;a.setZ(i,Math.sin(t*.0028+x*.78+y*.42)*.24*u); }a.needsUpdate=true;window.aznexFlagGeometry.computeVertexNormals();}
-let dt=Math.min((t-last)/1000,.04);last=t;if(t-lastAutoSave>15000){save();lastAutoSave=t;}let inputX=dir.x+(keys.d?1:0)-(keys.a?1:0),inputY=dir.y+(keys.s?1:0)-(keys.w?1:0),l=Math.hypot(inputX,inputY);if(l>1){inputX/=l;inputY/=l}let x=Math.cos(cameraYaw)*inputX+Math.sin(cameraYaw)*inputY,z=-Math.sin(cameraYaw)*inputX+Math.cos(cameraYaw)*inputY;
+let dt=Math.min((t-last)/1000,.04);last=t;if(t-lastAutoSave>15000){save();lastAutoSave=t;}let inputX=dir.x+((keys.d||keys.arrowright)?1:0)-((keys.a||keys.arrowleft)?1:0),inputY=dir.y+((keys.s||keys.arrowdown)?1:0)-((keys.w||keys.arrowup)?1:0),l=Math.hypot(inputX,inputY);if(l>1){inputX/=l;inputY/=l}let x=Math.cos(cameraYaw)*inputX+Math.sin(cameraYaw)*inputY,z=-Math.sin(cameraYaw)*inputX+Math.cos(cameraYaw)*inputY;
 if(inCar){
- if(throttle&&fuel>0)carSpeed=Math.min(carSpeed+32*dt,55);else if(!braking)carSpeed*=Math.pow(.985,dt*60);
- if(braking)carSpeed=Math.max(0,carSpeed-38*dt);
+ const gasInput=throttle||keys.w||keys.arrowup;
+ const brakeInput=braking||keys.s||keys.arrowdown;
+ const maxSpeed=keys.shift?75:55;
+ if(gasInput&&fuel>0)carSpeed=Math.min(carSpeed+(keys.shift?45:32)*dt,maxSpeed);
+ else if(!brakeInput)carSpeed*=Math.pow(.985,dt*60);
+ if(brakeInput){if(carSpeed>.5)carSpeed=Math.max(0,carSpeed-42*dt);else carSpeed=Math.max(-12,carSpeed-18*dt);}
  if(Math.abs(carSpeed)<.08)carSpeed=0;
  if(Math.abs(carSpeed)>.15){fuel=Math.max(0,fuel-Math.abs(carSpeed)*dt*.00072);inCar.rotation.y-=inputX*1.65*dt*(carSpeed>=0?1:-1);let nx=inCar.position.x-Math.sin(inCar.rotation.y)*carSpeed*dt,nz=inCar.position.z-Math.cos(inCar.rotation.y)*carSpeed*dt;if(!blockedAt(nx,nz,1.55,inCar)){inCar.position.x=nx;inCar.position.z=nz}else{carSpeed=0;toast('Столкновение! Путь перекрыт');}}
  $('speedValue').textContent=Math.round(Math.abs(carSpeed)*3.6);$('fuelValue').textContent='⛽ '+Math.floor(fuel)+'%';$('fuelValue').style.color=fuel<20?'#ff7777':'#8df0b0';
-}else if(l>.05){let nx=player.position.x+x*6*dt,nz=player.position.z+z*6*dt;if(!blockedAt(nx,player.position.z,.62))player.position.x=nx;if(!blockedAt(player.position.x,nz,.62))player.position.z=nz;player.rotation.y=Math.atan2(-x,-z)}
+}else if(l>.05){let walkSpeed=keys.shift?9:6;let nx=player.position.x+x*walkSpeed*dt,nz=player.position.z+z*walkSpeed*dt;if(!blockedAt(nx,player.position.z,.62))player.position.x=nx;if(!blockedAt(player.position.x,nz,.62))player.position.z=nz;player.rotation.y=Math.atan2(-x,-z)}
 let target=inCar||player;target.position.x=THREE.MathUtils.clamp(target.position.x,-9000,9000);target.position.z=THREE.MathUtils.clamp(target.position.z,-9000,9000);
  if(!inCar){const moving=l>.05;legs.forEach((a,i)=>a.rotation.x=moving?Math.sin(t*.009+i*Math.PI)*.58:0);playerModel.arms.forEach((a,i)=>a.rotation.x=moving?-Math.sin(t*.009+i*Math.PI)*.38:0);}
  // NPC прогуливаются по небольшим локальным маршрутам, не телепортируясь по карте.
