@@ -288,6 +288,25 @@ function addOfflineMapLayer(){
   g.fillStyle='#527b55';g.font='bold 19px Arial';g.textAlign='center';g.fillText(label,px(x+w/2),pz(z+h/2));
  }
  park(55,80,190,145,'СКВЕР');park(-390,-390,175,120,'ПАРК');park(340,400,190,150,'ЗЕЛЁНАЯ ЗОНА');
+ // Детализация поверхности: тротуарная плитка, зелёные зоны и кроны деревьев.
+ function plantPark(x,z,w,h,count){
+  const left=px(x),top=pz(z),right=px(x+w),bottom=pz(z+h);
+  g.fillStyle='rgba(222,216,198,.62)';g.fillRect(left+8,top+8,right-left-16,bottom-top-16);
+  g.strokeStyle='rgba(239,235,221,.8)';g.lineWidth=5;g.beginPath();g.moveTo(left+14,top+(bottom-top)*.5);g.lineTo(right-14,top+(bottom-top)*.5);g.stroke();
+  let seed=Math.floor(x*13+z*7+count);const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
+  for(let i=0;i<count;i++){
+   const tx=left+18+rnd()*(right-left-36),ty=top+18+rnd()*(bottom-top-36),r=5+rnd()*8;
+   g.fillStyle='rgba(35,56,38,.22)';g.beginPath();g.arc(tx+2,ty+3,r+1,0,Math.PI*2);g.fill();
+   g.fillStyle=['#547b50','#64875a','#789466','#456f4c'][i%4];g.beginPath();g.arc(tx,ty,r,0,Math.PI*2);g.fill();
+   g.fillStyle='rgba(193,207,145,.42)';g.beginPath();g.arc(tx-r*.25,ty-r*.3,r*.42,0,Math.PI*2);g.fill();
+  }
+ }
+ plantPark(55,80,190,145,90);plantPark(-390,-390,175,120,65);plantPark(340,400,190,150,95);
+ // Небольшая естественная зернистость покрытия, чтобы карта не выглядела плоской заливкой.
+ let surfaceSeed=9021;const surfaceRand=()=>{surfaceSeed=(surfaceSeed*1664525+1013904223)>>>0;return surfaceSeed/4294967296;};
+ g.save();g.globalAlpha=.12;
+ for(let i=0;i<18000;i++){const x=surfaceRand()*2048,y=surfaceRand()*2048;g.fillStyle=i%2?'#6f716a':'#ffffff';g.fillRect(x,y,1+surfaceRand()*2,1+surfaceRand()*2);}
+ g.restore();
  // ориентиры и подписи
  g.textAlign='center';g.font='bold 25px Arial';g.fillStyle='#4b5554';
  g.fillText('ДУШАНБЕ · ЦЕНТР',px(0),pz(-110));
