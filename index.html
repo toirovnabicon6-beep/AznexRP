@@ -195,8 +195,20 @@ scene.background=new THREE.Color(0x87b9d5);
 const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,26000);
 let cameraYaw=Math.PI,cameraPitch=.52,cameraDistance=22,cameraDrag=false,lastCamX=0,lastCamY=0;const cameraCanvasTarget=()=>{};
 let renderer;
-try{renderer=new THREE.WebGLRenderer({antialias:false,alpha:true,powerPreference:'low-power',precision:'mediump',stencil:false,depth:true,failIfMajorPerformanceCaveat:false,preserveDrawingBuffer:false});}
-catch(firstError){console.warn('Low-power WebGL init failed; retrying default context',firstError);try{renderer=new THREE.WebGLRenderer({antialias:false,alpha:true,stencil:false,depth:true,failIfMajorPerformanceCaveat:false});}catch(secondError){
+try{
+ // Create the GPU context explicitly instead of relying on browser defaults.
+ // Some Android browsers expose WebGL only when the context attributes are requested directly.
+ const renderCanvas=document.createElement('canvas');
+ const glAttributes={alpha:true,antialias:false,depth:true,stencil:false,premultipliedAlpha:true,preserveDrawingBuffer:false,powerPreference:'default',failIfMajorPerformanceCaveat:false};
+ let glContext=null,glType='';
+ for(const type of ['webgl2','webgl','experimental-webgl']){
+  try{glContext=renderCanvas.getContext(type,glAttributes);if(glContext){glType=type;break;}}catch(contextError){console.warn('AZNEX GPU context attempt failed:',type,contextError);}
+ }
+ if(!glContext)throw new Error('Браузер не предоставил WebGL-контекст. Проверь аппаратное ускорение Chrome.');
+ renderer=new THREE.WebGLRenderer({canvas:renderCanvas,context:glContext,antialias:false,alpha:true,stencil:false,depth:true,failIfMajorPerformanceCaveat:false,preserveDrawingBuffer:false});
+ console.info('AZNEX RP GPU renderer:',glType,glContext.getParameter(glContext.VERSION));
+}
+catch(secondError){
  console.warn('WebGL unavailable; starting 2D fallback world:',secondError);
  const canvas=document.getElementById('cityFallback'),ctx2=canvas.getContext('2d');
  canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1;pointer-events:none';
