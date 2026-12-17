@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>AZNEX RP 2.0</title>
+<title>AZNEX RP 2.1</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;color:#fff;font-family:Arial,sans-serif;touch-action:none}#game{position:fixed;inset:0;overflow:hidden}#game>canvas{display:block}#top,#hudBtns,#controls,#miniMapDock,#mapAttribution,#speedometer,#pedals,#pcDrive{z-index:5}
 #top{position:fixed;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}.panel{background:#101820d9;border:1px solid #ffffff2c;border-radius:12px;padding:9px 11px;backdrop-filter:blur(8px);font-size:12px}#brand{font-weight:900;letter-spacing:2px;color:#64d8ff}#stats{text-align:right}
@@ -141,18 +141,21 @@ button:active{transform:scale(.94);filter:brightness(1.25)}
  draw();addEventListener('resize',draw);
 })();
 </script><div id="mapAttribution">AZNEX CITY · КАРТА ГОРОДА</div><div id="miniMapDock"><div class="miniMapTitle">ДУШАНБЕ <span>LIVE</span></div><canvas id="miniMapCanvas" width="320" height="320"></canvas><div class="miniMapLegend">● ТЫ　◆ ЦЕНТР　■ AZNEX CITY</div></div>
-<div id="pcDrive"><button id="pcCarBtn" type="button">🚗 СЕСТЬ В АВТО · E</button><span>W — газ · S — тормоз · A/D — руль</span></div><div id="pcHelp"><strong>AZNEX RP · PC CONTROLS</strong><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Движение / руль<br><kbd>SHIFT</kbd> Ускорение<br><kbd>E</kbd> Сесть / выйти из авто<br><kbd>F</kbd> Взаимодействие<br><kbd>M</kbd> Карта · <kbd>ESC</kbd> Закрыть меню<br>Мышь: зажать и двигать — камера</div><div id="top"><div class="panel"><div id="brand">AZNEX RP <span style="font-size:9px;color:#fff">2.0</span></div><div id="nick">Гражданин</div><div id="level">Уровень 1 · 0 XP</div></div><div class="panel" id="stats">💵 <b id="money">2500</b> сомони<br>📍 Душанбе · И. Сомони<br>🚗 <span id="carName">Пешком</span></div></div>
+<div id="pcDrive"><button id="pcCarBtn" type="button">🚗 СЕСТЬ В АВТО · E</button><span>W — газ · S — тормоз · A/D — руль</span></div><div id="pcHelp"><strong>AZNEX RP · PC CONTROLS</strong><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Движение / руль<br><kbd>SHIFT</kbd> Ускорение<br><kbd>E</kbd> Сесть / выйти из авто<br><kbd>F</kbd> Взаимодействие<br><kbd>M</kbd> Карта · <kbd>ESC</kbd> Закрыть меню<br>Мышь: зажать и двигать — камера</div><div id="top"><div class="panel"><div id="brand">AZNEX RP <span style="font-size:9px;color:#fff">2.1</span></div><div id="nick">Гражданин</div><div id="level">Уровень 1 · 0 XP</div></div><div class="panel" id="stats">💵 <b id="money">2500</b> сомони<br>📍 Душанбе · И. Сомони<br>🚗 <span id="carName">Пешком</span></div></div>
 <div id="hudBtns"><button onclick="openPanel('profile')">👤 Профиль</button><button onclick="openPanel('inventory')">🎒 Инвентарь</button><button onclick="openPanel('garage')">🚘 Гараж</button><button onclick="openPanel('tasks')">📋 Задания</button><button onclick="openPanel('business')">🏢 БИЗНЕС</button><button onclick="openPanel('graphics')">⚙️ ГРАФИКА</button></div>
 <div id="controls"><div id="stick"><div id="nub"></div></div><div id="actions"><button id="carBtn">🚗 АВТО</button><button onclick="openPanel('work')">💼 РАБОТА</button><button onclick="openPanel('map')">🗺 КАРТА</button><button onclick="openPanel('shop')">🛒 МАГАЗИН</button><button onclick="openPanel('weather')">🌦 ПОГОДА</button><button id="saveBtn">💾 SAVE</button><button id="interactBtn">⛽ ВЗАИМ.</button></div></div>
 <div id="speedometer"><div id="speedValue">0</div><small>КМ/Ч</small><div id="fuelValue" style="margin-top:5px;color:#8df0b0;font-size:12px">⛽ 100%</div></div><div id="pedals"><button id="brake">ТОРМОЗ</button><button id="gas">ГАЗ</button></div><div id="toast"></div>
-<div id="menu"><div id="box"><h1>AZNEX RP</h1><p>Добро пожаловать в Душанбе.<br>Твой город. Твоя история.</p><input id="name" maxlength="18" placeholder="Игровой ник"><button id="start" class="primary" type="button" onclick="document.getElementById('menu').style.display='none'">ВОЙТИ В ГОРОД</button><p>Версия 2.0 · Прогресс сохраняется на устройстве</p></div></div>
+<div id="menu"><div id="box"><h1>AZNEX RP</h1><p>Добро пожаловать в Душанбе.<br>Твой город. Твоя история.</p><input id="name" maxlength="18" placeholder="Игровой ник"><button id="start" class="primary" type="button" onclick="document.getElementById('menu').style.display='none'">ВОЙТИ В ГОРОД</button><p>Версия 2.1 · 3D-совместимость · Прогресс сохраняется на устройстве</p></div></div>
 <div id="modal"><div id="modalCard"><h2 id="modalTitle">Меню</h2><div id="modalBody"></div><button style="width:100%;margin-top:14px" onclick="closePanel()">ЗАКРЫТЬ</button></div></div>
 <script type="module">
 let THREE=null;
+// Start with the older Three.js WebGL build for broader compatibility on mobile GPUs.
 const threeSources=[
+ 'https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.module.js',
+ 'https://unpkg.com/three@0.152.2/build/three.module.js',
  'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js',
  'https://unpkg.com/three@0.160.0/build/three.module.js',
- 'https://esm.sh/three@0.160.0'
+ 'https://esm.sh/three@0.152.2'
 ];
 for(const src of threeSources){try{THREE=await import(src);break}catch(err){console.warn('Three.js source failed:',src,err)}}
 if(!THREE){
