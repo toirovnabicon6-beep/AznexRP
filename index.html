@@ -577,7 +577,7 @@ function addKokhiBorbad3D(){
  lmBox(g,0,12,0,78,22,48,concrete);
  lmBox(g,0,23,0,62,2,42,dark);
  lmBox(g,0,8,25,64,14,4,concrete);
- for(let i=0;i<16;i++){
+ for(let i=0;i<32;i++){
   const x=-34+i*4.5;
   lmBox(g,x,8.5,27.1,2.4,8,.18,dark);
  }
@@ -970,6 +970,70 @@ function addOuterDistrictFill(){
 // loadOSMBuildings(); // Вымышленная карта не загружает реальные здания OSM.
 addLibrary3D();addParliament3D();addOperaTheatre3D();addNationalMuseum3D();addWritersUnion3D();addRohatTeahouse3D();addMonumentDistrictAndSadbargHomes();addPalaceOfNation3D();addFlagpoleParkLandmark3D();addIndependenceTower3D();addKokhiNavruz3D();addIsmailiCentre3D();addKokhiBorbad3D();addCentralCityBuildings();
 addDushanbeCityExpansion();
+
+/* AZNEX RP — масштабный городской квартал: жилой массив, торговая улица и парк. */
+function addAznexDistrict(){
+ const concrete=new THREE.MeshStandardMaterial({color:0xaaa9a1,roughness:.94});
+ const facade=[0xc7c2b7,0x9eafb1,0xd0c7b8,0x8d9a9b,0xb8b3a8].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:.9}));
+ const glass=new THREE.MeshStandardMaterial({color:0x385b66,metalness:.25,roughness:.28});
+ const roadMat=new THREE.MeshStandardMaterial({color:0x343a3d,roughness:1});
+ const sidewalk=new THREE.MeshStandardMaterial({color:0x8f918d,roughness:1});
+ const green=new THREE.MeshStandardMaterial({color:0x416b45,roughness:1});
+ const trunk=new THREE.MeshStandardMaterial({color:0x594332,roughness:1});
+ // Две новые улицы и широкая пешеходная аллея.
+ for(const [x,z,w,d] of [[300,175,520,13],[300,325,520,13],[300,250,14,170]]){
+  const r=new THREE.Mesh(new THREE.BoxGeometry(w,.12,d),roadMat);r.position.set(x,.015,z);scene.add(r);
+  const a=new THREE.Mesh(new THREE.BoxGeometry(w,.16,d+7),sidewalk);a.position.set(x,-.035,z);scene.add(a);
+ }
+ // Жилые корпуса с этажными поясами, балконами и окнами.
+ for(let i=0;i<12;i++){
+  const row=Math.floor(i/4),col=i%4,x=145+col*105,z=125+row*125;
+  const w=42+(i%3)*5,d=34+(i%2)*8,h=22+(i%4)*7,material=facade[i%facade.length];
+  const b=new THREE.Group();b.position.set(x,0,z);scene.add(b);
+  const shell=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);shell.position.y=h/2;shell.castShadow=true;shell.receiveShadow=true;b.add(shell);
+  const roof=new THREE.Mesh(new THREE.BoxGeometry(w+1,.8,d+1),concrete);roof.position.y=h+.4;b.add(roof);
+  for(let floor=0;floor<Math.floor(h/3.4);floor++){
+   const y=2.2+floor*3.4;
+   for(let win=0;win<Math.floor(w/5);win++){
+    const wx=-w/2+3+win*5;
+    const pane=new THREE.Mesh(new THREE.BoxGeometry(2.1,1.55,.12),glass);pane.position.set(wx,y,-d/2-.08);b.add(pane);
+    const pane2=pane.clone();pane2.position.z=d/2+.08;pane2.rotation.y=Math.PI;b.add(pane2);
+    const balcony=new THREE.Mesh(new THREE.BoxGeometry(2.8,.12,.9),concrete);balcony.position.set(wx,y-.95,-d/2-.48);b.add(balcony);
+   }
+  }
+  const sign=new THREE.Mesh(new THREE.BoxGeometry(w*.55,2,.3),new THREE.MeshStandardMaterial({color:i%3===0?0x247c76:0x33495b,emissive:i%3===0?0x092a25:0x101820}));sign.position.set(0,h*.55,-d/2-.22);b.add(sign);
+ }
+ // Сквер: деревья, дорожки, скамейки и фонари.
+ for(let i=0;i<18;i++){
+  const x=90+(i%6)*30,z=380+Math.floor(i/6)*28;
+  const t=new THREE.Mesh(new THREE.CylinderGeometry(.45,.7,4,8),trunk);t.position.set(x,2,z);scene.add(t);
+  const crown=new THREE.Mesh(new THREE.SphereGeometry(3.1,9,7),green);crown.position.set(x,5.2,z);crown.scale.y=1.25;scene.add(crown);
+ }
+ for(let i=0;i<10;i++){
+  const x=125+i*38,z=250;
+  const pole=new THREE.Mesh(new THREE.CylinderGeometry(.12,.17,7,8),mat(0x333b3c));pole.position.set(x,3.5,z);scene.add(pole);
+  const arm=new THREE.Mesh(new THREE.BoxGeometry(1.8,.13,.13),mat(0x333b3c));arm.position.set(x+.7,6.6,z);scene.add(arm);
+  const bulb=new THREE.Mesh(new THREE.SphereGeometry(.25,8,8),new THREE.MeshBasicMaterial({color:0xffe5a5}));bulb.position.set(x+1.45,6.5,z);scene.add(bulb);
+ }
+ for(let i=0;i<5;i++){
+  const bench=new THREE.Group();bench.position.set(160+i*52,0,420);
+  const seat=new THREE.Mesh(new THREE.BoxGeometry(5,.25,1.2),mat(0x795b3e));seat.position.y=.8;bench.add(seat);
+  const back=new THREE.Mesh(new THREE.BoxGeometry(5,1.2,.2),mat(0x795b3e));back.position.set(0,1.35,.5);bench.add(back);scene.add(bench);
+ }
+ // Торговые павильоны у главной улицы.
+ for(let i=0;i<5;i++){
+  const x=130+i*82,z=75,w=28;
+  const shop=new THREE.Group();shop.position.set(x,0,z);scene.add(shop);
+  const body=new THREE.Mesh(new THREE.BoxGeometry(w,8,18),facade[(i+2)%facade.length]);body.position.y=4;shop.add(body);
+  const roof=new THREE.Mesh(new THREE.BoxGeometry(w+1,.6,19),mat(0x303b3e));roof.position.y=8.3;shop.add(roof);
+  const front=new THREE.Mesh(new THREE.BoxGeometry(w*.7,2.2,.15),glass);front.position.set(0,4,-9.1);shop.add(front);
+  const awning=new THREE.Mesh(new THREE.BoxGeometry(w*.8,.35,2.3),mat(i%2?0x9d4c3e:0x347a72));awning.position.set(0,6,-10);shop.add(awning);
+ }
+ const districtLabel=document.createElement('div');districtLabel.textContent='AZNEX CITY · НОВЫЙ ЖИЛОЙ КВАРТАЛ';districtLabel.style.cssText='position:fixed;left:50%;top:145px;transform:translateX(-50%);padding:7px 12px;border:1px solid #63e6d166;border-radius:10px;background:#071a1ddd;color:#bffbf0;font:800 10px system-ui;letter-spacing:1px;pointer-events:none;z-index:3;opacity:0;transition:opacity .5s';document.body.appendChild(districtLabel);
+ window.aznexDistrictLabel=districtLabel;
+}
+
+addAznexDistrict();
 addTojTelekomPlaceholder3D();addAznexSkyspire3D();
 // Площадь Дусти и объёмная 3D-реконструкция памятника Исмоили Сомони.
 // Это процедурная игровая модель из геометрии Three.js, не фотография и не плоский billboard.
@@ -1159,7 +1223,7 @@ player.position.set(data.position?.x??-10,0,data.position?.z??-52);
   model.group.position.set(centerX+Math.cos(angle)*radius*.35,0,centerZ+Math.sin(angle)*radius*.35);
   model.group.rotation.y=angle;scene.add(model.group);
   npcs.push({model,origin:model.group.position.clone(),phase:npcRand()*Math.PI*2,
-   speed:.45+npcRand()*.35,range:5+npcRand()*9,angle});
+   speed:.45+npcRand()*.35,range:5+npcRand()*9,angle,dialogue:['Салом! Добро пожаловать в Душанбе.','Говорят, в центре открыли новые вакансии.','Я сегодня гуляю по городу. Хорошая погода!','Попробуй устроиться на работу через меню.','Удачи тебе! Может, увидимся ещё.'][i%5]});
  }
 
 let inCar=null;let carSpeed=0,throttle=false,braking=false;const dir={x:0,y:0};let joy=false;const stick=$('stick'),nub=$('nub');
@@ -1186,6 +1250,8 @@ addEventListener('blur',()=>{Object.keys(keys).forEach(k=>keys[k]=false);throttl
 $('start').addEventListener('click',()=>{let n=$('name').value.trim();if(n)nick=n;save();$('menu').style.display='none';toast('Добро пожаловать в Душанбе!')});
 $('interactBtn').onclick=()=>{
  if(inCar){toast('Сначала выйди из автомобиля');return;}
+ const nearby=npcs.filter(n=>n.model.group.position.distanceTo(player.position)<5).sort((a,b)=>a.model.group.position.distanceTo(player.position)-b.model.group.position.distanceTo(player.position))[0];
+ if(nearby){toast('Горожанин: '+nearby.dialogue);return;}
  const station=fuelStations.find(st=>Math.hypot(player.position.x-st.x,player.position.z-st.z)<19);
  if(!station){toast('Подойди к АЗС поближе');return;}
  const price=Math.ceil((100-fuel)*2);
@@ -1211,7 +1277,7 @@ if(type==='tasks'){title='ЗАДАНИЯ';let ts=[['Первый заработ�
 if(type==='work'){title='РАБОТА И ЗАКАЗЫ';html='<p>Возьми заказ и доберись до светового маркера в городе. Награда начисляется только после прибытия.</p>'+(activeJob?'<p>Активный заказ: <b>'+activeJob.name+'</b><br>Цель: '+activeJob.label+'<br>Награда: '+activeJob.reward+' сомони</p>':'')+jobTypes.map((t,i)=>row(t.name,'Награда: '+t.reward+' сомони · '+t.xp+' XP','<button '+(activeJob?'disabled':'')+' onclick="startJob('+i+')">ВЗЯТЬ ЗАКАЗ</button>')).join('')}
 if(type==='shop'){title='МАГАЗИН';html='<p>Покупки за игровые сомони.</p>'+[['🥤 Напиток',50,'item'],['🍔 Бургер',90,'item'],['🚗 Хэтчбек',900,'car'],['🏎 Спорткар',2200,'car'],['🚕 Такси',1200,'car'],['🚙 Внедорожник',2800,'car']].map(t=>row(t[0],'Цена: '+t[1]+' сомони','<button onclick="buy(\''+t[0]+'\','+t[1]+',\''+t[2]+'\')">КУПИТЬ</button>')).join('')}
 if(type==='business'){title='БИЗНЕС-ЦЕНТР';html=ownedBusiness?'<p>Твой бизнес: <b>'+ownedBusiness.name+'</b><br>Пассивный доход: '+ownedBusiness.rate+' сомони/час<br>Накоплено: '+Math.floor(Math.max(0,(Date.now()-lastBusinessCollect)/3600000)*ownedBusiness.rate)+' сомони</p><button onclick="collectBusiness()">ЗАБРАТЬ ДОХОД</button><p class=muted>Бизнес приносит игровой доход со временем.</p>':'<p>Открой своё дело в Душанбе. Доход начисляется со временем.</p>'+[['Кофейня',2200,35],['Автомойка',3800,60],['Мини-маркет',5200,85],['Автосервис',7500,125]].map((b,i)=>row(b[0],'Цена: '+b[1]+' · доход '+b[2]+'/час','<button onclick="buyBusiness('+i+')">КУПИТЬ</button>')).join('')+'<p class=muted>Все суммы — игровая валюта.</p>'}
-if(type==='map'){title='КАРТА ДУШАНБЕ';html='<p>📍 Район Исмоили Сомони</p><p>🛣 Проспект Рудаки — центральная магистраль</p><p>🏛 Центральная площадь и памятник</p><p>🇹🇯 Флагшток и городская прогулочная зона</p><p>🏢 Современный деловой квартал</p><p class="muted">Это художественная игровая реконструкция центра Душанбе, а не точная геодезическая карта.</p>';completed.includes('map')||completed.push('map');save()}
+if(type==='map'){title='КАРТА ДУШАНБЕ';html='<p>📍 Район Исмоили Сомони</p><p>🛣 Проспект Рудаки — центральная магистраль</p><p>🏛 Центральная площадь и памятник</p><p>🇹🇯 Флагшток и городская прогулочная зона</p><p>🏢 Современный деловой квартал</p><p>🏘 Новый жилой квартал AZNEX City — 12 жилых корпусов, торговая улица и сквер</p><p>🌳 Парк с деревьями, скамейками и фонарями</p><p>🚶 32 пешехода с маршрутами и диалогами</p><p class="muted">Это художественная игровая реконструкция центра Душанбе, а не точная геодезическая карта.</p>';completed.includes('map')||completed.push('map');save()}
 if(type==='weather'){title='ПОГОДА И ВРЕМЯ';html='<p>Текущая погода: <b>'+weather+'</b></p><div class="grid">'+['Ясно','Облачно','Дождь','Ночь'].map(w=>'<button onclick="setWeather(\''+w+'\')">'+w+'</button>').join('')+'</div><p class="muted">Погода меняет освещение и атмосферу города.</p>'}
 $('modalTitle').textContent=title;$('modalBody').innerHTML=html;$('modal').style.display='flex'}
 window.openPanel=openPanel;
@@ -1247,6 +1313,7 @@ let target=inCar||player;target.position.x=THREE.MathUtils.clamp(target.position
   const step=Math.sin(t*.006*n.speed+n.phase)*.42;n.model.legs.forEach((a,i)=>a.rotation.x=step*(i===0?1:-1));n.model.arms.forEach((a,i)=>a.rotation.x=-step*(i===0?1:-1)*.65);
  }
  if(activeJob){jobMarker.rotation.y+=dt*.8;if(Math.hypot(target.position.x-activeJob.x,target.position.z-activeJob.z)<7)finishJob();}
+ if(window.aznexDistrictLabel){const d=Math.hypot(target.position.x-300,target.position.z-250);window.aznexDistrictLabel.style.opacity=d<260?'1':'0';}
 let f=target.position;let camOffset=new THREE.Vector3(Math.sin(cameraYaw)*Math.cos(cameraPitch)*cameraDistance,Math.sin(cameraPitch)*cameraDistance,Math.cos(cameraYaw)*Math.cos(cameraPitch)*cameraDistance);camera.position.lerp(new THREE.Vector3(f.x+camOffset.x,f.y+camOffset.y,f.z+camOffset.z),.12);camera.lookAt(f.x,f.y+1,f.z);renderer.render(scene,camera)}
 requestAnimationFrame(animate);addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});$('name').value=nick;$('money').textContent=money;$('nick').textContent=nick;$('level').textContent='Уровень '+level+' · '+xp+' XP';$('carName').textContent='Пешком';if(skin!=='Синий')window.setSkin(skin);
 })();
