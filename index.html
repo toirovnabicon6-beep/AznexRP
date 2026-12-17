@@ -117,7 +117,7 @@ button:active{transform:scale(.94);filter:brightness(1.25)}
 <div id="speedometer"><div id="speedValue">0</div><small>КМ/Ч</small><div id="fuelValue" style="margin-top:5px;color:#8df0b0;font-size:12px">⛽ 100%</div></div><div id="pedals"><button id="brake">ТОРМОЗ</button><button id="gas">ГАЗ</button></div><div id="toast"></div>
 <div id="menu"><div id="box"><h1>AZNEX RP</h1><p>Добро пожаловать в Душанбе.<br>Твой город. Твоя история.</p><input id="name" maxlength="18" placeholder="Игровой ник"><button id="start" class="primary" type="button" onclick="document.getElementById('menu').style.display='none'">ВОЙТИ В ГОРОД</button><p>Версия 2.0 · Прогресс сохраняется на устройстве</p></div></div>
 <div id="modal"><div id="modalCard"><h2 id="modalTitle">Меню</h2><div id="modalBody"></div><button style="width:100%;margin-top:14px" onclick="closePanel()">ЗАКРЫТЬ</button></div></div>
-<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" onerror="this.onerror=null;this.src='https://unpkg.com/three@0.160.0/build/three.min.js';this.onerror=function(){this.onerror=null;this.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js';this.onerror=function(){document.getElementById('game').innerHTML='<div style=&quot;position:fixed;inset:20px;display:grid;place-items:center;color:#eafffb;background:#071116;font:16px Arial;text-align:center;padding:24px&quot;>Не удалось загрузить 3D-движок. Проверь подключение к интернету и обнови страницу.</div>'}}"></script>
 <script>
 (()=> {
 const $=id=>document.getElementById(id), root=$('game');
