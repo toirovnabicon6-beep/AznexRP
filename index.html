@@ -109,6 +109,11 @@ button:active{transform:scale(.94);filter:brightness(1.25)}
 #pcDrive button{padding:13px 17px;min-width:150px;font-size:12px;background:#075b70;border:1px solid #65e5e0;border-radius:12px;box-shadow:0 6px 20px #0008}
 #pcDrive span{color:#eaf8f5;background:#07151bdc;border:1px solid #ffffff33;border-radius:10px;padding:10px 12px;font-size:11px}
 @media(min-width:800px) and (pointer:fine){#pcDrive{display:flex}}
+
+/* Launch CTA remains visible until the game module has initialized. */
+#menu{z-index:10000}
+#box{z-index:1}
+#start{display:block!important;visibility:visible!important;opacity:1!important;position:relative;z-index:10001;min-height:54px;cursor:pointer}
 </style></head><body>
 <div id="game"><canvas id="cityFallback" aria-hidden="true"></canvas></div>
 <script>
@@ -145,7 +150,7 @@ button:active{transform:scale(.94);filter:brightness(1.25)}
 <div id="hudBtns"><button onclick="openPanel('profile')">👤 Профиль</button><button onclick="openPanel('inventory')">🎒 Инвентарь</button><button onclick="openPanel('garage')">🚘 Гараж</button><button onclick="openPanel('tasks')">📋 Задания</button><button onclick="openPanel('business')">🏢 БИЗНЕС</button><button onclick="openPanel('graphics')">⚙️ ГРАФИКА</button></div>
 <div id="controls"><div id="stick"><div id="nub"></div></div><div id="actions"><button id="carBtn">🚗 АВТО</button><button onclick="openPanel('work')">💼 РАБОТА</button><button onclick="openPanel('map')">🗺 КАРТА</button><button onclick="openPanel('shop')">🛒 МАГАЗИН</button><button onclick="openPanel('weather')">🌦 ПОГОДА</button><button id="saveBtn">💾 SAVE</button><button id="interactBtn">⛽ ВЗАИМ.</button></div></div>
 <div id="speedometer"><div id="speedValue">0</div><small>КМ/Ч</small><div id="fuelValue" style="margin-top:5px;color:#8df0b0;font-size:12px">⛽ 100%</div></div><div id="pedals"><button id="brake">ТОРМОЗ</button><button id="gas">ГАЗ</button></div><div id="toast"></div>
-<div id="menu"><div id="box"><h1>AZNEX RP</h1><p>Добро пожаловать в Душанбе.<br>Твой город. Твоя история.</p><input id="name" maxlength="18" placeholder="Игровой ник"><button id="start" class="primary" type="button" onclick="document.getElementById('menu').style.display='none'">ВОЙТИ В ГОРОД</button><p>Версия 2.1 · 3D-совместимость · Прогресс сохраняется на устройстве</p></div></div>
+<div id="menu"><div id="box"><h1>AZNEX RP</h1><p>Добро пожаловать в Душанбе.<br>Твой город. Твоя история.</p><input id="name" maxlength="18" placeholder="Игровой ник"><button id="start" class="primary" type="button">▶ ВОЙТИ В ГОРОД</button><p>Версия 2.1 · 3D-совместимость · Прогресс сохраняется на устройстве</p></div></div>
 <div id="modal"><div id="modalCard"><h2 id="modalTitle">Меню</h2><div id="modalBody"></div><button style="width:100%;margin-top:14px" onclick="closePanel()">ЗАКРЫТЬ</button></div></div>
 <script type="module">
 let THREE=null;
