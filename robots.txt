@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://toirovnabicon6-beep.github.io/AznexRP/sitemap.xml
