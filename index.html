@@ -169,7 +169,24 @@ let fuel=Number.isFinite(data.fuel)?data.fuel:100;let ownedBusiness=data.ownedBu
 function save(){data={...data,money,nick,xp,level,jobs,inventory,cars:carsOwned,ownedSkins:data.ownedSkins||['Синий'],skin,weather,completed,fuel,ownedBusiness,lastBusinessCollect,spawnVersion:1,position:{x:player.position.x,z:player.position.z}};try{localStorage.setItem('aznex_save',JSON.stringify(data))}catch(e){console.warn('Save unavailable:',e)}$('money').textContent=money;$('nick').textContent=nick;$('level').textContent='Уровень '+level+' · '+xp+' XP'}
 function toast(t){let e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(window._toast);window._toast=setTimeout(()=>e.style.display='none',2200)}
 function addXP(n){xp+=n;while(xp>=level*100){xp-=level*100;level++;toast('Новый уровень: '+level+'!')}save()}
-const scene=new THREE.Scene();scene.background=null;scene.fog=null;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x91b8c9);scene.fog=new THREE.FogExp2(0x91b8c9,0.000018);
+// AZNEX RP realistic procedural sky dome: soft atmospheric gradient, sun glow and layered clouds.
+const skyCanvas=document.createElement('canvas');skyCanvas.width=2048;skyCanvas.height=1024;
+const skyCtx=skyCanvas.getContext('2d');let skyTexture;
+function paintSky(mode='Ясно'){
+ const palettes={'Ясно':['#286b9e','#78b8dc','#d5e9ed','#f9d9a2'],'Облачно':['#40586d','#8799a4','#c3cbd0','#d2d3ce'],'Дождь':['#263c50','#596f7d','#84939a','#aab0ad'],'Ночь':['#071326','#142743','#293d59','#51617a']};
+ const p=palettes[mode]||palettes['Ясно'],grad=skyCtx.createLinearGradient(0,0,0,1024);
+ grad.addColorStop(0,p[0]);grad.addColorStop(.48,p[1]);grad.addColorStop(.82,p[2]);grad.addColorStop(1,p[3]);skyCtx.fillStyle=grad;skyCtx.fillRect(0,0,2048,1024);
+ if(mode!=='Ночь'){const glow=skyCtx.createRadialGradient(1450,470,8,1450,470,390);glow.addColorStop(0,mode==='Дождь'?'rgba(255,239,207,.24)':'rgba(255,239,190,.68)');glow.addColorStop(.25,'rgba(255,231,190,.19)');glow.addColorStop(1,'rgba(255,231,190,0)');skyCtx.fillStyle=glow;skyCtx.fillRect(1000,80,900,850);}
+ let seed=mode==='Ночь'?7781:4419;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
+ const count=mode==='Ночь'?48:mode==='Дождь'?170:mode==='Облачно'?145:105;
+ for(let i=0;i<count;i++){const x=rand()*2300-120,y=210+rand()*510,rx=(mode==='Ясно'?35:65)+rand()*(mode==='Ясно'?100:190),ry=14+rand()*42,a=(mode==='Ясно' ? 0.025 : mode==='Ночь' ? 0.035 : 0.055)+rand()*.075;const c=skyCtx.createRadialGradient(x,y,2,x,y,rx);c.addColorStop(0,mode==='Ночь'?'rgba(190,207,230,'+a+')':'rgba(255,255,255,'+a+')');c.addColorStop(.55,mode==='Дождь'?'rgba(45,61,76,'+(a*.8)+')':'rgba(255,255,255,'+(a*.55)+')');c.addColorStop(1,'rgba(255,255,255,0)');skyCtx.fillStyle=c;skyCtx.beginPath();skyCtx.ellipse(x,y,rx,ry,rand()*.12,0,Math.PI*2);skyCtx.fill();}
+ if(mode==='Ночь'){for(let i=0;i<260;i++){const x=rand()*2048,y=rand()*500;skyCtx.fillStyle='rgba(255,255,235,'+(.25+rand()*.65)+')';skyCtx.fillRect(x,y,1+rand()*1.4,1+rand()*1.4);}}
+ if(skyTexture)skyTexture.needsUpdate=true;
+}
+skyTexture=new THREE.CanvasTexture(skyCanvas);skyTexture.colorSpace=THREE.SRGBColorSpace;paintSky(weather);
+const skyDome=new THREE.Mesh(new THREE.SphereGeometry(12000,40,24),new THREE.MeshBasicMaterial({map:skyTexture,side:THREE.BackSide,depthWrite:false,fog:false}));
+skyDome.renderOrder=-100;scene.add(skyDome);
 const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,26000);
 let cameraYaw=Math.PI,cameraPitch=.52,cameraDistance=22,cameraDrag=false,lastCamX=0,lastCamY=0;const cameraCanvasTarget=()=>{};
 const renderer=new THREE.WebGLRenderer({antialias:false,alpha:true,powerPreference:'high-performance',precision:'highp'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.domElement.style.cssText='position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1;touch-action:none';root.appendChild(renderer.domElement);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=true;renderer.toneMappingExposure=1.18;
@@ -253,10 +270,12 @@ function addOfflineMapLayer(){
  for(let x=-840;x<=840;x+=120){g.beginPath();g.moveTo(px(x),0);g.lineTo(px(x),2048);g.stroke();}
  for(let z=-840;z<=840;z+=115){g.beginPath();g.moveTo(0,pz(z));g.lineTo(2048,pz(z));g.stroke();}
  // крупные городские магистрали
- function road(points,width,color='#b7b3a9'){
+ function road(points,width,color='#555d61'){
   g.beginPath();points.forEach((q,i)=>i?g.lineTo(px(q[0]),pz(q[1])):g.moveTo(px(q[0]),pz(q[1])));
-  g.strokeStyle=color;g.lineWidth=width+8;g.stroke();
-  g.strokeStyle='#f7f4ec';g.lineWidth=width;g.stroke();
+  g.lineCap='round';g.lineJoin='round';g.strokeStyle='#c9c3b7';g.lineWidth=width+13;g.stroke();
+  g.strokeStyle=color;g.lineWidth=width;g.stroke();
+  g.strokeStyle='rgba(246,226,166,.78)';g.lineWidth=2.4;g.setLineDash([18,16]);g.stroke();g.setLineDash([]);
+  g.strokeStyle='rgba(255,255,255,.32)';g.lineWidth=1;g.stroke();
  }
  road([[0,-900],[0,900]],34);
  road([[-900,-27],[900,-27]],30);
@@ -1477,7 +1496,7 @@ window.useItem=i=>{let item=inventory[i];if(item.includes('Напиток')||ite
 window.startJob=startJob;window.collectBusiness=collectBusiness;window.buyBusiness=i=>{const b=[['Кофейня',2200,35],['Автомойка',3800,60],['Мини-маркет',5200,85],['Автосервис',7500,125]][i];if(ownedBusiness){toast('У тебя уже есть бизнес');return;}if(money<b[1]){toast('Не хватает игровых сомони');return;}money-=b[1];ownedBusiness={name:b[0],rate:b[2]};lastBusinessCollect=Date.now();save();toast('Бизнес открыт: '+b[0]);openPanel('business')};
 window.buy=(name,cost,type)=>{if(money<cost){toast('Недостаточно сомони');return}money-=cost;if(type==='car'){let clean=name.replace(/^[^ ]+ /,'');if(!carsOwned.includes(clean))carsOwned.push(clean);else{toast('Уже есть в гараже');money+=cost;return}}else inventory.push(name);completed.push('buy');save();toast('Покупка успешна!');openPanel('shop')};
 window.spawnCar=name=>{let c=cars.find(x=>x.userData.name===name);if(!c){toast('Этот транспорт появится в городе позже');return}c.position.set(player.position.x+4,0,player.position.z);toast(name+' доставлен рядом с тобой');closePanel()};
-window.setWeather=w=>{weather=w;if(w==='Ночь'){scene.background.set(0x101a35);scene.fog.color.set(0x101a35);hemi.intensity=.55;sun.intensity=.35}else if(w==='Облачно'){scene.background.set(0x71808c);scene.fog.color.set(0x71808c);hemi.intensity=1.3;sun.intensity=.8}else if(w==='Дождь'){scene.background.set(0x526574);scene.fog.color.set(0x526574);hemi.intensity=1;sun.intensity=.65}else{scene.background.set(0x91b8c9);scene.fog.color.set(0x91b8c9);hemi.intensity=2;sun.intensity=2}save();openPanel('weather')};
+window.setWeather=w=>{weather=w;paintSky(w);if(w==='Ночь'){scene.background.set(0x101a35);scene.fog.color.set(0x101a35);hemi.intensity=.55;sun.intensity=.35}else if(w==='Облачно'){scene.background.set(0x71808c);scene.fog.color.set(0x71808c);hemi.intensity=1.3;sun.intensity=.8}else if(w==='Дождь'){scene.background.set(0x526574);scene.fog.color.set(0x526574);hemi.intensity=1;sun.intensity=.65}else{scene.background.set(0x91b8c9);scene.fog.color.set(0x91b8c9);hemi.intensity=2;sun.intensity=2}save();openPanel('weather')};
 window.setGraphics=(q,showPanel=true)=>{const presets={low:{ratio:0.85,shadows:false,shadowSize:512},balanced:{ratio:1.15,shadows:true,shadowSize:1024},high:{ratio:Math.min(devicePixelRatio,1.7),shadows:true,shadowSize:1536},ultra:{ratio:Math.min(devicePixelRatio,2),shadows:true,shadowSize:2048}};if(!presets[q])q='balanced';const p=presets[q];renderer.setPixelRatio(p.ratio);renderer.setSize(innerWidth,innerHeight,false);renderer.shadowMap.enabled=p.shadows;sun.castShadow=p.shadows;sun.shadow.mapSize.set(p.shadowSize,p.shadowSize);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null;}sun.shadow.needsUpdate=true;graphicsQuality=q;try{localStorage.setItem('aznex_graphics',q)}catch(e){}if(showPanel){toast('Графика: '+({low:'ЭКОНОМ',balanced:'БАЛАНС',high:'УЛУЧШЕННАЯ',ultra:'МАКСИМУМ'}[q]));openPanel('graphics')}};
 let graphicsQuality='balanced';try{graphicsQuality=localStorage.getItem('aznex_graphics')||'balanced'}catch(e){};window.setGraphics(graphicsQuality,false);
 $('saveBtn').onclick=()=>{save();toast('Прогресс сохранён на устройстве')};
@@ -1485,7 +1504,7 @@ function pedal(id,key){let b=$(id);b.addEventListener('pointerdown',e=>{e.preven
 let last=0,lastAutoSave=0;function animate(t){requestAnimationFrame(animate);
  // Subtle cloth ripple on the national flag; pole-side edge stays anchored.
  if(window.aznexFlagGeometry){const a=window.aznexFlagGeometry.attributes.position;for(let i=0;i<a.count;i++){const x=a.getX(i),y=a.getY(i),u=(x+6)/12;a.setZ(i,Math.sin(t*.0028+x*.78+y*.42)*.24*u); }a.needsUpdate=true;window.aznexFlagGeometry.computeVertexNormals();}
-let dt=Math.min((t-last)/1000,.04);last=t;if(t-lastAutoSave>15000){save();lastAutoSave=t;}let inputX=dir.x+((keys.d||keys.arrowright)?1:0)-((keys.a||keys.arrowleft)?1:0),inputY=dir.y+((keys.s||keys.arrowdown)?1:0)-((keys.w||keys.arrowup)?1:0),l=Math.hypot(inputX,inputY);if(l>1){inputX/=l;inputY/=l}let x=Math.cos(cameraYaw)*inputX+Math.sin(cameraYaw)*inputY,z=-Math.sin(cameraYaw)*inputX+Math.cos(cameraYaw)*inputY;
+skyDome.position.copy(camera.position);let dt=Math.min((t-last)/1000,.04);last=t;if(t-lastAutoSave>15000){save();lastAutoSave=t;}let inputX=dir.x+((keys.d||keys.arrowright)?1:0)-((keys.a||keys.arrowleft)?1:0),inputY=dir.y+((keys.s||keys.arrowdown)?1:0)-((keys.w||keys.arrowup)?1:0),l=Math.hypot(inputX,inputY);if(l>1){inputX/=l;inputY/=l}let x=Math.cos(cameraYaw)*inputX+Math.sin(cameraYaw)*inputY,z=-Math.sin(cameraYaw)*inputX+Math.cos(cameraYaw)*inputY;
 if(inCar){
  const gasInput=throttle||keys.w||keys.arrowup;
  const brakeInput=braking||keys.s||keys.arrowdown;
