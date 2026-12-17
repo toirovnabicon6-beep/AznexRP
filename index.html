@@ -9,7 +9,7 @@
 #controls{position:fixed;inset:auto 0 15px;display:flex;justify-content:space-between;align-items:end;padding:0 15px;pointer-events:none}#stick{width:124px;height:124px;border-radius:50%;background:#ffffff18;border:2px solid #ffffff55;position:relative;pointer-events:auto}#nub{position:absolute;width:46px;height:46px;left:37px;top:37px;border-radius:50%;background:#7adfffad;border:2px solid #fff}
 #actions{display:grid;grid-template-columns:repeat(3,58px);gap:7px;pointer-events:auto}button{border:1px solid #ffffff44;background:#142b3eee;color:white;border-radius:12px;padding:12px 5px;font-weight:bold;font-size:11px}button:active{transform:scale(.96)}.primary{background:#087da8;border:0}
 #menu{position:fixed;inset:0;background:linear-gradient(135deg,#07131fee,#0c2539ee);display:flex;align-items:center;justify-content:center;padding:20px;z-index:10}#box{width:min(420px,100%);background:#101c29;border:1px solid #64d8ff66;border-radius:22px;padding:24px;text-align:center;box-shadow:0 20px 70px #0009}h1{margin:0;color:#64d8ff;letter-spacing:5px;font-size:30px}p{color:#b9c8d3;font-size:13px;line-height:1.5}input,select{width:100%;padding:13px;border-radius:10px;border:1px solid #ffffff44;background:#07131f;color:#fff;margin:7px 0}#start{width:100%;padding:15px;font-size:14px}
-#mapAttribution{position:fixed;top:54px;right:10px;z-index:4;padding:4px 7px;border-radius:6px;background:#101820bb;color:#fff;font-size:9px;pointer-events:none}#toast{position:fixed;bottom:160px;left:50%;transform:translateX(-50%);background:#101820ed;padding:10px 14px;border:1px solid #ffffff33;border-radius:10px;display:none;z-index:20;font-size:13px;white-space:nowrap}
+#miniMapDock{position:fixed;z-index:5;right:9px;top:132px;width:144px;padding:7px;border:1px solid #6ee7d566;border-radius:13px;background:#07151be8;box-shadow:0 8px 24px #0008;pointer-events:none}#miniMapCanvas{display:block;width:128px;height:128px;border-radius:8px;background:#172d31}.miniMapTitle{font-size:9px;font-weight:900;letter-spacing:1px;color:#eafffb;margin:0 0 5px}.miniMapTitle span{float:right;color:#67e6bd}.miniMapLegend{font-size:6px;color:#a8c5c0;margin-top:4px;white-space:nowrap}#fullMapCanvas{display:block;width:min(100%,380px);height:auto;aspect-ratio:1;border:1px solid #68d9c766;border-radius:12px;background:#172d31;margin:8px auto}.mapInfo{font-size:11px;color:#c5d9d4;text-align:center} @media(max-width:420px){#miniMapDock{width:118px;right:6px;top:126px;padding:5px}#miniMapCanvas{width:108px;height:108px}.miniMapLegend{font-size:5px}}#mapAttribution{position:fixed;top:54px;right:10px;z-index:4;padding:4px 7px;border-radius:6px;background:#101820bb;color:#fff;font-size:9px;pointer-events:none}#toast{position:fixed;bottom:160px;left:50%;transform:translateX(-50%);background:#101820ed;padding:10px 14px;border:1px solid #ffffff33;border-radius:10px;display:none;z-index:20;font-size:13px;white-space:nowrap}
 #speedometer{display:none;position:fixed;right:18px;bottom:265px;background:#101820f2;border:2px solid #64d8ff;border-radius:14px;padding:10px 15px;text-align:center;min-width:105px;z-index:1000;pointer-events:none}#speedValue{font-size:28px;font-weight:900;color:#64d8ff;font-variant-numeric:tabular-nums}#speedometer small{font-size:10px;color:#c5d6df}#pedals{display:none;position:fixed;right:18px;bottom:155px;z-index:1001;gap:10px;align-items:end;pointer-events:auto}#pedals button{width:76px;height:76px;border-radius:18px;font-size:13px;touch-action:none;user-select:none;box-shadow:0 4px 16px #0009}#gas{background:#168b54}#brake{background:#a63838}#hudBtns{position:fixed;top:75px;left:10px;display:flex;gap:6px;flex-wrap:wrap;max-width:75%}#hudBtns button{padding:8px 10px}
 #modal{display:none;position:fixed;inset:0;background:#030a11c9;z-index:15;align-items:center;justify-content:center;padding:18px}#modalCard{width:min(440px,100%);max-height:82vh;overflow:auto;background:#101c29;border:1px solid #64d8ff66;border-radius:18px;padding:18px}#modalCard h2{margin:0 0 12px;color:#64d8ff;font-size:20px}.item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #ffffff18;font-size:13px}.item button{min-width:74px}.muted{color:#9fb2c0;font-size:12px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.grid button{padding:13px}
 @media(min-width:800px){#controls{padding:0 30px 25px}#stick{width:140px;height:140px}#nub{left:45px;top:45px}#actions{grid-template-columns:repeat(3,68px)}}
@@ -110,7 +110,7 @@ button:active{transform:scale(.94);filter:brightness(1.25)}
 #pcDrive span{color:#eaf8f5;background:#07151bdc;border:1px solid #ffffff33;border-radius:10px;padding:10px 12px;font-size:11px}
 @media(min-width:800px) and (pointer:fine){#pcDrive{display:flex}}
 </style></head><body>
-<div id="game"></div><div id="mapAttribution">Карта © участники OpenStreetMap</div>
+<div id="game"></div><div id="mapAttribution">AZNEX CITY · КАРТА ГОРОДА</div><div id="miniMapDock"><div class="miniMapTitle">ДУШАНБЕ <span>LIVE</span></div><canvas id="miniMapCanvas" width="320" height="320"></canvas><div class="miniMapLegend">● ТЫ　◆ ЦЕНТР　■ AZNEX CITY</div></div>
 <div id="pcDrive"><button id="pcCarBtn" type="button">🚗 СЕСТЬ В АВТО · E</button><span>W — газ · S — тормоз · A/D — руль</span></div><div id="pcHelp"><strong>AZNEX RP · PC CONTROLS</strong><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Движение / руль<br><kbd>SHIFT</kbd> Ускорение<br><kbd>E</kbd> Сесть / выйти из авто<br><kbd>F</kbd> Взаимодействие<br><kbd>M</kbd> Карта · <kbd>ESC</kbd> Закрыть меню<br>Мышь: зажать и двигать — камера</div><div id="top"><div class="panel"><div id="brand">AZNEX RP <span style="font-size:9px;color:#fff">2.0</span></div><div id="nick">Гражданин</div><div id="level">Уровень 1 · 0 XP</div></div><div class="panel" id="stats">💵 <b id="money">2500</b> сомони<br>📍 Душанбе · И. Сомони<br>🚗 <span id="carName">Пешком</span></div></div>
 <div id="hudBtns"><button onclick="openPanel('profile')">👤 Профиль</button><button onclick="openPanel('inventory')">🎒 Инвентарь</button><button onclick="openPanel('garage')">🚘 Гараж</button><button onclick="openPanel('tasks')">📋 Задания</button><button onclick="openPanel('business')">🏢 БИЗНЕС</button></div>
 <div id="controls"><div id="stick"><div id="nub"></div></div><div id="actions"><button id="carBtn">🚗 АВТО</button><button onclick="openPanel('work')">💼 РАБОТА</button><button onclick="openPanel('map')">🗺 КАРТА</button><button onclick="openPanel('shop')">🛒 МАГАЗИН</button><button onclick="openPanel('weather')">🌦 ПОГОДА</button><button id="saveBtn">💾 SAVE</button><button id="interactBtn">⛽ ВЗАИМ.</button></div></div>
@@ -1379,6 +1379,41 @@ function startJob(index){if(activeJob){toast('Сначала заверши те
 function finishJob(){if(!activeJob)return;const j=activeJob;money+=j.reward;jobs++;activeJob=null;jobMarker.visible=false;addXP(j.xp);save();toast('Заказ выполнен! +'+j.reward+' сомони');}
 function collectBusiness(){if(!ownedBusiness){toast('Сначала приобрети бизнес');return;}const hours=Math.max(0,(Date.now()-lastBusinessCollect)/3600000),earned=Math.floor(hours*ownedBusiness.rate);if(earned<1){toast('Доход ещё накапливается. Загляни позже!');return;}money+=earned;lastBusinessCollect=Date.now();save();toast('Доход бизнеса: +'+earned+' сомони');openPanel('business');}
 function closePanel(){$('modal').style.display='none'}window.closePanel=closePanel;
+function drawCityMap(canvasId,px,pz){
+ const canvas=$(canvasId);if(!canvas)return;
+ const c=canvas.getContext('2d'),w=canvas.width,h=canvas.height;
+ c.clearRect(0,0,w,h);
+ c.fillStyle='#243a38';c.fillRect(0,0,w,h);
+ const X=x=>(x+900)/1800*w,Y=z=>(z+900)/1800*h;
+ // City blocks
+ for(let x=-840;x<900;x+=120)for(let z=-840;z<900;z+=115){
+  c.fillStyle=((Math.floor((x+840)/120)+Math.floor((z+840)/115))%5===0)?'#46634d':'#53615b';
+  c.fillRect(X(x)+2,Y(z)+2,X(x+108)-X(x)-4,Y(z+103)-Y(z)-4);
+ }
+ // Parks
+ c.fillStyle='#39784d';c.fillRect(X(55),Y(80),X(245)-X(55),Y(225)-Y(80));
+ c.fillRect(X(-390),Y(-390),X(-215)-X(-390),Y(-270)-Y(-390));
+ c.fillRect(X(340),Y(400),X(530)-X(340),Y(550)-Y(400));
+ // Main avenues and street grid
+ c.lineCap='round';c.strokeStyle='#b9b8a8';c.lineWidth=Math.max(4,w*.018);
+ [[0,-900,0,900],[-900,-27,900,-27],[-700,520,760,-520],[-600,-570,900,350]].forEach(a=>{c.beginPath();c.moveTo(X(a[0]),Y(a[1]));c.lineTo(X(a[2]),Y(a[3]));c.stroke()});
+ c.strokeStyle='#d8d5c8';c.lineWidth=Math.max(1,w*.006);
+ for(let x=-840;x<=840;x+=120){c.beginPath();c.moveTo(X(x),0);c.lineTo(X(x),h);c.stroke()}
+ for(let z=-840;z<=840;z+=115){c.beginPath();c.moveTo(0,Y(z));c.lineTo(w,Y(z));c.stroke()}
+ // AZNEX modern district outline
+ c.strokeStyle='#5ce4c2';c.lineWidth=3;c.strokeRect(X(120),Y(100),X(550)-X(120),Y(510)-Y(100));
+ // Landmarks
+ const dot=(x,z,r,color)=>{c.beginPath();c.arc(X(x),Y(z),r,0,Math.PI*2);c.fillStyle=color;c.fill()};
+ dot(0,-27,Math.max(4,w*.018),'#ffd36b');dot(300,250,Math.max(4,w*.018),'#5ce4c2');dot(175,-65,Math.max(3,w*.012),'#f2e9d0');
+ // Player marker
+ const ux=X(Math.max(-900,Math.min(900,px))),uy=Y(Math.max(-900,Math.min(900,pz)));
+ c.save();c.translate(ux,uy);c.fillStyle='#fff';c.beginPath();c.arc(0,0,Math.max(6,w*.026),0,Math.PI*2);c.fill();c.strokeStyle='#00d7ff';c.lineWidth=3;c.stroke();c.fillStyle='#00d7ff';c.beginPath();c.moveTo(0,-Math.max(13,w*.055));c.lineTo(-5,5);c.lineTo(5,5);c.closePath();c.fill();c.restore();
+}
+function refreshCityMaps(){
+ const target=inCar||player;
+ drawCityMap('miniMapCanvas',target.position.x,target.position.z);
+ drawCityMap('fullMapCanvas',target.position.x,target.position.z);
+}
 function openPanel(type){let title='',html='';const row=(a,b,btn)=>'<div class="item"><span>'+a+'<br><small class="muted">'+(b||'')+'</small></span>'+btn+'</div>';
 if(type==='profile'){title='ПРОФИЛЬ И ПЕРСОНАЖ';html='<p>Ник: <b>'+nick+'</b><br>Уровень: '+level+' · '+xp+' XP<br>Выполнено работ: '+jobs+'<br>Баланс: '+money+' сомони</p><p>Выбери одежду:</p><div class="grid">'+['Синий','Красный','Зелёный','Фиолетовый'].map(s=>'<button onclick="setSkin(\''+s+'\')">'+s+(skin===s?' ✓':'')+'</button>').join('')+'</div><p class="muted">Одежда меняет цвет персонажа.</p>'}
 if(type==='inventory'){title='ИНВЕНТАРЬ';html=inventory.length?inventory.map((v,i)=>row(v,'Предмет персонажа','<button onclick="useItem('+i+')">ИСПОЛЬЗОВАТЬ</button>')).join(''):'<p>Инвентарь пуст.</p>'}
@@ -1387,9 +1422,9 @@ if(type==='tasks'){title='ЗАДАНИЯ';let ts=[['Первый заработ�
 if(type==='work'){title='РАБОТА И ЗАКАЗЫ';html='<p>Возьми заказ и доберись до светового маркера в городе. Награда начисляется только после прибытия.</p>'+(activeJob?'<p>Активный заказ: <b>'+activeJob.name+'</b><br>Цель: '+activeJob.label+'<br>Награда: '+activeJob.reward+' сомони</p>':'')+jobTypes.map((t,i)=>row(t.name,'Награда: '+t.reward+' сомони · '+t.xp+' XP','<button '+(activeJob?'disabled':'')+' onclick="startJob('+i+')">ВЗЯТЬ ЗАКАЗ</button>')).join('')}
 if(type==='shop'){title='МАГАЗИН';html='<p>Покупки за игровые сомони.</p>'+[['🥤 Напиток',50,'item'],['🍔 Бургер',90,'item'],['🚗 Хэтчбек',900,'car'],['🏎 Спорткар',2200,'car'],['🚕 Такси',1200,'car'],['🚙 Внедорожник',2800,'car']].map(t=>row(t[0],'Цена: '+t[1]+' сомони','<button onclick="buy(\''+t[0]+'\','+t[1]+',\''+t[2]+'\')">КУПИТЬ</button>')).join('')}
 if(type==='business'){title='БИЗНЕС-ЦЕНТР';html=ownedBusiness?'<p>Твой бизнес: <b>'+ownedBusiness.name+'</b><br>Пассивный доход: '+ownedBusiness.rate+' сомони/час<br>Накоплено: '+Math.floor(Math.max(0,(Date.now()-lastBusinessCollect)/3600000)*ownedBusiness.rate)+' сомони</p><button onclick="collectBusiness()">ЗАБРАТЬ ДОХОД</button><p class=muted>Бизнес приносит игровой доход со временем.</p>':'<p>Открой своё дело в Душанбе. Доход начисляется со временем.</p>'+[['Кофейня',2200,35],['Автомойка',3800,60],['Мини-маркет',5200,85],['Автосервис',7500,125]].map((b,i)=>row(b[0],'Цена: '+b[1]+' · доход '+b[2]+'/час','<button onclick="buyBusiness('+i+')">КУПИТЬ</button>')).join('')+'<p class=muted>Все суммы — игровая валюта.</p>'}
-if(type==='map'){title='КАРТА ДУШАНБЕ';html='<p>📍 Район Исмоили Сомони</p><p>🛣 Проспект Рудаки — центральная магистраль</p><p>🏛 Центральная площадь и памятник</p><p>🇹🇯 Флагшток и городская прогулочная зона</p><p>🏢 Современный деловой квартал</p><p>🏘 Новый жилой квартал AZNEX City — 12 жилых корпусов, торговая улица и сквер</p><p>🌳 Парк с деревьями, скамейками и фонарями</p><p>🚶 32 пешехода с маршрутами и диалогами</p><p class="muted">Это художественная игровая реконструкция центра Душанбе, а не точная геодезическая карта.</p>';completed.includes('map')||completed.push('map');save()}
+if(type==='map'){title='КАРТА ДУШАНБЕ';html='<canvas id="fullMapCanvas" width="640" height="640"></canvas><p class="mapInfo">● Белая точка — твоё положение · ◆ Золотая — центр города<br>Бирюзовая рамка — современный район AZNEX CITY</p><p class="mapInfo">Карта игрового мира · положение обновляется в реальном времени</p>';completed.includes('map')||completed.push('map');save()}
 if(type==='weather'){title='ПОГОДА И ВРЕМЯ';html='<p>Текущая погода: <b>'+weather+'</b></p><div class="grid">'+['Ясно','Облачно','Дождь','Ночь'].map(w=>'<button onclick="setWeather(\''+w+'\')">'+w+'</button>').join('')+'</div><p class="muted">Погода меняет освещение и атмосферу города.</p>'}
-$('modalTitle').textContent=title;$('modalBody').innerHTML=html;$('modal').style.display='flex'}
+$('modalTitle').textContent=title;$('modalBody').innerHTML=html;$('modal').style.display='flex';if(type==='map')refreshCityMaps()}
 window.openPanel=openPanel;
 window.setSkin=s=>{skin=s;let colors={'Синий':0x176f9a,'Красный':0xa83232,'Зелёный':0x287a4b,'Фиолетовый':0x7447a8};torso.color.setHex(colors[s]);if(!data.ownedSkins.includes(s))data.ownedSkins.push(s);save();openPanel('profile');toast('Образ изменён')};
 window.useItem=i=>{let item=inventory[i];if(item.includes('Напиток')||item.includes('Бургер')){inventory.splice(i,1);toast('Использовано: '+item)}else toast('Предмет сохранён в инвентаре');save();openPanel('inventory')};
@@ -1424,7 +1459,7 @@ let target=inCar||player;target.position.x=THREE.MathUtils.clamp(target.position
  }
  if(activeJob){jobMarker.rotation.y+=dt*.8;if(Math.hypot(target.position.x-activeJob.x,target.position.z-activeJob.z)<7)finishJob();}
  if(window.aznexDistrictLabel){const d=Math.hypot(target.position.x-300,target.position.z-250);window.aznexDistrictLabel.style.opacity=d<260?'1':'0';}
-let f=target.position;let camOffset=new THREE.Vector3(Math.sin(cameraYaw)*Math.cos(cameraPitch)*cameraDistance,Math.sin(cameraPitch)*cameraDistance,Math.cos(cameraYaw)*Math.cos(cameraPitch)*cameraDistance);camera.position.lerp(new THREE.Vector3(f.x+camOffset.x,f.y+camOffset.y,f.z+camOffset.z),.12);camera.lookAt(f.x,f.y+1,f.z);renderer.render(scene,camera)}
+if((Math.floor(t/180)%2)===0)drawCityMap('miniMapCanvas',target.position.x,target.position.z);let f=target.position;let camOffset=new THREE.Vector3(Math.sin(cameraYaw)*Math.cos(cameraPitch)*cameraDistance,Math.sin(cameraPitch)*cameraDistance,Math.cos(cameraYaw)*Math.cos(cameraPitch)*cameraDistance);camera.position.lerp(new THREE.Vector3(f.x+camOffset.x,f.y+camOffset.y,f.z+camOffset.z),.12);camera.lookAt(f.x,f.y+1,f.z);renderer.render(scene,camera)}
 requestAnimationFrame(animate);addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});$('name').value=nick;$('money').textContent=money;$('nick').textContent=nick;$('level').textContent='Уровень '+level+' · '+xp+' XP';$('carName').textContent='Пешком';if(skin!=='Синий')window.setSkin(skin);
 })();
 </script></body></html>
