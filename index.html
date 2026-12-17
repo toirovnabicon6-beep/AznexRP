@@ -192,10 +192,55 @@ function addOSMTileLayer(zoom,layerY,radius){
   });
  }
 }
-// Включаем настоящую растровую карту Душанбе поверх игрового грунта.
-// 5×5 тайлов на уровне 16 дают видимую карту центра города вокруг площади Исмоили Сомони.
-$('mapAttribution').textContent='ЗАГРУЗКА КАРТЫ ДУШАНБЕ · © OpenStreetMap';
-addOSMTileLayer(16,-.045,2);
+// Надёжная офлайн-карта игрового района. Не зависит от загрузки внешних OSM-серверов.
+function addOfflineMapLayer(){
+ const c=document.createElement('canvas');c.width=2048;c.height=2048;
+ const g=c.getContext('2d');
+ const px=v=>(v+900)/1800*2048;
+ const pz=v=>(v+900)/1800*2048;
+ g.fillStyle='#d9d5c9';g.fillRect(0,0,2048,2048);
+ // кварталы и внутренние проезды
+ for(let x=-840;x<900;x+=120)for(let z=-840;z<900;z+=115){
+  const xx=px(x),yy=pz(z);
+  g.fillStyle=((Math.floor((x+840)/120)+Math.floor((z+840)/115))%5===0)?'#c9d2bd':'#e8e3d7';
+  g.fillRect(xx+9,yy+9,px(x+108)-xx-18,pz(z+103)-yy-18);
+  g.strokeStyle='#c1bbae';g.lineWidth=2;g.strokeRect(xx+9,yy+9,px(x+108)-xx-18,pz(z+103)-yy-18);
+ }
+ // второстепенные улицы
+ g.strokeStyle='#faf8f1';g.lineCap='round';g.lineJoin='round';g.lineWidth=13;
+ for(let x=-840;x<=840;x+=120){g.beginPath();g.moveTo(px(x),0);g.lineTo(px(x),2048);g.stroke();}
+ for(let z=-840;z<=840;z+=115){g.beginPath();g.moveTo(0,pz(z));g.lineTo(2048,pz(z));g.stroke();}
+ // крупные городские магистрали
+ function road(points,width,color='#b7b3a9'){
+  g.beginPath();points.forEach((q,i)=>i?g.lineTo(px(q[0]),pz(q[1])):g.moveTo(px(q[0]),pz(q[1])));
+  g.strokeStyle=color;g.lineWidth=width+8;g.stroke();
+  g.strokeStyle='#f7f4ec';g.lineWidth=width;g.stroke();
+ }
+ road([[0,-900],[0,900]],34);
+ road([[-900,-27],[900,-27]],30);
+ road([[-700,520],[-350,260],[0,0],[390,-270],[760,-520]],20);
+ road([[-600,-570],[-250,-350],[150,-100],[520,130],[900,350]],17);
+ // скверы и зелёные зоны
+ function park(x,z,w,h,label){
+  g.fillStyle='#a9c39d';g.fillRect(px(x),pz(z),px(x+w)-px(x),pz(z+h)-pz(z));
+  g.strokeStyle='#7eaa7c';g.lineWidth=3;g.strokeRect(px(x),pz(z),px(x+w)-px(x),pz(z+h)-pz(z));
+  g.fillStyle='#527b55';g.font='bold 19px Arial';g.textAlign='center';g.fillText(label,px(x+w/2),pz(z+h/2));
+ }
+ park(55,80,190,145,'СКВЕР');park(-390,-390,175,120,'ПАРК');park(340,400,190,150,'ЗЕЛЁНАЯ ЗОНА');
+ // ориентиры и подписи
+ g.textAlign='center';g.font='bold 25px Arial';g.fillStyle='#4b5554';
+ g.fillText('ДУШАНБЕ · ЦЕНТР',px(0),pz(-110));
+ g.font='bold 17px Arial';g.fillStyle='#59615f';
+ g.fillText('ПРОСПЕКТ РУДАКИ',px(0)+80,pz(-650));
+ g.fillText('ПЛОЩАДЬ ИСМОИЛИ СОМОНИ',px(175),pz(-65));
+ g.fillText('AZNEX CITY',px(300),pz(40));
+ const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+ const plane=new THREE.Mesh(new THREE.PlaneGeometry(1800,1800),new THREE.MeshBasicMaterial({map:tex,toneMapped:false}));
+ plane.rotation.x=-Math.PI/2;plane.position.set(0,-.035,0);plane.renderOrder=1;scene.add(plane);
+ window.aznexMapPlane=plane;
+}
+$('mapAttribution').textContent='AZNEX RP · ОФЛАЙН-КАРТА ИГРОВОГО РАЙОНА';
+addOfflineMapLayer();
 // Реальные ориентиры центрального Душанбе: позиции привязаны к координатам OSM.
 const lmStone=new THREE.MeshStandardMaterial({color:0xd9d3c7,roughness:.82});
 const lmWhite=new THREE.MeshStandardMaterial({color:0xe7e3d9,roughness:.78});
