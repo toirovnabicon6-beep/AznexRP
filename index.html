@@ -259,7 +259,7 @@ for(let y=0;y<512;y++)for(let x=0;x<512;x++){
  const n=((groundSeed>>>24)&255)-128,idx=(y*512+x)*4;
  const seam=(x%64<2||y%64<2)?-13:0;
  const base=132+n*.105+seam;
- groundPixels.data[idx]=base+3;groundPixels.data[idx+1]=base+1;groundPixels.data[idx+2]=base-3;groundPixels.data[idx+3]=255;
+ groundPixels.data[idx]=base+10;groundPixels.data[idx+1]=base+7;groundPixels.data[idx+2]=base+1;groundPixels.data[idx+3]=255;
 }
 groundCtx.putImageData(groundPixels,0,0);
 groundCtx.globalAlpha=.12;groundCtx.strokeStyle='#e8e0d0';groundCtx.lineWidth=1;
@@ -267,8 +267,8 @@ for(let y=0;y<=512;y+=64){groundCtx.beginPath();groundCtx.moveTo(0,y);groundCtx.
 for(let x=0;x<=512;x+=64){groundCtx.beginPath();groundCtx.moveTo(x,0);groundCtx.lineTo(x,512);groundCtx.stroke();}
 groundCtx.globalAlpha=1;
 const groundTexture=new THREE.CanvasTexture(groundCanvas);groundTexture.wrapS=groundTexture.wrapT=THREE.RepeatWrapping;groundTexture.repeat.set(240,240);groundTexture.colorSpace=THREE.SRGBColorSpace;groundTexture.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
-const cityGround=new THREE.Mesh(new THREE.PlaneGeometry(18000,18000),new THREE.MeshStandardMaterial({map:groundTexture,color:0xffffff,roughness:1}));
-cityGround.rotation.x=-Math.PI/2;cityGround.position.set(0,-.12,0);cityGround.receiveShadow=false;cityGround.visible=true;scene.add(cityGround);
+const cityGround=new THREE.Mesh(new THREE.PlaneGeometry(18000,18000),new THREE.MeshStandardMaterial({map:groundTexture,color:0xffffff,roughness:1,metalness:0}));
+cityGround.rotation.x=-Math.PI/2;cityGround.position.set(0,-.32,0);cityGround.receiveShadow=false;cityGround.visible=true;scene.add(cityGround);
 const OSM_CENTER={lat:38.57393,lon:68.78536,worldX:0,worldZ:-27};
 const osmLoader=new THREE.TextureLoader();osmLoader.setCrossOrigin('anonymous');
 let osmLoaded=0,osmFailed=0,osmFailureToast=false;
@@ -300,7 +300,7 @@ function addOfflineMapLayer(){
  const g=c.getContext('2d');
  const px=v=>(v+900)/1800*2048;
  const pz=v=>(v+900)/1800*2048;
- g.fillStyle='#d9d5c9';g.fillRect(0,0,2048,2048);
+ g.fillStyle='#e8e0d1';g.fillRect(0,0,2048,2048);
  // кварталы и внутренние проезды
  for(let x=-840;x<900;x+=120)for(let z=-840;z<900;z+=115){
   const xx=px(x),yy=pz(z);
@@ -1234,8 +1234,8 @@ addAznexDistrict();
 addTojTelekomPlaceholder3D();addAznexSkyspire3D();
 // Площадь Дусти и объёмная 3D-реконструкция памятника Исмоили Сомони.
 // Это процедурная игровая модель из геометрии Three.js, не фотография и не плоский billboard.
-const plaza=new THREE.Mesh(new THREE.PlaneGeometry(52,42),mat(0xc9c4b7));
-plaza.rotation.x=-Math.PI/2;plaza.position.set(0,.035,-27);plaza.visible=false;scene.add(plaza);
+const plaza=new THREE.Mesh(new THREE.PlaneGeometry(58,48),new THREE.MeshStandardMaterial({color:0xd8cdb8,roughness:.92,metalness:0}));
+plaza.rotation.x=-Math.PI/2;plaza.position.set(0,.09,-27);plaza.visible=true;plaza.receiveShadow=true;scene.add(plaza);
 const bronze=new THREE.MeshStandardMaterial({color:0x79502d,metalness:.72,roughness:.32});
 const bronzeLight=new THREE.MeshStandardMaterial({color:0xa8733c,metalness:.68,roughness:.3});
 const gold=new THREE.MeshStandardMaterial({color:0xe3b94e,metalness:.78,roughness:.22});
