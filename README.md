@@ -1,42 +1,32 @@
-# AZNEX RP
+# AZNEX RP — Central Dushanbe
 
-**Open-world roleplay prototype inspired by life in Dushanbe, Tajikistan.**
+A browser-playable, single-player 3D roleplay game focused on **the centre of Dushanbe, Tajikistan**. This build starts with a compact handcrafted city district rather than a full-country or whole-city map.
 
-This repository currently contains a browser-playable 3D prototype built with Three.js. It is an evolving prototype, not yet a full-scale online multiplayer game.
+## Play
 
-## Run
+Open the GitHub Pages site (when Pages deployment is enabled) or serve `index.html` from a local web server in a modern browser with WebGL support.
 
-Open `index.html` in a modern browser with WebGL enabled. An internet connection is recommended because Three.js is loaded from a CDN and optional OpenStreetMap data may be requested. Some offline city geometry is included as a fallback.
+Three.js is loaded as an ES module from jsDelivr, so the first launch requires an internet connection.
 
-## Current prototype systems
+## Current build
 
-- Third-person 3D movement and camera
-- Mobile touch controls and desktop keyboard controls
-- Vehicles, driving, fuel and speedometer
-- City environment, landmarks, roads, parks and map overlays
-- NPC pedestrians and basic interaction
-- Jobs, delivery markers, rewards and XP progression
-- Inventory, shop, garage and starter business system
-- Weather presets
-- Local save data in browser storage
-- Selectable graphics presets: Economy, Balanced and Enhanced
+- Third-person character movement, sprinting and camera rotation
+- A compact central-Dushanbe-inspired district with Rudaki Avenue
+- Recognizable civic landmarks: Ismoili Somoni Square and monument, National Library area, Flag Square and government quarter
+- Walkable streets, sidewalks, landscaped areas, trees and street furniture
+- Drivable starter sedan with enter/exit controls
+- Moving city traffic and pedestrian NPCs
+- Courier job with rewards, money and XP progression
+- Citizen profile, garage, city map and mini-map
+- Mobile joystick and touch buttons; desktop keyboard and mouse controls
+- Local progress saved in browser storage
 
 ## Controls
 
-- **Mobile:** virtual joystick and on-screen action buttons
-- **Desktop:** WASD / arrow keys to move, Shift to sprint, E to enter/exit a vehicle, F to interact, M to open the map
-- In a vehicle: W/S accelerate and brake, A/D steer
+**Mobile:** left joystick to move; action buttons on the right; drag on the game view with a mouse on desktop to rotate the camera.
 
-## Project direction
+**Desktop:** WASD / arrow keys to move, Shift to sprint, E or F to interact / enter or exit the car, M to open the map. While driving, WASD steers and accelerates/brakes.
 
-1. Stabilize and optimize the existing browser prototype on Android.
-2. Improve city layout, recognizable districts, buildings, traffic and pedestrian behavior.
-3. Add character customization, missions, more vehicles and richer interiors.
-4. Design a server-authoritative multiplayer backend, accounts, persistence and moderation.
-5. Expand testing with a small group before scaling.
+## Scope
 
-A large persistent multiplayer RP world requires dedicated servers, networking, databases, moderation and extensive testing. Those systems are not represented as finished in this prototype.
-
-## Credits
-
-Map data, when loaded, is attributed to OpenStreetMap contributors. Three.js is used for 3D rendering.
+The playable area is intentionally limited to central Dushanbe. This is an original game environment inspired by the city's central landmarks, not a survey-grade geographic replica. The project is currently an offline single-player browser game; online multiplayer is not included.
