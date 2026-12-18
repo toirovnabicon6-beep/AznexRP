@@ -1,1608 +1,201 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>AZNEX RP 2.1</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#071311">
+<title>AZNEX RP — Центр Душанбе</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;color:#fff;font-family:Arial,sans-serif;touch-action:none}#game{position:fixed;inset:0;overflow:hidden}#game>canvas{display:block}#top,#hudBtns,#controls,#miniMapDock,#mapAttribution,#speedometer,#pedals,#pcDrive{z-index:5}
-#top{position:fixed;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}.panel{background:#101820d9;border:1px solid #ffffff2c;border-radius:12px;padding:9px 11px;backdrop-filter:blur(8px);font-size:12px}#brand{font-weight:900;letter-spacing:2px;color:#64d8ff}#stats{text-align:right}
-#controls{position:fixed;inset:auto 0 15px;display:flex;justify-content:space-between;align-items:end;padding:0 15px;pointer-events:none}#stick{width:124px;height:124px;border-radius:50%;background:#ffffff18;border:2px solid #ffffff55;position:relative;pointer-events:auto}#nub{position:absolute;width:46px;height:46px;left:37px;top:37px;border-radius:50%;background:#7adfffad;border:2px solid #fff}
-#actions{display:grid;grid-template-columns:repeat(3,58px);gap:7px;pointer-events:auto}button{border:1px solid #ffffff44;background:#142b3eee;color:white;border-radius:12px;padding:12px 5px;font-weight:bold;font-size:11px}button:active{transform:scale(.96)}.primary{background:#087da8;border:0}
-#menu{position:fixed;inset:0;background:linear-gradient(135deg,#07131fee,#0c2539ee);display:flex;align-items:center;justify-content:center;padding:20px;z-index:10}#box{width:min(420px,100%);background:#101c29;border:1px solid #64d8ff66;border-radius:22px;padding:24px;text-align:center;box-shadow:0 20px 70px #0009}h1{margin:0;color:#64d8ff;letter-spacing:5px;font-size:30px}p{color:#b9c8d3;font-size:13px;line-height:1.5}input,select{width:100%;padding:13px;border-radius:10px;border:1px solid #ffffff44;background:#07131f;color:#fff;margin:7px 0}#start{width:100%;padding:15px;font-size:14px}
-#miniMapDock{position:fixed;z-index:5;right:9px;top:132px;width:144px;padding:7px;border:1px solid #6ee7d566;border-radius:13px;background:#07151be8;box-shadow:0 8px 24px #0008;pointer-events:none}#miniMapCanvas{display:block;width:128px;height:128px;border-radius:8px;background:#172d31}.miniMapTitle{font-size:9px;font-weight:900;letter-spacing:1px;color:#eafffb;margin:0 0 5px}.miniMapTitle span{float:right;color:#67e6bd}.miniMapLegend{font-size:6px;color:#a8c5c0;margin-top:4px;white-space:nowrap}#fullMapCanvas{display:block;width:min(100%,380px);height:auto;aspect-ratio:1;border:1px solid #68d9c766;border-radius:12px;background:#172d31;margin:8px auto}.mapInfo{font-size:11px;color:#c5d9d4;text-align:center} @media(max-width:420px){#miniMapDock{width:118px;right:6px;top:126px;padding:5px}#miniMapCanvas{width:108px;height:108px}.miniMapLegend{font-size:5px}}#mapAttribution{position:fixed;top:54px;right:10px;z-index:4;padding:4px 7px;border-radius:6px;background:#101820bb;color:#fff;font-size:9px;pointer-events:none}#toast{position:fixed;bottom:160px;left:50%;transform:translateX(-50%);background:#101820ed;padding:10px 14px;border:1px solid #ffffff33;border-radius:10px;display:none;z-index:20;font-size:13px;white-space:nowrap}
-#speedometer{display:none;position:fixed;right:18px;bottom:265px;background:#101820f2;border:2px solid #64d8ff;border-radius:14px;padding:10px 15px;text-align:center;min-width:105px;z-index:1000;pointer-events:none}#speedValue{font-size:28px;font-weight:900;color:#64d8ff;font-variant-numeric:tabular-nums}#speedometer small{font-size:10px;color:#c5d6df}#pedals{display:none;position:fixed;right:18px;bottom:155px;z-index:1001;gap:10px;align-items:end;pointer-events:auto}#pedals button{width:76px;height:76px;border-radius:18px;font-size:13px;touch-action:none;user-select:none;box-shadow:0 4px 16px #0009}#gas{background:#168b54}#brake{background:#a63838}#hudBtns{position:fixed;top:75px;left:10px;display:flex;gap:6px;flex-wrap:wrap;max-width:75%}#hudBtns button{padding:8px 10px}
-#modal{display:none;position:fixed;inset:0;background:#030a11c9;z-index:15;align-items:center;justify-content:center;padding:18px}#modalCard{width:min(440px,100%);max-height:82vh;overflow:auto;background:#101c29;border:1px solid #64d8ff66;border-radius:18px;padding:18px}#modalCard h2{margin:0 0 12px;color:#64d8ff;font-size:20px}.item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #ffffff18;font-size:13px}.item button{min-width:74px}.muted{color:#9fb2c0;font-size:12px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.grid button{padding:13px}
-@media(min-width:800px){#controls{padding:0 30px 25px}#stick{width:140px;height:140px}#nub{left:45px;top:45px}#actions{grid-template-columns:repeat(3,68px)}}
-
-/* ===== AZNEX RP // SIGNATURE INTERFACE ===== */
-:root{--ax-bg:#071116;--ax-glass:rgba(7,19,25,.82);--ax-line:rgba(113,231,214,.24);--ax-cyan:#63e6d1;--ax-gold:#e7bd72;--ax-muted:#9bb4b8}
-html,body{font-family:Inter,system-ui,Arial,sans-serif;background:#071116;color:#f3fbfa}
-.panel{background:linear-gradient(145deg,rgba(9,28,34,.94),rgba(5,15,21,.82));border:1px solid var(--ax-line);border-radius:15px;box-shadow:0 8px 28px #0007,inset 0 1px #ffffff0b;backdrop-filter:blur(16px);padding:10px 13px}
-#top{top:12px;left:12px;right:12px;align-items:flex-start;gap:10px}
-#top .panel:first-child{min-width:150px;position:relative;padding-left:15px}
-#top .panel:first-child:before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:5px;background:linear-gradient(var(--ax-cyan),var(--ax-gold))}
-#brand{font-size:15px;letter-spacing:3px;color:var(--ax-cyan);text-shadow:0 0 18px #63e6d155}
-#nick{font-weight:750;font-size:12px;margin-top:5px}
-#level{font-size:10px;color:var(--ax-muted);margin-top:3px}
-#stats{font-size:11px;line-height:1.8;color:#d9e8e7;border-color:#e7bd7244}
-#stats b{color:var(--ax-gold);font-size:14px}
-#hudBtns{top:91px;left:12px;right:12px;max-width:none;display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:7px;pointer-events:auto}
-#hudBtns::-webkit-scrollbar{display:none}
-button{font-family:inherit;border:1px solid #8adfd044;background:linear-gradient(145deg,#18343aee,#0a1c24ee);color:#eaf8f5;border-radius:13px;padding:10px 9px;font-size:10px;font-weight:800;letter-spacing:.35px;box-shadow:0 4px 12px #0005;transition:transform .12s,border-color .12s,filter .12s}
-button:active{transform:scale(.94);filter:brightness(1.25)}
-.primary{background:linear-gradient(110deg,#1caa9c,#167b78);border:1px solid #83f3e0;color:#041716}
-#controls{bottom:13px;padding:0 13px;align-items:end;gap:12px}
-#stick{width:116px;height:116px;border-radius:50%;background:radial-gradient(circle,#24434a88 0 38%,#0b1b22bb 39% 100%);border:1px solid #8de6d477;box-shadow:0 8px 28px #0008,inset 0 0 0 7px #ffffff08;backdrop-filter:blur(8px)}
-#stick:after{content:"MOVE";position:absolute;left:0;right:0;bottom:12px;text-align:center;font-size:8px;letter-spacing:2px;color:#a8d5cf88;font-weight:900;pointer-events:none}
-#nub{width:43px;height:43px;left:35px;top:35px;border-radius:50%;background:linear-gradient(145deg,#a0fff0,#35bdb0);border:2px solid #e5fffa;box-shadow:0 3px 16px #35cbb988}
-#actions{grid-template-columns:repeat(3,minmax(54px,60px));gap:6px}
-#actions button{min-height:43px;padding:8px 3px;border-radius:12px;font-size:9px;line-height:1.2}
-#actions #carBtn{border-color:#e7bd7288;color:#ffe2a6}
-#speedometer{right:13px;bottom:218px;min-width:100px;border:1px solid #63e6d1aa;border-radius:17px;background:linear-gradient(145deg,#09232aee,#061116f5);box-shadow:0 8px 28px #0008;padding:9px 13px}
-#speedValue{font-size:32px;color:var(--ax-cyan);letter-spacing:-1px}
-#speedometer small{letter-spacing:2px;color:#a7c7c4}
-#pedals{right:13px;bottom:112px;gap:8px}
-#pedals button{width:66px;height:66px;border-radius:20px;font-size:10px;box-shadow:0 6px 18px #0008}
-#gas{background:linear-gradient(145deg,#188e72,#075342);border:1px solid #6ce5bd}
-#brake{background:linear-gradient(145deg,#a54d4d,#5d252d);border:1px solid #ef9292}
-#mapAttribution{top:auto;bottom:5px;right:7px;background:#061318aa;color:#a6c5c0;font-size:8px;letter-spacing:.5px}
-#toast{bottom:145px;background:#092128f2;border:1px solid var(--ax-line);border-radius:14px;box-shadow:0 8px 24px #0008;color:#eafffb}
-#menu{background:radial-gradient(ellipse at 50% 28%,#16434a 0%,#0b2028 42%,#050d12 100%);padding:22px;overflow:auto}
-#menu:before{content:"";position:absolute;width:280px;height:280px;border:1px solid #63e6d122;border-radius:50%;box-shadow:0 0 0 24px #63e6d00a,0 0 0 54px #63e6d008;top:calc(50% - 245px);left:50%;transform:translateX(-50%);pointer-events:none}
-#box{position:relative;width:min(410px,100%);padding:31px 25px 24px;background:linear-gradient(155deg,#102a32f5,#07151cf7);border:1px solid #63e6d155;border-radius:27px;text-align:left;box-shadow:0 25px 90px #000b,inset 0 1px #ffffff12;overflow:hidden}
-#box:before{content:"CENTRAL ASIA LIFE SIMULATOR  •  ONLINE WORLD";display:block;color:var(--ax-gold);font-size:8px;letter-spacing:2px;font-weight:900;margin-bottom:22px}
-#box h1{font-size:clamp(32px,9vw,43px);letter-spacing:7px;color:#eafffb;text-shadow:0 0 28px #63e6d055}
-#box h1:after{content:"RP";display:inline-block;margin-left:9px;font-size:12px;letter-spacing:2px;color:#071a1b;background:var(--ax-cyan);border-radius:5px;padding:5px 7px;vertical-align:middle}
-#box p{color:#a9c3c3;font-size:12px;line-height:1.7}
-#box input{margin:13px 0 9px;padding:15px 14px;border-radius:13px;border:1px solid #63e6d144;background:#061319;color:#f4fffc;font-size:14px;outline:none}
-#box input:focus{border-color:var(--ax-cyan);box-shadow:0 0 0 3px #63e6d01b}
-#start{display:block!important;visibility:visible!important;opacity:1!important;position:relative;z-index:100002;width:100%;min-height:54px;margin-top:4px;padding:16px;border-radius:13px;font-size:12px;letter-spacing:1.5px;box-shadow:0 8px 22px #0e8f7b44;cursor:pointer}#menu{z-index:100000!important}#box{z-index:100001!important}
-#box p:last-child{border-top:1px solid #ffffff12;padding-top:13px;margin-top:17px;font-size:10px}
-#modal{background:#02090dd9;backdrop-filter:blur(9px)}
-#modalCard{background:linear-gradient(150deg,#102a32,#07151c);border:1px solid #63e6d155;border-radius:22px;padding:20px;box-shadow:0 22px 70px #000b}
-#modalCard h2{color:var(--ax-cyan);font-size:16px;letter-spacing:1.5px}
-.item{border-bottom:1px solid #8adfd01c;padding:12px 0}
-.item button{background:linear-gradient(110deg,#167d75,#104e50);border-color:#63e6d066}
-.muted{color:#9bb4b8}
-.grid button{min-height:44px}
-@media(max-width:430px){
- #top{top:8px;left:8px;right:8px}
- #top .panel:first-child{min-width:128px;padding:8px 9px 8px 13px}
- #stats{padding:8px 9px;font-size:9px}
- #brand{font-size:13px}
- #hudBtns{top:82px;left:8px;right:8px}
- #hudBtns button{white-space:nowrap;padding:8px 9px;font-size:9px}
- #controls{padding:0 8px 12px}
- #stick{width:104px;height:104px}
- #nub{left:30px;top:30px}
- #actions{grid-template-columns:repeat(3,52px);gap:5px}
- #actions button{font-size:8px;min-height:40px}
- #speedometer{bottom:203px;right:9px}
- #pedals{right:9px;bottom:112px}
- #pedals button{width:59px;height:59px}
-}
-@media(min-width:800px){
- #hudBtns{top:88px;left:14px;right:auto}
- #controls{padding:0 30px 25px}
- #stick{width:140px;height:140px}
- #nub{left:45px;top:45px}
- #actions{grid-template-columns:repeat(3,68px)}
-}
-
-
-/* ===== DESKTOP KEYBOARD + MOUSE CONTROLS ===== */
-#pcHelp{display:none;position:fixed;right:14px;top:145px;z-index:5;width:220px;padding:12px 14px;border:1px solid #63e6d155;border-radius:14px;background:linear-gradient(145deg,#09232aeF,#061116ee);box-shadow:0 8px 28px #0008;color:#eaf8f5;font-size:11px;line-height:1.8;pointer-events:none}
-#pcHelp strong{display:block;color:var(--ax-cyan);font-size:10px;letter-spacing:1.5px;margin-bottom:5px}
-#pcHelp kbd{display:inline-block;min-width:22px;padding:1px 5px;margin-right:3px;text-align:center;border:1px solid #8adfd066;border-radius:5px;background:#ffffff12;color:#ffe2a6;font:700 10px inherit}
-@media(min-width:800px) and (pointer:fine){
- #pcHelp{display:block}
- #controls{display:none}
- #pedals{display:none!important}
- #hudBtns{top:91px;right:auto;left:14px;max-width:calc(100% - 270px)}
- #speedometer{right:22px;bottom:24px}
- #toast{bottom:32px}
-}
-@media(max-width:799px){#pcHelp{display:none}}
-
-/* PC driving quick controls */
-#pcDrive{display:none;position:fixed;left:16px;bottom:20px;z-index:8;gap:8px;align-items:center}
-#pcDrive button{padding:13px 17px;min-width:150px;font-size:12px;background:#075b70;border:1px solid #65e5e0;border-radius:12px;box-shadow:0 6px 20px #0008}
-#pcDrive span{color:#eaf8f5;background:#07151bdc;border:1px solid #ffffff33;border-radius:10px;padding:10px 12px;font-size:11px}
-@media(min-width:800px) and (pointer:fine){#pcDrive{display:flex}}
-</style></head><body>
-<div id="game"><canvas id="cityFallback" aria-hidden="true"></canvas></div>
-<script>
-(function(){
- const c=document.getElementById('cityFallback'),ctx=c.getContext('2d');
- c.style.cssText='position:absolute;inset:0;width:100%;height:100%;display:block;z-index:0;pointer-events:none';
- function draw(){
-  const w=innerWidth,h=innerHeight,d=Math.min(devicePixelRatio||1,2);
-  c.width=Math.round(w*d);c.height=Math.round(h*d);ctx.setTransform(d,0,0,d,0,0);
-  ctx.fillStyle='#263c39';ctx.fillRect(0,0,w,h);
-  const unit=Math.max(58,Math.min(94,w/5));
-  ctx.save();ctx.translate(w/2,h/2);ctx.rotate(-.12);
-  for(let y=-h;y<h;y+=unit)for(let x=-w;x<w;x+=unit){
-   ctx.fillStyle=((Math.floor(x/unit)+Math.floor(y/unit))%4===0)?'#34534a':'#3b5148';
-   ctx.fillRect(x+7,y+7,unit-14,unit-14);
-   ctx.fillStyle='#50665a';ctx.fillRect(x+unit*.18,y+unit*.18,unit*.64,unit*.64);
-   ctx.fillStyle='#60766a';ctx.fillRect(x+unit*.25,y+unit*.25,unit*.5,unit*.5);
-  }
-  ctx.strokeStyle='#c0b89a';ctx.lineWidth=unit*.19;
-  for(let x=-w;x<w;x+=unit){ctx.beginPath();ctx.moveTo(x,-h);ctx.lineTo(x,h);ctx.stroke()}
-  for(let y=-h;y<h;y+=unit){ctx.beginPath();ctx.moveTo(-w,y);ctx.lineTo(w,y);ctx.stroke()}
-  ctx.strokeStyle='#e8d9a8';ctx.lineWidth=2;ctx.setLineDash([12,12]);
-  for(let x=-w;x<w;x+=unit){ctx.beginPath();ctx.moveTo(x,-h);ctx.lineTo(x,h);ctx.stroke()}
-  for(let y=-h;y<h;y+=unit){ctx.beginPath();ctx.moveTo(-w,y);ctx.lineTo(w,y);ctx.stroke()}
-  ctx.setLineDash([]);
-  ctx.fillStyle='#d9e8df';ctx.font='bold 12px Arial';ctx.fillText('DUSHANBE · AZNEX CITY',-w/2+20,-h/2+28);
-  ctx.restore();
-  ctx.beginPath();ctx.arc(w/2,h/2,8,0,Math.PI*2);ctx.fillStyle='#63e6d1';ctx.fill();ctx.lineWidth=3;ctx.strokeStyle='#f2fffb';ctx.stroke();
- }
- draw();addEventListener('resize',draw);
-})();
-</script><div id="mapAttribution">AZNEX CITY · КАРТА ГОРОДА</div><div id="miniMapDock"><div class="miniMapTitle">ДУШАНБЕ <span>LIVE</span></div><canvas id="miniMapCanvas" width="320" height="320"></canvas><div class="miniMapLegend">● ТЫ　◆ ЦЕНТР　■ AZNEX CITY</div></div>
-<div id="pcDrive"><button id="pcCarBtn" type="button">🚗 СЕСТЬ В АВТО · E</button><span>W — газ · S — тормоз · A/D — руль</span></div><div id="pcHelp"><strong>AZNEX RP · PC CONTROLS</strong><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Движение / руль<br><kbd>SHIFT</kbd> Ускорение<br><kbd>E</kbd> Сесть / выйти из авто<br><kbd>F</kbd> Взаимодействие<br><kbd>M</kbd> Карта · <kbd>ESC</kbd> Закрыть меню<br>Мышь: зажать и двигать — камера</div><div id="top"><div class="panel"><div id="brand">AZNEX RP <span style="font-size:9px;color:#fff">2.1</span></div><div id="nick">Гражданин</div><div id="level">Уровень 1 · 0 XP</div></div><div class="panel" id="stats">💵 <b id="money">2500</b> сомони<br>📍 Душанбе · И. Сомони<br>🚗 <span id="carName">Пешком</span></div></div>
-<div id="hudBtns"><button onclick="openPanel('profile')">👤 Профиль</button><button onclick="openPanel('inventory')">🎒 Инвентарь</button><button onclick="openPanel('garage')">🚘 Гараж</button><button onclick="openPanel('tasks')">📋 Задания</button><button onclick="openPanel('business')">🏢 БИЗНЕС</button><button onclick="openPanel('graphics')">⚙️ ГРАФИКА</button></div>
-<div id="controls"><div id="stick"><div id="nub"></div></div><div id="actions"><button id="carBtn">🚗 АВТО</button><button onclick="openPanel('work')">💼 РАБОТА</button><button onclick="openPanel('map')">🗺 КАРТА</button><button onclick="openPanel('shop')">🛒 МАГАЗИН</button><button onclick="openPanel('weather')">🌦 ПОГОДА</button><button id="saveBtn">💾 SAVE</button><button id="interactBtn">⛽ ВЗАИМ.</button></div></div>
-<div id="speedometer"><div id="speedValue">0</div><small>КМ/Ч</small><div id="fuelValue" style="margin-top:5px;color:#8df0b0;font-size:12px">⛽ 100%</div></div><div id="pedals"><button id="brake">ТОРМОЗ</button><button id="gas">ГАЗ</button></div><div id="toast"></div>
-<div id="menu"><div id="box"><h1>AZNEX RP</h1><p>Добро пожаловать в Душанбе.<br>Твой город. Твоя история.</p><input id="name" maxlength="18" placeholder="Игровой ник"><button id="start" class="primary" type="button" data-old-click="document.getElementById('menu').style.display='none'">ВОЙТИ В ГОРОД</button><p>Версия 2.1 · 3D-совместимость · Прогресс сохраняется на устройстве</p></div></div>
-<div id="modal"><div id="modalCard"><h2 id="modalTitle">Меню</h2><div id="modalBody"></div><button style="width:100%;margin-top:14px" onclick="closePanel()">ЗАКРЫТЬ</button></div></div>
-<script>document.addEventListener("DOMContentLoaded",function(){var m=document.getElementById("menu"),b=document.getElementById("start");if(m)m.style.display="flex";if(b)b.addEventListener("click",function(){if(m)m.style.display="none";});});</script>
+:root{--mint:#78e2c5;--gold:#e5c17a;--glass:rgba(7,19,20,.82);--line:rgba(120,226,197,.25)}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0b1716;color:#f1f8f4;font-family:Inter,system-ui,Arial,sans-serif;touch-action:none}canvas{display:block}
+#game{position:fixed;inset:0}#hud{position:fixed;inset:0;pointer-events:none;z-index:4}
+.panel{background:var(--glass);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 28px #0007;backdrop-filter:blur(12px)}
+#identity{position:absolute;top:12px;left:12px;padding:10px 13px;min-width:145px}
+#logo{font-size:14px;letter-spacing:3px;font-weight:950;color:var(--mint)}#district{font-size:9px;letter-spacing:1.4px;color:#b7cbc2;margin-top:4px}
+#stats{position:absolute;top:12px;right:12px;padding:9px 12px;text-align:right;font-size:11px;line-height:1.8;color:#c6d7cf}#stats b{color:var(--gold);font-size:13px}
+#place{position:absolute;top:83px;left:12px;padding:7px 10px;font-size:10px;color:#e5f6ed;letter-spacing:.5px}
+#actions{position:absolute;top:124px;left:12px;display:flex;gap:6px;pointer-events:auto;flex-wrap:wrap;max-width:calc(100% - 24px)}
+button{border:1px solid #8adfc044;background:linear-gradient(145deg,#173b35ed,#0a211fee);color:#effff8;border-radius:11px;padding:10px 12px;font-size:10px;font-weight:850;letter-spacing:.3px;box-shadow:0 4px 12px #0006;touch-action:manipulation}
+button:active{transform:scale(.96)}button.primary{background:linear-gradient(120deg,#53c9a6,#238e78);color:#062019;border-color:#a0f3d5}
+#controls{position:absolute;left:0;right:0;bottom:max(12px,env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:end;padding:0 13px;pointer-events:none}
+#stick{width:116px;height:116px;border-radius:50%;background:radial-gradient(circle,#31564c88 0 38%,#071d1bcc 39% 100%);border:1px solid #a5ead077;position:relative;pointer-events:auto;box-shadow:0 6px 24px #0008}
+#nub{position:absolute;width:42px;height:42px;left:36px;top:36px;border-radius:50%;background:linear-gradient(145deg,#c4ffe7,#50c9a7);border:2px solid #fff;box-shadow:0 3px 16px #35cbb988}
+#stick:after{content:"ДВИЖЕНИЕ";position:absolute;bottom:10px;left:0;right:0;text-align:center;font-size:7px;letter-spacing:1.5px;color:#b7d8ca;pointer-events:none}
+#touchActions{display:grid;grid-template-columns:repeat(2,58px);gap:7px;pointer-events:auto}
+#touchActions button{min-height:48px;padding:7px 3px;font-size:9px}
+#toast{position:absolute;left:50%;bottom:155px;transform:translateX(-50%);padding:10px 14px;border-radius:12px;background:#071d1df2;border:1px solid var(--line);font-size:12px;white-space:nowrap;display:none;box-shadow:0 8px 25px #0009}
+#map{position:absolute;right:12px;top:82px;width:142px;padding:7px;pointer-events:none}
+#mapTitle{font-size:9px;letter-spacing:1px;color:var(--mint);margin:0 0 5px;font-weight:900}
+#map canvas{width:126px;height:126px;border-radius:8px;background:#17342d}
+#help{position:absolute;right:12px;bottom:14px;padding:9px 12px;font-size:9px;line-height:1.8;color:#c4d6ce;display:none}
+#help b{color:var(--gold)}
+#menu{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(ellipse at 50% 30%,#1b5144 0,#0c2722 42%,#050e0d 100%)}
+#menuCard{width:min(430px,100%);padding:28px 24px 22px;border:1px solid #78e2c566;border-radius:24px;background:linear-gradient(150deg,#112e28f5,#071713f7);box-shadow:0 25px 90px #000c}
+#eyebrow{font-size:9px;letter-spacing:2px;color:var(--gold);font-weight:900;margin-bottom:17px}
+h1{margin:0;color:#effff7;font-size:clamp(32px,9vw,45px);letter-spacing:5px}h1 span{color:var(--mint)}
+#menuCard p{font-size:12px;color:#adc7bb;line-height:1.7;margin:14px 0 20px}
+input{width:100%;padding:14px;border-radius:11px;border:1px solid #78e2c555;background:#061512;color:white;font-size:14px;margin-bottom:10px}
+#start{width:100%;padding:15px;font-size:12px;letter-spacing:1px}
+#menuNote{font-size:9px!important;color:#7e9c8f!important;margin-bottom:0!important}
+#modal{position:fixed;inset:0;z-index:8;display:none;align-items:center;justify-content:center;padding:18px;background:#020908c9;backdrop-filter:blur(8px)}
+#modalCard{width:min(440px,100%);max-height:80vh;overflow:auto;padding:20px;border-radius:20px;background:linear-gradient(150deg,#12342d,#071713);border:1px solid #78e2c566;box-shadow:0 20px 70px #000b}
+#modalCard h2{margin:0 0 12px;color:var(--mint);font-size:17px;letter-spacing:1px}
+#modalBody{font-size:12px;line-height:1.7;color:#c6d8ce}
+.row{padding:10px 0;border-bottom:1px solid #ffffff16;display:flex;justify-content:space-between;gap:10px;align-items:center}
+#modalClose{margin-top:14px;width:100%}
+#loading{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:#071311;color:var(--mint);font-size:12px;letter-spacing:2px}
+@media(min-width:800px) and (pointer:fine){#controls{display:none}#help{display:block}#map{top:82px;width:160px}#map canvas{width:144px;height:144px}#actions{max-width:70%}}
+@media(max-width:430px){#identity{top:8px;left:8px;padding:8px 10px;min-width:120px}#stats{top:8px;right:8px;padding:7px 9px;font-size:9px}#place{top:70px;left:8px;font-size:9px}#actions{top:105px;left:8px;gap:5px}#actions button{padding:8px 9px;font-size:9px}#map{right:8px;top:153px;width:116px;padding:5px}#map canvas{width:104px;height:104px}#controls{padding:0 8px 10px}#stick{width:104px;height:104px}#nub{left:31px;top:31px}#touchActions{grid-template-columns:repeat(2,52px);gap:5px}#touchActions button{min-height:43px;font-size:8px}#toast{bottom:137px;font-size:10px}}
+</style>
+</head>
+<body>
+<div id="loading">AZNEX RP · ЗАГРУЗКА ГОРОДА</div>
+<div id="game"></div>
+<div id="hud">
+ <div id="identity" class="panel"><div id="logo">AZNEX RP</div><div id="district">ДУШАНБЕ · ЦЕНТР</div></div>
+ <div id="stats" class="panel"><div>СОМОНИ <b id="money">250</b></div><div>УРОВЕНЬ <b id="level">1</b> · XP <b id="xp">0</b></div></div>
+ <div id="place" class="panel">📍 ПЛОЩАДЬ ИСМОИЛИ СОМОНИ</div>
+ <div id="actions">
+  <button id="mapBtn">КАРТА · M</button><button id="jobBtn">РАБОТА</button><button id="garageBtn">ГАРАЖ</button><button id="profileBtn">ПРОФИЛЬ</button>
+ </div>
+ <div id="map" class="panel"><div id="mapTitle">МИНИ-КАРТА · ЦЕНТР</div><canvas id="mapCanvas" width="256" height="256"></canvas></div>
+ <div id="controls"><div id="stick"><div id="nub"></div></div><div id="touchActions"><button id="interactBtn" class="primary">ДЕЙСТВИЕ</button><button id="carBtn">СЕСТЬ В АВТО</button><button id="sprintBtn">БЕГ</button><button id="lookBtn">КАМЕРА</button></div></div>
+ <div id="help" class="panel"><b>WASD</b> движение · <b>SHIFT</b> бег<br><b>E</b> сесть / выйти · <b>F</b> действие<br><b>M</b> карта · мышь — камера</div>
+ <div id="toast"></div>
+</div>
+<div id="menu"><div id="menuCard"><div id="eyebrow">CENTRAL DUSHANBE · LIFE SIMULATOR</div><h1>AZNEX <span>RP</span></h1><p>Начни жизнь в центре Душанбе. Исследуй улицы Рудаки, площадь Исмоили Сомони, парки и знаковые здания города.</p><input id="nickname" maxlength="18" placeholder="Имя персонажа" value="Aziz"><button id="start" class="primary">ВОЙТИ В ГОРОД</button><p id="menuNote">ОДИНОЧНАЯ ИГРА · СОХРАНЕНИЕ НА ЭТОМ УСТРОЙСТВЕ</p></div></div>
+<div id="modal"><div id="modalCard"><h2 id="modalTitle">AZNEX RP</h2><div id="modalBody"></div><button id="modalClose">ЗАКРЫТЬ</button></div></div>
 <script type="module">
-let THREE=null;
-// Start with the older Three.js WebGL build for broader compatibility on mobile GPUs.
-const threeSources=[
- 'https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.module.js',
- 'https://unpkg.com/three@0.152.2/build/three.module.js',
- 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js',
- 'https://unpkg.com/three@0.160.0/build/three.module.js',
- 'https://esm.sh/three@0.152.2'
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const $=id=>document.getElementById(id);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9ab8b1);scene.fog=new THREE.Fog(0x9ab8b1,170,620);
+const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,1100);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.6));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;
+$('game').appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xe4fff4,0x52685c,2.0));
+const sun=new THREE.DirectionalLight(0xffedcf,2.2);sun.position.set(-110,180,90);sun.castShadow=true;sun.shadow.mapSize.set(1536,1536);sun.shadow.camera.left=-240;sun.shadow.camera.right=240;sun.shadow.camera.top=240;sun.shadow.camera.bottom=-240;scene.add(sun);
+const mats={asphalt:new THREE.MeshStandardMaterial({color:0x343d3b,roughness:.94}),sidewalk:new THREE.MeshStandardMaterial({color:0xb9b8a7,roughness:.9}),grass:new THREE.MeshStandardMaterial({color:0x547b58,roughness:1}),white:new THREE.MeshStandardMaterial({color:0xe8e4d6,roughness:.75}),glass:new THREE.MeshStandardMaterial({color:0x426d70,metalness:.28,roughness:.3}),darkGlass:new THREE.MeshStandardMaterial({color:0x233e43,metalness:.35,roughness:.25}),gold:new THREE.MeshStandardMaterial({color:0xc7a35f,metalness:.58,roughness:.3}),stone:new THREE.MeshStandardMaterial({color:0xbab4a2,roughness:.88}),roof:new THREE.MeshStandardMaterial({color:0x77766c,roughness:.9}),roadLine:new THREE.MeshBasicMaterial({color:0xe5dfc7})};
+const box=(w,h,d,mat,x,y,z,parent=scene)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m};
+const cylinder=(r1,r2,h,mat,x,y,z,parent=scene,seg=16)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,seg),mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m};
+const ground=box(520,.5,520,new THREE.MeshStandardMaterial({color:0x637a66}),0,-.35,0);ground.receiveShadow=true;
+const roadsX=[-112,0,112],roadsZ=[-148,-48,52,152];
+function roadV(x){box(24,.12,520,mats.asphalt,x,-.03,0);box(1.3,.14,520,mats.sidewalk,x-13,-.01,0);box(1.3,.14,520,mats.sidewalk,x+13,-.01,0);for(let z=-250;z<250;z+=18)box(.22,.025,7,mats.roadLine,x,.045,z)}
+function roadH(z){box(520,.12,22,mats.asphalt,0,-.03,z);box(520,.14,1.3,mats.sidewalk,0,-.01,z-11.7);box(520,.14,1.3,mats.sidewalk,0,-.01,z+11.7);for(let x=-250;x<250;x+=18)box(7,.025,.22,mats.roadLine,x,.045,z)}
+roadsX.forEach(roadV);roadsZ.forEach(roadH);
+function tree(x,z,s=1){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);cylinder(.18,.25,2.2,new THREE.MeshStandardMaterial({color:0x70543b}),0,1.1,0,g);const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.25*s,1),new THREE.MeshStandardMaterial({color:0x3d754e,roughness:1}));crown.position.y=2.6*s;crown.castShadow=true;g.add(crown);return g}
+function lamp(x,z){cylinder(.07,.1,5,new THREE.MeshStandardMaterial({color:0x283c39,metalness:.6}),x,2.5,z);box(.9,.12,.18,mats.gold,x,4.9,z)}
+function building(x,z,w,d,h,color=0xd6d0bd,style=0){
+ const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+ const bodyMat=new THREE.MeshStandardMaterial({color,roughness:.82});box(w,h,d,bodyMat,0,h/2,0,g);
+ box(w+1,.5,d+1,mats.roof,0,h+.25,0,g);
+ const floors=Math.max(2,Math.floor(h/3.2)),cols=Math.max(2,Math.floor(w/3.3));
+ for(let f=0;f<floors;f++)for(let c=0;c<cols;c++){const xx=-w/2+2+(w-4)*(c+.5)/cols,yy=2+f*3.05;box(Math.min(1.65,(w-2)/cols*.65),1.45,.07,style===2?mats.glass:mats.darkGlass,xx,yy,d/2+.045,g);box(Math.min(1.65,(w-2)/cols*.65)+.25,.09,.11,mats.white,xx,yy-.82,d/2+.08,g)}
+ for(let f=0;f<floors;f++)for(let c=0;c<Math.max(1,Math.floor(d/5));c++){const zz=-d/2+2.5+c*(d-5)/Math.max(1,Math.floor(d/5)-1);box(.07,1.4,1.5,mats.darkGlass,w/2+.045,2+f*3.05,zz,g)}
+ if(style===1){for(let i=0;i<Math.min(7,cols);i++)box(.22,h+.7,.22,mats.gold,-w/2+(i+.5)*w/Math.min(7,cols),h+.35,d/2+.2,g)}
+ if(style===2){box(w*.55,1.1,.3,mats.gold,0,h+0.8,d/2+.25,g)}
+ return g
+}
+// Urban blocks: low-rise and mid-rise buildings around the central avenue.
+const blocks=[
+[-62,-98,30,30,19,0xd5cbb8,0],[-24,-98,28,30,28,0xc7c4b6,2],[38,-98,35,30,24,0xe0d5bf,0],[78,-98,27,30,34,0xc2c9c4,2],
+[-62,2,30,30,22,0xe1d6c1,0],[-25,2,28,30,31,0xc9d1cb,2],[40,2,34,30,26,0xd7c9b4,0],[80,2,25,30,19,0xc7c0ae,0],
+[-62,102,30,30,27,0xcac9b9,2],[-24,102,28,30,20,0xe1d8c8,0],[42,102,35,30,31,0xc9cfc7,2],[82,102,24,30,23,0xd4c9b6,0],
+[-62,202,30,30,22,0xd7d0c0,0],[-23,202,28,30,27,0xc7d0ca,2],[42,202,35,30,21,0xe0d4c1,0],[82,202,24,30,30,0xc8c5b7,2]
 ];
-for(const src of threeSources){try{THREE=await import(src);break}catch(err){console.warn('Three.js source failed:',src,err)}}
-if(!THREE){
- document.getElementById('game').innerHTML='<div style="position:fixed;inset:20px;display:grid;place-items:center;color:#eafffb;background:#071116;font:16px Arial;text-align:center;padding:24px">Не удалось загрузить 3D-движок. Проверь интернет и открой игру заново.</div>';
- throw new Error('Three.js could not be loaded from any source');
-}
-window.addEventListener('error',e=>{console.error('AZNEX RP runtime error:',e.error||e.message);const t=document.getElementById('toast');if(t){t.textContent='Ошибка игрового мира: '+(e.message||'неизвестная ошибка');t.style.display='block'}});
-(()=>{
-
-const $=id=>document.getElementById(id), root=$('game');
-const defaults={money:2500,nick:'Гражданин',xp:0,level:1,jobs:0,inventory:['📱 Телефон','🥪 Перекус'],cars:['Седан'],ownedSkins:['Синий'],skin:'Синий',weather:'Ясно',completed:[],position:{x:0,z:12}};
-let data;try{data={...defaults,...JSON.parse(localStorage.getItem('aznex_save')||'{}')}}catch(e){data={...defaults}}
-let fuel=Number.isFinite(data.fuel)?data.fuel:100;let ownedBusiness=data.ownedBusiness||null;let lastBusinessCollect=data.lastBusinessCollect||Date.now();let activeJob=null;let money=data.money||2500,nick=data.nick||'Гражданин',xp=data.xp||0,level=data.level||1,jobs=data.jobs||0,inventory=data.inventory||defaults.inventory,carsOwned=data.cars||['Седан'],skin=data.skin||'Синий',weather=data.weather||'Ясно',completed=data.completed||[];
-function save(){data={...data,money,nick,xp,level,jobs,inventory,cars:carsOwned,ownedSkins:data.ownedSkins||['Синий'],skin,weather,completed,fuel,ownedBusiness,lastBusinessCollect,spawnVersion:1,position:{x:player.position.x,z:player.position.z}};try{localStorage.setItem('aznex_save',JSON.stringify(data))}catch(e){console.warn('Save unavailable:',e)}$('money').textContent=money;$('nick').textContent=nick;$('level').textContent='Уровень '+level+' · '+xp+' XP'}
-function toast(t){let e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(window._toast);window._toast=setTimeout(()=>e.style.display='none',2200)}
-function addXP(n){xp+=n;while(xp>=level*100){xp-=level*100;level++;toast('Новый уровень: '+level+'!')}save()}
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x91b8c9);scene.fog=new THREE.FogExp2(0x91b8c9,0.000018);
-// AZNEX RP realistic procedural sky dome: soft atmospheric gradient, sun glow and layered clouds.
-const skyCanvas=document.createElement('canvas');skyCanvas.width=2048;skyCanvas.height=1024;
-const skyCtx=skyCanvas.getContext('2d');let skyTexture;
-function paintSky(mode='Ясно'){
- const palettes={'Ясно':['#286b9e','#78b8dc','#d5e9ed','#f9d9a2'],'Облачно':['#40586d','#8799a4','#c3cbd0','#d2d3ce'],'Дождь':['#263c50','#596f7d','#84939a','#aab0ad'],'Ночь':['#071326','#142743','#293d59','#51617a']};
- const p=palettes[mode]||palettes['Ясно'],grad=skyCtx.createLinearGradient(0,0,0,1024);
- grad.addColorStop(0,p[0]);grad.addColorStop(.48,p[1]);grad.addColorStop(.82,p[2]);grad.addColorStop(1,p[3]);skyCtx.fillStyle=grad;skyCtx.fillRect(0,0,2048,1024);
- if(mode!=='Ночь'){const glow=skyCtx.createRadialGradient(1450,470,8,1450,470,390);glow.addColorStop(0,mode==='Дождь'?'rgba(255,239,207,.24)':'rgba(255,239,190,.68)');glow.addColorStop(.25,'rgba(255,231,190,.19)');glow.addColorStop(1,'rgba(255,231,190,0)');skyCtx.fillStyle=glow;skyCtx.fillRect(1000,80,900,850);}
- let seed=mode==='Ночь'?7781:4419;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
- const count=mode==='Ночь'?48:mode==='Дождь'?170:mode==='Облачно'?145:105;
- for(let i=0;i<count;i++){const x=rand()*2300-120,y=210+rand()*510,rx=(mode==='Ясно'?35:65)+rand()*(mode==='Ясно'?100:190),ry=14+rand()*42,a=(mode==='Ясно' ? 0.025 : mode==='Ночь' ? 0.035 : 0.055)+rand()*.075;const c=skyCtx.createRadialGradient(x,y,2,x,y,rx);c.addColorStop(0,mode==='Ночь'?'rgba(190,207,230,'+a+')':'rgba(255,255,255,'+a+')');c.addColorStop(.55,mode==='Дождь'?'rgba(45,61,76,'+(a*.8)+')':'rgba(255,255,255,'+(a*.55)+')');c.addColorStop(1,'rgba(255,255,255,0)');skyCtx.fillStyle=c;skyCtx.beginPath();skyCtx.ellipse(x,y,rx,ry,rand()*.12,0,Math.PI*2);skyCtx.fill();}
- if(mode==='Ночь'){for(let i=0;i<260;i++){const x=rand()*2048,y=rand()*500;skyCtx.fillStyle='rgba(255,255,235,'+(.25+rand()*.65)+')';skyCtx.fillRect(x,y,1+rand()*1.4,1+rand()*1.4);}}
- if(skyTexture)skyTexture.needsUpdate=true;
-}
-skyTexture=new THREE.CanvasTexture(skyCanvas);skyTexture.colorSpace=THREE.SRGBColorSpace;skyTexture.mapping=THREE.EquirectangularReflectionMapping;paintSky(weather);
-// Use the sky texture as the actual scene background. This avoids sphere clipping or camera-inside issues on mobile GPUs.
-scene.background=new THREE.Color(0x87b9d5);
-
-const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,26000);
-let cameraYaw=Math.PI,cameraPitch=.52,cameraDistance=22,cameraDrag=false,lastCamX=0,lastCamY=0;const cameraCanvasTarget=()=>{};
-let renderer;
-try{
- // Create the GPU context explicitly instead of relying on browser defaults.
- // Some Android browsers expose WebGL only when the context attributes are requested directly.
- const renderCanvas=document.createElement('canvas');
- const glAttributes={alpha:true,antialias:false,depth:true,stencil:false,premultipliedAlpha:true,preserveDrawingBuffer:false,powerPreference:'default',failIfMajorPerformanceCaveat:false};
- let glContext=null,glType='';
- for(const type of ['webgl2','webgl','experimental-webgl']){
-  try{glContext=renderCanvas.getContext(type,glAttributes);if(glContext){glType=type;break;}}catch(contextError){console.warn('AZNEX GPU context attempt failed:',type,contextError);}
- }
- if(!glContext)throw new Error('Браузер не предоставил WebGL-контекст. Проверь аппаратное ускорение Chrome.');
- renderer=new THREE.WebGLRenderer({canvas:renderCanvas,context:glContext,antialias:false,alpha:true,stencil:false,depth:true,failIfMajorPerformanceCaveat:false,preserveDrawingBuffer:false});
- console.info('AZNEX RP GPU renderer:',glType,glContext.getParameter(glContext.VERSION));
-}
-catch(secondError){
- console.warn('WebGL unavailable; starting 2D fallback world:',secondError);
- const canvas=document.getElementById('cityFallback'),ctx2=canvas.getContext('2d');
- canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1;pointer-events:none';
- let px=0,steer=0,speed=0,carMode=false,started=false,last=0;
- function resize2(){const d=Math.min(devicePixelRatio||1,1.25);canvas.width=Math.round(innerWidth*d);canvas.height=Math.round(innerHeight*d);ctx2.setTransform(d,0,0,d,0,0)}
- function draw2(t){
-  const w=innerWidth,h=innerHeight,hor=h*.39;
-  ctx2.clearRect(0,0,w,h);
-  const sky=ctx2.createLinearGradient(0,0,0,hor);sky.addColorStop(0,'#123747');sky.addColorStop(1,'#a9c9c4');ctx2.fillStyle=sky;ctx2.fillRect(0,0,w,hor);
-  ctx2.fillStyle='#f4d99a';ctx2.beginPath();ctx2.arc(w*.78,h*.15,Math.max(18,w*.035),0,Math.PI*2);ctx2.fill();
-  ctx2.fillStyle='#526b61';ctx2.fillRect(0,hor,w,h-hor);
-  for(let i=0;i<19;i++){const x=((i*97-w*.12+px*.12)%(w*1.25)+w*1.25)%(w*1.25)-w*.12;const bh=25+(i*37%95),bw=22+(i*19%36);ctx2.fillStyle=['#526b75','#71858a','#435d68','#879995'][i%4];ctx2.fillRect(x,hor-bh,bw,bh);ctx2.fillStyle='#d7c9a0';for(let yy=hor-bh+8;yy<hor-5;yy+=13)for(let xx=x+6;xx<x+bw-4;xx+=11){ctx2.fillRect(xx,yy,4,5)}}
-  ctx2.fillStyle='#34464a';ctx2.beginPath();ctx2.moveTo(w*.39,hor);ctx2.lineTo(w*.61,hor);ctx2.lineTo(w*1.12,h);ctx2.lineTo(-w*.12,h);ctx2.closePath();ctx2.fill();
-  ctx2.strokeStyle='#d6d0b4';ctx2.lineWidth=4;ctx2.beginPath();ctx2.moveTo(w*.39,hor);ctx2.lineTo(-w*.12,h);ctx2.moveTo(w*.61,hor);ctx2.lineTo(w*1.12,h);ctx2.stroke();
-  const shift=(t*.00022*speed)%1;
-  ctx2.strokeStyle='#f5d979';ctx2.lineWidth=3;
-  for(let i=0;i<8;i++){const q=((i/8+shift)%1),y=hor+(h-hor)*q*q,x=w/2+steer*60*q;const len=3+q*28;ctx2.beginPath();ctx2.moveTo(x,y);ctx2.lineTo(x,y+len);ctx2.stroke()}
-  for(let side=0;side<2;side++){for(let i=0;i<7;i++){const q=((i/7+shift*.7)%1),y=hor+(h-hor)*q*q,x=w/2+(side?1:-1)*(w*.23+q*w*.5);const r=4+q*22;ctx2.fillStyle='#244c3b';ctx2.beginPath();ctx2.arc(x,y-r,r,0,Math.PI*2);ctx2.fill();ctx2.fillStyle='#66543e';ctx2.fillRect(x-2,y-r,4,r*1.5)}}
-  const cx=w/2+steer*75,cy=h*.82;ctx2.fillStyle=carMode?'#d5b45f':'#d7e9e5';ctx2.beginPath();ctx2.moveTo(cx-27,cy+25);ctx2.lineTo(cx-21,cy-12);ctx2.lineTo(cx-12,cy-29);ctx2.lineTo(cx+12,cy-29);ctx2.lineTo(cx+21,cy-12);ctx2.lineTo(cx+27,cy+25);ctx2.closePath();ctx2.fill();ctx2.fillStyle='#18323b';ctx2.fillRect(cx-14,cy-20,28,17);ctx2.fillStyle='#f8e5b0';ctx2.fillRect(cx-23,cy+13,8,5);ctx2.fillRect(cx+15,cy+13,8,5);
-  ctx2.fillStyle='#e9f6ef';ctx2.font='bold 12px Arial';ctx2.fillText('DUSHANBE · AZNEX CITY',14,hor+22);
-  if(started)requestAnimationFrame(draw2);
- }
- resize2();draw2(0);addEventListener('resize',resize2);
- const menu=document.getElementById('menu'),start=document.getElementById('start'),name=document.getElementById('name');
- if(start)start.onclick=()=>{started=true;menu.style.display='none';document.getElementById('nick').textContent=(name.value||'Гражданин').slice(0,18);requestAnimationFrame(draw2)};
- const stick=document.getElementById('stick'),nub=document.getElementById('nub');
- if(stick){stick.addEventListener('pointerdown',e=>{stick.setPointerCapture(e.pointerId);steer=Math.max(-1,Math.min(1,(e.offsetX-62)/45))});stick.addEventListener('pointermove',e=>{if(e.buttons)steer=Math.max(-1,Math.min(1,(e.offsetX-62)/45))});stick.addEventListener('pointerup',()=>steer=0);stick.addEventListener('pointercancel',()=>steer=0)}
- const car=document.getElementById('carBtn');if(car)car.onclick=()=>{carMode=!carMode;car.textContent=carMode?'🚶 ВЫЙТИ':'🚗 АВТО'};
- const gas=document.getElementById('gas'),brake=document.getElementById('brake');
- if(gas){gas.addEventListener('pointerdown',()=>speed=1);gas.addEventListener('pointerup',()=>speed=0);gas.addEventListener('pointercancel',()=>speed=0)}
- if(brake){brake.addEventListener('pointerdown',()=>speed=-.5);brake.addEventListener('pointerup',()=>speed=0);brake.addEventListener('pointercancel',()=>speed=0)}
- window.openPanel=(key)=>{const modal=document.getElementById('modal');document.getElementById('modalTitle').textContent=({map:'Карта города',work:'Работа',shop:'Магазин',weather:'Погода',profile:'Профиль',inventory:'Инвентарь',garage:'Гараж',tasks:'Задания',business:'Бизнес',graphics:'Графика'}[key]||'AZNEX RP');document.getElementById('modalBody').textContent='Этот раздел будет доступен в полном игровом режиме.';modal.style.display='flex'};
- window.closePanel=()=>document.getElementById('modal').style.display='none';
- const modal=document.getElementById('modal');if(modal)modal.style.display='none';
- return;
-}}
-renderer.setPixelRatio(Math.min(devicePixelRatio,1));renderer.setSize(innerWidth,innerHeight);renderer.domElement.style.cssText='position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1;touch-action:none';root.appendChild(renderer.domElement);renderer.shadowMap.enabled=false;renderer.shadowMap.type=THREE.BasicShadowMap;renderer.shadowMap.autoUpdate=false;renderer.toneMappingExposure=1.04;
-renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.04;renderer.sortObjects=true;
-const hemi=new THREE.HemisphereLight(0xdceeff,0x5a604b,1.05);scene.add(hemi);
-const sun=new THREE.DirectionalLight(0xffedcf,2.0);sun.position.set(-180,360,220);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-260;sun.shadow.camera.right=260;sun.shadow.camera.top=260;sun.shadow.camera.bottom=-260;sun.shadow.camera.near=1;sun.shadow.camera.far=900;sun.shadow.bias=-0.00018;sun.shadow.normalBias=0.025;scene.add(sun);
-const fillLight=new THREE.DirectionalLight(0xa8cfff,.38);fillLight.position.set(360,180,-420);scene.add(fillLight);
-const mat=c=>new THREE.MeshStandardMaterial({color:c,roughness:.9});
-const colliders=[];
-function addCollider(x,z,hx,hz,type='obstacle'){colliders.push({x,z,hx,hz,type});}
-function blockedAt(x,z,r,ignoreCar=null){
- for(const c of colliders){if(Math.abs(x-c.x)<c.hx+r && Math.abs(z-c.z)<c.hz+r)return true;}
- for(const c of cars){if(c===ignoreCar)continue;const dx=x-c.position.x,dz=z-c.position.z;if(dx*dx+dz*dz<(r+1.35)*(r+1.35))return true;}
- return false;
-}
-function cube(x,y,z,sx,sy,sz,color){let m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),mat(color));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m}
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(240,240),new THREE.MeshBasicMaterial({color:0x9b9a86}));ground.rotation.x=-Math.PI/2;ground.position.y=-.08;ground.visible=true;scene.add(ground);
-// Ручная статическая 3D-сцена центрального Душанбе. Никаких запросов к Overpass/API.
-// Реальная картографическая подложка Душанбе. 3D-здания будем обводить по видимым контурам кварталов.
-// Ненавязчивая бесшовная фактура земли вместо однотонной заливки.
-// AZNEX CITY ground: warm stone/concrete atlas instead of a green field.
-const groundCanvas=document.createElement('canvas');groundCanvas.width=512;groundCanvas.height=512;
-const groundCtx=groundCanvas.getContext('2d'),groundPixels=groundCtx.createImageData(512,512);
-let groundSeed=90210;
-for(let y=0;y<512;y++)for(let x=0;x<512;x++){
- groundSeed=(groundSeed*1664525+1013904223)>>>0;
- const n=((groundSeed>>>24)&255)-128,idx=(y*512+x)*4;
- const seam=(x%64<2||y%64<2)?-13:0;
- const base=132+n*.105+seam;
- groundPixels.data[idx]=base+10;groundPixels.data[idx+1]=base+7;groundPixels.data[idx+2]=base+1;groundPixels.data[idx+3]=255;
-}
-groundCtx.putImageData(groundPixels,0,0);
-groundCtx.globalAlpha=.12;groundCtx.strokeStyle='#e8e0d0';groundCtx.lineWidth=1;
-for(let y=0;y<=512;y+=64){groundCtx.beginPath();groundCtx.moveTo(0,y);groundCtx.lineTo(512,y);groundCtx.stroke();}
-for(let x=0;x<=512;x+=64){groundCtx.beginPath();groundCtx.moveTo(x,0);groundCtx.lineTo(x,512);groundCtx.stroke();}
-groundCtx.globalAlpha=1;
-const groundTexture=new THREE.CanvasTexture(groundCanvas);groundTexture.wrapS=groundTexture.wrapT=THREE.RepeatWrapping;groundTexture.repeat.set(240,240);groundTexture.colorSpace=THREE.SRGBColorSpace;groundTexture.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
-const cityGround=new THREE.Mesh(new THREE.PlaneGeometry(18000,18000),new THREE.MeshBasicMaterial({map:groundTexture,color:0xffffff,toneMapped:false}));
-cityGround.rotation.x=-Math.PI/2;cityGround.position.set(0,-.32,0);cityGround.receiveShadow=false;cityGround.visible=true;scene.add(cityGround);
-const OSM_CENTER={lat:38.57393,lon:68.78536,worldX:0,worldZ:-27};
-const osmLoader=new THREE.TextureLoader();osmLoader.setCrossOrigin('anonymous');
-let osmLoaded=0,osmFailed=0,osmFailureToast=false;
-const osmTileMeshes=[];let osmBuildingsLoaded=false;
-function addOSMTileLayer(zoom,layerY,radius){
- const n=2**zoom,latRad=OSM_CENTER.lat*Math.PI/180;
- const tx=(OSM_CENTER.lon+180)/360*n;
- const ty=(1-Math.asinh(Math.tan(latRad))/Math.PI)/2*n;
- const tileMeters=40075016.686*Math.cos(latRad)/n;
- for(let dx=-radius;dx<=radius;dx++)for(let dy=-radius;dy<=radius;dy++){
-  const ix=Math.floor(tx)+dx,iy=Math.floor(ty)+dy;
-  const url='https://tile.openstreetmap.org/'+zoom+'/'+ix+'/'+iy+'.png';
-  osmLoader.load(url,texture=>{
-   texture.colorSpace=THREE.SRGBColorSpace;
-   const mesh=new THREE.Mesh(new THREE.PlaneGeometry(tileMeters,tileMeters),new THREE.MeshBasicMaterial({map:texture,toneMapped:false}));
-   mesh.rotation.x=-Math.PI/2;
-   mesh.position.set(OSM_CENTER.worldX+(ix+.5-tx)*tileMeters,layerY,OSM_CENTER.worldZ+(iy+.5-ty)*tileMeters);
-   mesh.renderOrder=1;if(!osmBuildingsLoaded){scene.add(mesh);osmTileMeshes.push(mesh);}else{texture.dispose();mesh.geometry.dispose();mesh.material.dispose();}osmLoaded++;
-   if(osmLoaded===1)$('mapAttribution').textContent='© OpenStreetMap contributors · карта Душанбе';
-  },undefined,()=>{
-   osmFailed++;
-   if(!osmFailureToast){osmFailureToast=true;console.warn('OSM tile load failed:',url);}
-  });
- }
-}
-// Надёжная офлайн-карта игрового района. Не зависит от загрузки внешних OSM-серверов.
-function addOfflineMapLayer(){
- const c=document.createElement('canvas');c.width=2048;c.height=2048;
- const g=c.getContext('2d');
- const px=v=>(v+900)/1800*2048;
- const pz=v=>(v+900)/1800*2048;
- g.fillStyle='#e8e0d1';g.fillRect(0,0,2048,2048);
- // кварталы и внутренние проезды
- for(let x=-840;x<900;x+=120)for(let z=-840;z<900;z+=115){
-  const xx=px(x),yy=pz(z);
-  g.fillStyle=((Math.floor((x+840)/120)+Math.floor((z+840)/115))%5===0)?'#c9d2bd':'#e8e3d7';
-  g.fillRect(xx+9,yy+9,px(x+108)-xx-18,pz(z+103)-yy-18);
-  g.strokeStyle='#c1bbae';g.lineWidth=2;g.strokeRect(xx+9,yy+9,px(x+108)-xx-18,pz(z+103)-yy-18);
- }
- // второстепенные улицы
- g.strokeStyle='#faf8f1';g.lineCap='round';g.lineJoin='round';g.lineWidth=13;
- for(let x=-840;x<=840;x+=120){g.beginPath();g.moveTo(px(x),0);g.lineTo(px(x),2048);g.stroke();}
- for(let z=-840;z<=840;z+=115){g.beginPath();g.moveTo(0,pz(z));g.lineTo(2048,pz(z));g.stroke();}
- // крупные городские магистрали
- function road(points,width,color='#555d61'){
-  g.beginPath();points.forEach((q,i)=>i?g.lineTo(px(q[0]),pz(q[1])):g.moveTo(px(q[0]),pz(q[1])));
-  g.lineCap='round';g.lineJoin='round';g.strokeStyle='#c9c3b7';g.lineWidth=width+13;g.stroke();
-  g.strokeStyle=color;g.lineWidth=width;g.stroke();
-  g.strokeStyle='rgba(246,226,166,.78)';g.lineWidth=2.4;g.setLineDash([18,16]);g.stroke();g.setLineDash([]);
-  g.strokeStyle='rgba(255,255,255,.32)';g.lineWidth=1;g.stroke();
- }
- road([[0,-900],[0,900]],34);
- road([[-900,-27],[900,-27]],30);
- road([[-700,520],[-350,260],[0,0],[390,-270],[760,-520]],20);
- road([[-600,-570],[-250,-350],[150,-100],[520,130],[900,350]],17);
- // скверы и зелёные зоны
- function park(x,z,w,h,label){
-  g.fillStyle='#a9c39d';g.fillRect(px(x),pz(z),px(x+w)-px(x),pz(z+h)-pz(z));
-  g.strokeStyle='#7eaa7c';g.lineWidth=3;g.strokeRect(px(x),pz(z),px(x+w)-px(x),pz(z+h)-pz(z));
-  g.fillStyle='#527b55';g.font='bold 19px Arial';g.textAlign='center';g.fillText(label,px(x+w/2),pz(z+h/2));
- }
- park(55,80,190,145,'СКВЕР');park(-390,-390,175,120,'ПАРК');park(340,400,190,150,'ЗЕЛЁНАЯ ЗОНА');
- // Детализация поверхности: тротуарная плитка, зелёные зоны и кроны деревьев.
- function plantPark(x,z,w,h,count){
-  const left=px(x),top=pz(z),right=px(x+w),bottom=pz(z+h);
-  g.fillStyle='rgba(222,216,198,.62)';g.fillRect(left+8,top+8,right-left-16,bottom-top-16);
-  g.strokeStyle='rgba(239,235,221,.8)';g.lineWidth=5;g.beginPath();g.moveTo(left+14,top+(bottom-top)*.5);g.lineTo(right-14,top+(bottom-top)*.5);g.stroke();
-  let seed=Math.floor(x*13+z*7+count);const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
-  for(let i=0;i<count;i++){
-   const tx=left+18+rnd()*(right-left-36),ty=top+18+rnd()*(bottom-top-36),r=5+rnd()*8;
-   g.fillStyle='rgba(35,56,38,.22)';g.beginPath();g.arc(tx+2,ty+3,r+1,0,Math.PI*2);g.fill();
-   g.fillStyle=['#547b50','#64875a','#789466','#456f4c'][i%4];g.beginPath();g.arc(tx,ty,r,0,Math.PI*2);g.fill();
-   g.fillStyle='rgba(193,207,145,.42)';g.beginPath();g.arc(tx-r*.25,ty-r*.3,r*.42,0,Math.PI*2);g.fill();
-  }
- }
- plantPark(55,80,190,145,90);plantPark(-390,-390,175,120,65);plantPark(340,400,190,150,95);
- // Небольшая естественная зернистость покрытия, чтобы карта не выглядела плоской заливкой.
- let surfaceSeed=9021;const surfaceRand=()=>{surfaceSeed=(surfaceSeed*1664525+1013904223)>>>0;return surfaceSeed/4294967296;};
- g.save();g.globalAlpha=.12;
- for(let i=0;i<18000;i++){const x=surfaceRand()*2048,y=surfaceRand()*2048;g.fillStyle=i%2?'#6f716a':'#ffffff';g.fillRect(x,y,1+surfaceRand()*2,1+surfaceRand()*2);}
- g.restore();
- // ориентиры и подписи
- g.textAlign='center';g.font='bold 25px Arial';g.fillStyle='#4b5554';
- g.fillText('ДУШАНБЕ · ЦЕНТР',px(0),pz(-110));
- g.font='bold 17px Arial';g.fillStyle='#59615f';
- g.fillText('ПРОСПЕКТ РУДАКИ',px(0)+80,pz(-650));
- g.fillText('ПЛОЩАДЬ ИСМОИЛИ СОМОНИ',px(175),pz(-65));
- g.fillText('AZNEX CITY',px(300),pz(40));
- const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
- const mapMaterial=new THREE.MeshBasicMaterial({map:tex,toneMapped:false,side:THREE.DoubleSide,depthWrite:true,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
- const plane=new THREE.Mesh(new THREE.PlaneGeometry(1800,1800),mapMaterial);
- // Place the raster map below 3D roads so the city geometry stays visible.
-  plane.rotation.x=-Math.PI/2;plane.position.set(0,-.08,0);plane.renderOrder=1;plane.frustumCulled=false;scene.add(plane);
- window.aznexMapPlane=plane;
- // Keep the offline city map above the terrain on every device and after graphics changes.
- plane.visible=true;
-}
-$('mapAttribution').textContent='AZNEX RP · ОФЛАЙН-КАРТА ИГРОВОГО РАЙОНА';
-addOfflineMapLayer();
-// Реальные ориентиры центрального Душанбе: позиции привязаны к координатам OSM.
-const lmStone=new THREE.MeshStandardMaterial({color:0xd9d3c7,roughness:.82});
-const lmWhite=new THREE.MeshStandardMaterial({color:0xe7e3d9,roughness:.78});
-const lmRoof=new THREE.MeshStandardMaterial({color:0x777c80,roughness:.9});
-const lmGlass=new THREE.MeshStandardMaterial({color:0x42677a,roughness:.28,metalness:.16});
-const lmDark=new THREE.MeshStandardMaterial({color:0x263a45,roughness:.4});
-const lmGold=new THREE.MeshStandardMaterial({color:0xb99b62,metalness:.42,roughness:.42});
-function geoToWorld(lat,lon){
- const lat0=OSM_CENTER.lat*Math.PI/180;
- return {x:(lon-OSM_CENTER.lon)*111319.49*Math.cos(lat0),z:OSM_CENTER.worldZ-(lat-OSM_CENTER.lat)*111319.49};
-}
-
-// Реальные контуры зданий из OpenStreetMap. Геометрия строится по координатам OSM,
-// а не по случайным прямоугольным кварталам. Растровая карта остаётся резервом,
-// пока сервер не вернул полноценные данные зданий.
-async function loadOSMBuildings(){
- const bbox='38.558,68.765,38.590,68.805';
- const query='[out:json][timeout:45];way["building"]('+bbox+');out tags geom;';
- const endpoints=[
-  'https://overpass-api.de/api/interpreter',
-  'https://overpass.kumi.systems/api/interpreter',
-  'https://overpass.private.coffee/api/interpreter'
- ];
- let elements=null,lastError='Нет ответа от серверов OSM';
- for(const endpoint of endpoints){
-  try{
-   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),50000);
-   let response;
-   try{
-    response=await fetch(endpoint+'?data='+encodeURIComponent(query),{
-     method:'GET',mode:'cors',credentials:'omit',cache:'no-store',signal:controller.signal,
-     headers:{'Accept':'application/json'}
-    });
-    if(!response.ok)throw new Error('HTTP '+response.status);
-    const json=await response.json();elements=json.elements||[];
-   }finally{clearTimeout(timer);}
-   if(elements&&elements.length)break;
-   lastError='Сервер OSM вернул пустой список';
-  }catch(err){
-   lastError=err&&err.message?err.message:'Ошибка сети';
-   console.warn('OSM endpoint failed:',endpoint,lastError);
-  }
- }
- if(!elements||!elements.length){
-  $('mapAttribution').textContent='3D OSM: сервер недоступен · © OpenStreetMap';
-  toast('Не удалось загрузить 3D OSM: '+lastError);
-  return;
- }
- toast('Получены данные OSM: '+elements.length+' контуров');
- const positions=[],normals=[],indices=[];let vertexOffset=0,added=0;
- const material=new THREE.MeshStandardMaterial({color:0xc2b9a8,roughness:.88,metalness:.025});
- const candidates=elements.filter(e=>e.type==='way'&&e.geometry&&e.geometry.length>=4);
- candidates.sort((a,b)=>{
-  const center=e=>{let x=0,z=0;for(const p of e.geometry){const q=geoToWorld(p.lat,p.lon);x+=q.x;z+=q.z;}return Math.hypot(x/e.geometry.length,z/e.geometry.length)};
-  return center(a)-center(b);
- });
- for(const way of candidates.slice(0,2200)){
-  const points=way.geometry.map(p=>geoToWorld(p.lat,p.lon));
-  if(points.some(p=>!Number.isFinite(p.x)||!Number.isFinite(p.z)))continue;
-  const shape=new THREE.Shape();
-  shape.moveTo(points[0].x,-points[0].z);
-  for(let i=1;i<points.length;i++)shape.lineTo(points[i].x,-points[i].z);
-  shape.closePath();
-  const tags=way.tags||{};
-  let h=parseFloat(String(tags.height||'').replace(/[^\d.]/g,''));
-  if(!Number.isFinite(h)||h<2)h=(parseInt(tags['building:levels']||'2',10)||2)*3.1;
-  h=THREE.MathUtils.clamp(h,3,100);
-  try{
-   const geometry=new THREE.ExtrudeGeometry(shape,{depth:h,bevelEnabled:false,curveSegments:1});
-   geometry.rotateX(-Math.PI/2);
-   const p=geometry.attributes.position.array,n=geometry.attributes.normal.array;
-   for(let i=0;i<p.length;i++)positions.push(p[i]);
-   for(let i=0;i<n.length;i++)normals.push(n[i]);
-   const idx=geometry.index?geometry.index.array:null;
-   if(idx){for(let i=0;i<idx.length;i++)indices.push(idx[i]+vertexOffset);}
-   else{for(let i=0;i<p.length/3;i++)indices.push(vertexOffset+i);}
-   vertexOffset+=p.length/3;added++;geometry.dispose();
-  }catch(err){console.warn('Skipped invalid OSM building:',way.id);}
- }
- if(!added){toast('OSM не вернул пригодные контуры зданий');return;}
- const merged=new THREE.BufferGeometry();
- merged.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
- merged.setAttribute('normal',new THREE.Float32BufferAttribute(normals,3));
- merged.setIndex(indices);merged.computeBoundingSphere();
- const buildingMesh=new THREE.Mesh(merged,material);buildingMesh.frustumCulled=true;buildingMesh.renderOrder=2;buildingMesh.castShadow=true;buildingMesh.receiveShadow=true;scene.add(buildingMesh);
- osmBuildingsLoaded=true;
- osmTileMeshes.forEach(tile=>{scene.remove(tile);tile.geometry.dispose();tile.material.map?.dispose();tile.material.dispose();});
- osmTileMeshes.length=0;
- $('mapAttribution').textContent='3D-здания © OpenStreetMap contributors';
- toast('Построено 3D-зданий OSM: '+added);
-}
-
-function lmBox(parent,x,y,z,w,h,d,material){
- const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);parent.add(m);return m;
-}
-
-function addBuildingSign(parent,text,x,y,z,w,h,face='front'){
- const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=256;
- const c=canvas.getContext('2d');
- c.fillStyle='#26343c';c.fillRect(0,0,1024,256);
- c.strokeStyle='#89959b';c.lineWidth=10;c.strokeRect(9,9,1006,238);
- c.fillStyle='#f1f3f2';c.textAlign='center';c.textBaseline='middle';
- const lines=text.split('|');
- if(lines.length===1){c.font='bold 76px Arial';c.fillText(lines[0],512,132,940);}
- else{c.font='bold 62px Arial';c.fillText(lines[0],512,91,940);c.font='bold 48px Arial';c.fillText(lines[1],512,174,940);}
- const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;
- const sign=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide,toneMapped:false}));
- sign.position.set(x,y,z);if(face==='back')sign.rotation.y=Math.PI;parent.add(sign);
- const frame=new THREE.Mesh(new THREE.BoxGeometry(w+.35,h+.3,.18),new THREE.MeshStandardMaterial({color:0x56616a,roughness:.82}));
- frame.position.set(x,y,z+(face==='back'?.1:-.1));parent.add(frame);sign.position.z+=face==='back'?.205:-.205;
- return sign;
-}
-function addLibrary3D(){
- const p=geoToWorld(38.57319,68.78366),g=new THREE.Group();g.position.set(p.x,0,p.z);scene.add(g);
- // Национальная библиотека: симметричный многоэтажный общественный комплекс.
- lmBox(g,0,11,0,76,22,46,lmWhite);lmBox(g,0,22,0,68,2.2,42,lmRoof);
- lmBox(g,0,16,-24,42,10,12,lmStone);lmBox(g,0,23,-24,34,3,13,lmWhite);
- lmBox(g,-24,14,0,23,28,40,lmWhite);lmBox(g,24,14,0,23,28,40,lmWhite);
- lmBox(g,0,27,0,34,8,27,lmWhite);lmBox(g,0,31,0,27,1.2,20,lmGold);
- for(const x of [-31,-23,23,31]){const c=new THREE.Mesh(new THREE.CylinderGeometry(.48,.62,18,10),lmGold);c.position.set(x,9,-23.2);g.add(c);}
- for(let floor=0;floor<5;floor++)for(let i=0;i<13;i++)lmBox(g,-30+i*5,4+floor*3.6,-23.15,2.15,1.8,.18,lmGlass);
- for(const side of [-1,1])for(let floor=0;floor<6;floor++)for(let i=0;i<6;i++)lmBox(g,side*38.12,3.5+floor*3.5,-17+i*6,.16,1.8,2.4,lmGlass);
- lmBox(g,0,.45,-31,34,.9,13,lmStone);lmBox(g,0,1.1,-27,27,.45,8,lmWhite);lmBox(g,0,3.1,-23.05,9,5.8,.28,lmDark);
- addBuildingSign(g,'НАЦИОНАЛЬНАЯ БИБЛИОТЕКА',0,8.2,-23.35,28,4.8,'back');
- addCollider(p.x,p.z,40,30,'national-library');
-}
-function addParliament3D(){
- const p=geoToWorld(38.57365,68.78795),g=new THREE.Group();g.position.set(p.x,0,p.z);scene.add(g);
- // Здание Маджлиси Оли: центральный корпус, парадный фасад и колоннада.
- lmBox(g,0,8,0,72,16,36,lmStone);lmBox(g,0,16,0,66,1.2,33,lmRoof);
- lmBox(g,0,12,-19,30,8,10,lmWhite);lmBox(g,0,17,-19,24,2,10,lmGold);
- for(let i=0;i<9;i++){const c=new THREE.Mesh(new THREE.CylinderGeometry(.38,.52,10,10),lmWhite);c.position.set(-25+i*6.25,5,-18.4);g.add(c);}
- for(let floor=0;floor<4;floor++)for(let i=0;i<11;i++){const x=-31+i*6.2;lmBox(g,x,3+floor*3.4,-18.12,2.2,1.7,.16,lmGlass);lmBox(g,x,3+floor*3.4,18.12,2.2,1.7,.16,lmGlass);}
- lmBox(g,0,.5,-25,32,1,12,lmStone);
- addBuildingSign(g,'МАДЖЛИСИ ОЛИ',0,13,-18.65,25,4.8,'back');
- addCollider(p.x,p.z,38,22,'supreme-assembly');
-}
-function addOperaTheatre3D(){
- const p=geoToWorld(38.56869,68.79492),g=new THREE.Group();g.position.set(p.x,0,p.z);scene.add(g);
- // Театр оперы и балета им. Садриддина Айни: советская неоклассика,
- // длинный симметричный фасад, центральный портик и фронтон.
- lmBox(g,0,.65,0,72,1.3,43,lmStone);
- lmBox(g,0,8,0,62,14,34,lmWhite);
- lmBox(g,-25,6,1,15,11,37,lmStone);lmBox(g,25,6,1,15,11,37,lmStone);
- lmBox(g,0,15,0,66,1.5,37,lmRoof);
- lmBox(g,0,10,17.35,30,9,2.2,lmWhite);
- for(let i=0;i<9;i++){
-  const x=-24+i*6;
-  const c=new THREE.Mesh(new THREE.CylinderGeometry(.48,.62,9,12),lmStone);
-  c.position.set(x,5.6,18.7);g.add(c);
-  lmBox(g,x,10.3,18.7,1.3,.35,1.3,lmGold);
- }
- const ped=new THREE.Shape();ped.moveTo(-18,0);ped.lineTo(18,0);ped.lineTo(0,8);ped.closePath();
- const pedMesh=new THREE.Mesh(new THREE.ExtrudeGeometry(ped,{depth:1.3,bevelEnabled:false}),lmStone);
- pedMesh.position.set(0,14.7,18.6);g.add(pedMesh);
- lmBox(g,0,5.3,19.85,8,7,.28,lmDark);
- for(let floor=0;floor<3;floor++)for(let i=0;i<13;i++){
-  const x=-29+i*4.85;
-  lmBox(g,x,3.3+floor*3.2,17.2,1.7,1.7,.16,lmGlass);
- }
- lmBox(g,0,1.2,27,28,1.2,9,lmStone);
- addBuildingSign(g,'ТЕАТР ИМ. АЙНИ',0,13.2,20.15,25,4.8,'front');
- addCollider(p.x,p.z,38,24,'ayni-opera');
-}
-function addNationalMuseum3D(){
- const p=geoToWorld(38.582104,68.778953),g=new THREE.Group();g.position.set(p.x,0,p.z);scene.add(g);
- // Национальный музей Таджикистана: крупный современный музейный корпус,
- // центральный вход, симметричные боковые объёмы и многоярусная крыша.
- lmBox(g,0,.8,0,78,1.6,54,lmStone);
- lmBox(g,0,9,0,68,16,44,lmWhite);
- lmBox(g,-23,12,0,22,22,40,lmStone);
- lmBox(g,23,12,0,22,22,40,lmStone);
- lmBox(g,0,19,0,28,4,32,lmWhite);
- lmBox(g,0,22,0,22,2,26,lmRoof);
- lmBox(g,0,14,23,28,12,4,lmWhite);
- for(let i=0;i<7;i++){
-  const x=-18+i*6;
-  const c=new THREE.Mesh(new THREE.CylinderGeometry(.5,.62,8,12),lmGold);
-  c.position.set(x,4.7,25.3);g.add(c);
- }
- for(let floor=0;floor<4;floor++)for(let i=0;i<13;i++){
-  const x=-30+i*5;
-  lmBox(g,x,3.3+floor*3.5,22.15,2.1,1.9,.18,lmGlass);
- }
- lmBox(g,0,1.1,31,34,1.1,10,lmStone);
- addBuildingSign(g,'НАЦИОНАЛЬНЫЙ МУЗЕЙ',0,13.5,25.35,30,4.8,'front');
- addCollider(p.x,p.z,41,29,'national-museum');
-}
-
-function addWritersUnion3D(){
- const p=geoToWorld(38.58376,68.783918),g=new THREE.Group();g.position.set(p.x,0,p.z);scene.add(g);
- // Союз писателей: советский модернизм, ступенчатые горизонтальные объёмы и глубокие оконные ленты.
- lmBox(g,0,.7,0,52,1.4,34,lmStone);
- lmBox(g,0,6.5,0,44,11,28,lmStone);
- lmBox(g,0,13,0,35,2,24,lmRoof);
- lmBox(g,-5,10,1,25,7,24,lmWhite);
- lmBox(g,12,9,-1,14,8,25,lmStone);
- for(let floor=0;floor<3;floor++)for(let i=0;i<12;i++){
-  const x=-19+i*3.45;
-  lmBox(g,x,3.3+floor*3.15,14.12,2.45,1.55,.18,lmGlass);
- }
- for(let i=0;i<7;i++){
-  const x=-17+i*5.6;
-  lmBox(g,x,7.2,14.32,.22,8.2,.22,lmGold);
- }
- lmBox(g,0,1.1,19,23,1.1,7,lmStone);
- addBuildingSign(g,'СОЮЗ ПИСАТЕЛЕЙ ТАДЖИКИСТАНА',0,9.1,14.35,32,4.2,'front');
- // Небольшая площадка и стилизованная скульптурная группа у сада.
- const pl=new THREE.Mesh(new THREE.CylinderGeometry(4.8,5.2,.45,20),lmStone);pl.position.set(-31,.25,8);g.add(pl);
- for(const x of [-32.2,-29.8]){
-  const bust=new THREE.Mesh(new THREE.SphereGeometry(.62,12,10),lmGold);bust.position.set(x,2.25,8);g.add(bust);
-  lmBox(g,x,1.05,8,1.25,1.7,.85,lmStone);
- }
- addCollider(p.x,p.z,29,20,'writers-union');
-}
-function addRohatTeahouse3D(){
- const p=geoToWorld(38.5778,68.7898),g=new THREE.Group();g.position.set(p.x,0,p.z);scene.add(g);
- // Чойхонаи «Роҳат»: традиционная чайхана с открытой колоннадой и высоким резным навесом.
- lmBox(g,0,.45,0,42,.9,30,lmStone);
- lmBox(g,0,4.2,0,34,7.2,22,lmWhite);
- lmBox(g,0,8.1,0,39,.9,27,lmGold);
- // Открытые аркады по периметру.
- for(let x=-15;x<=15;x+=5){
-  const c=new THREE.Mesh(new THREE.CylinderGeometry(.32,.42,6.2,10),lmGold);
-  c.position.set(x,3.6,11.4);g.add(c);
-  const c2=c.clone();c2.position.z=-11.4;g.add(c2);
- }
- for(let z=-8;z<=8;z+=5){
-  const c=new THREE.Mesh(new THREE.CylinderGeometry(.32,.42,6.2,10),lmGold);
-  c.position.set(-17,3.6,z);g.add(c);
-  const c2=c.clone();c2.position.x=17;g.add(c2);
- }
- // Двускатная крыша с декоративными торцами.
- const roofShape=new THREE.Shape();roofShape.moveTo(-21,0);roofShape.lineTo(21,0);roofShape.lineTo(0,5.5);roofShape.closePath();
- const roof=new THREE.Mesh(new THREE.ExtrudeGeometry(roofShape,{depth:29,bevelEnabled:false}),lmRoof);
- roof.position.set(0,8.55,-14.5);g.add(roof);
- lmBox(g,0,8.8,0,34,.35,23,lmGold);
- // Орнаментальные панели фасада.
- for(let i=0;i<9;i++){
-  const x=-16+i*4;
-  const panel=lmBox(g,x,5.1,11.62,2.1,1.8,.16,lmGold);
-  panel.material=lmGold;
-  lmBox(g,x,5.1,11.74,1.45,1.15,.08,lmDark);
- }
- lmBox(g,0,1,17,22,1,7,lmStone);
- addBuildingSign(g,'ЧОЙХОНАИ «РОҲАТ»',0,7.15,11.9,23,3.8,'front');
- addCollider(p.x,p.z,23,18,'rohat-teahouse');
-}
-
-
-
-function addPalaceOfNation3D(){
- const p=geoToWorld(38.57611,68.77861),g=new THREE.Group();g.position.set(p.x,0,p.z);scene.add(g);
- const cream=new THREE.MeshStandardMaterial({color:0xe2dfd5,roughness:.82});
- const stone2=new THREE.MeshStandardMaterial({color:0xbfc3c0,roughness:.88});
- const glass2=new THREE.MeshStandardMaterial({color:0x536b75,roughness:.32});
- lmBox(g,0,.65,0,100,1.3,70,stone2);
- lmBox(g,0,12,0,82,22,54,cream);
- lmBox(g,0,23,-3,58,3,43,stone2);
- lmBox(g,0,18,27,42,13,10,cream);
- for(let i=0;i<13;i++){
-  const x=-36+i*6;
-  const c=new THREE.Mesh(new THREE.CylinderGeometry(.62,.78,13,12),cream);c.position.set(x,7.2,24);g.add(c);
- }
- for(let floor=0;floor<4;floor++)for(let i=0;i<17;i++){
-  const x=-38+i*4.75;
-  lmBox(g,x,4+floor*4.1,27.1,2.25,2.25,.18,glass2);
- }
- const dome=new THREE.Mesh(new THREE.SphereGeometry(1,24,16),stone2);dome.position.set(0,25,0);dome.scale.set(13,5,10);g.add(dome);
- lmBox(g,0,30,0,20,1.2,16,cream);
- addBuildingSign(g,'ҚАСРИ МИЛЛАТ',0,15,32.25,24,3.6,'front');
- addCollider(p.x,p.z,52,38,'palace-of-nation');
-}
-function addAznexSkyspire3D(){
- const g=new THREE.Group();g.position.set(760,0,760);scene.add(g);
- const stone=new THREE.MeshStandardMaterial({color:0x303d43,roughness:.82});
- const glass=new THREE.MeshStandardMaterial({color:0x164b58,metalness:.62,roughness:.22,emissive:0x062a31,emissiveIntensity:.55});
- const gold=new THREE.MeshStandardMaterial({color:0xe7bd72,metalness:.72,roughness:.24,emissive:0x8b5b19,emissiveIntensity:.35});
- const cyan=new THREE.MeshStandardMaterial({color:0x63e6d1,metalness:.5,roughness:.2,emissive:0x20bca9,emissiveIntensity:1.15});
- const plinth=new THREE.Mesh(new THREE.CylinderGeometry(30,34,2,8),stone);plinth.position.y=1;g.add(plinth);
- const core=new THREE.Mesh(new THREE.CylinderGeometry(5.5,11,82,8,1,true),glass);core.position.y=43;g.add(core);
- const spine=new THREE.Mesh(new THREE.CylinderGeometry(1.1,2.2,102,8),gold);spine.position.y=54;g.add(spine);
- for(let i=0;i<4;i++){const a=i*Math.PI/2,beam=new THREE.Mesh(new THREE.BoxGeometry(1.1,67,1.1),gold);beam.position.set(Math.cos(a)*9,35,Math.sin(a)*9);g.add(beam);}
- for(let i=0;i<3;i++){const ring=new THREE.Mesh(new THREE.TorusGeometry(13+i*4,.48,8,64),i===1?gold:cyan);ring.rotation.x=Math.PI/2;ring.rotation.z=i*.42;ring.position.y=40+i*16;g.add(ring);}
- const crown=new THREE.Mesh(new THREE.OctahedronGeometry(5,1),gold);crown.position.y=98;g.add(crown);
- const halo=new THREE.PointLight(0x45e6d2,2.1,150);halo.position.y=65;g.add(halo);
- addBuildingSign(g,'AZNEX SKY SPIRE',0,8,31,30,3.4,'front');
- addCollider(760,760,28,28,'aznex-skyspire');
-}
-function addFlagpoleParkLandmark3D(){
- const p=geoToWorld(38.57905,68.78026),g=new THREE.Group();g.position.set(p.x,0,p.z);scene.add(g);
- const pale=new THREE.MeshStandardMaterial({color:0xd4d2c9,roughness:.9});
- const poleMat=new THREE.MeshStandardMaterial({color:0xd5d8d8,metalness:.35,roughness:.35});
- const base=new THREE.Mesh(new THREE.CylinderGeometry(18,21,1.2,32),pale);base.position.y=.6;g.add(base);
- const podium=new THREE.Mesh(new THREE.CylinderGeometry(8,10,3.5,24),pale);podium.position.y=2.8;g.add(podium);
- const pole=new THREE.Mesh(new THREE.CylinderGeometry(.42,.72,165,16),poleMat);pole.position.y=85;g.add(pole);
- // Полноценный флаг Таджикистана: красный, белый, зелёный и золотая корона со звёздами.
- const flagCanvas=document.createElement('canvas');flagCanvas.width=768;flagCanvas.height=384;
- const fc=flagCanvas.getContext('2d');
- fc.fillStyle='#d71920';fc.fillRect(0,0,768,115);
- fc.fillStyle='#ffffff';fc.fillRect(0,115,768,154);
- fc.fillStyle='#168b45';fc.fillRect(0,269,768,115);
- fc.save();fc.translate(384,192);fc.fillStyle='#d6a62e';fc.strokeStyle='#b98519';fc.lineWidth=5;
- // seven-point crown and its three ornamental peaks
- fc.beginPath();fc.moveTo(-91,24);fc.lineTo(-78,-26);fc.lineTo(-42,0);fc.lineTo(-18,-55);fc.lineTo(0,-12);fc.lineTo(18,-55);fc.lineTo(42,0);fc.lineTo(78,-26);fc.lineTo(91,24);fc.closePath();fc.fill();fc.stroke();
- fc.fillRect(-92,27,184,12);fc.fillRect(-70,42,140,9);
- for(let k=0;k<7;k++){const a=-Math.PI/2+(k-3)*.22;const x=Math.cos(a)*112,y=Math.sin(a)*78-12;fc.save();fc.translate(x,y);fc.rotate(a+Math.PI/2);fc.beginPath();for(let q=0;q<10;q++){const rr=q%2?8:19,ang=-Math.PI/2+q*Math.PI/5;fc.lineTo(Math.cos(ang)*rr,Math.sin(ang)*rr)}fc.closePath();fc.fill();fc.restore();}
- fc.restore();
- const flagTexture=new THREE.CanvasTexture(flagCanvas);flagTexture.colorSpace=THREE.SRGBColorSpace;
- const flagGeometry=new THREE.PlaneGeometry(12,6,24,12);
- window.aznexFlagGeometry=flagGeometry;
- const flag=new THREE.Mesh(flagGeometry,new THREE.MeshStandardMaterial({map:flagTexture,side:THREE.DoubleSide,roughness:.72,metalness:.02}));
- flag.position.set(6,158,0);g.add(flag);window.aznexFlagMesh=flag;
- lmBox(g,0,1.2,0,35,.6,35,pale);
- addCollider(p.x,p.z,20,20,'flagpole-base');
-}
-function addIndependenceTower3D(){
- const p=geoToWorld(38.591275,68.782354),g=new THREE.Group();g.position.set(p.x,0,p.z);scene.add(g);
- const white=new THREE.MeshStandardMaterial({color:0xe1ded4,roughness:.78});
- const grey=new THREE.MeshStandardMaterial({color:0x9da6a7,roughness:.8});
- lmBox(g,0,.7,0,66,1.4,58,grey);
- lmBox(g,0,5,0,42,8,36,white);
- lmBox(g,0,10,0,30,2,27,grey);
- const shaft=new THREE.Mesh(new THREE.CylinderGeometry(3.8,6.5,43,8),white);shaft.position.y=32;g.add(shaft);
- const crown=new THREE.Mesh(new THREE.CylinderGeometry(7.5,4.0,8,8),white);crown.position.y=57;g.add(crown);
- const needle=new THREE.Mesh(new THREE.CylinderGeometry(.35,1.4,23,8),grey);needle.position.y=72;g.add(needle);
- const ring=new THREE.Mesh(new THREE.TorusGeometry(6.3,.5,8,16),grey);ring.rotation.x=Math.PI/2;ring.position.y=53;g.add(ring);
- addBuildingSign(g,'МАЙДОНИ ИСТИҚЛОЛ',0,4.5,18.2,28,3.2,'front');
- addCollider(p.x,p.z,36,32,'independence-square');
-}
-function addKokhiNavruz3D(){
- const p=geoToWorld(38.58266,68.76873),g=new THREE.Group();g.position.set(p.x,0,p.z);scene.add(g);
- const ivory=new THREE.MeshStandardMaterial({color:0xe2d5bd,roughness:.82});
- const terracotta=new THREE.MeshStandardMaterial({color:0x8f5542,roughness:.85});
- const blue=new THREE.MeshStandardMaterial({color:0x416b78,roughness:.45});
- lmBox(g,0,.6,0,104,1.2,72,ivory);
- lmBox(g,0,8,0,88,14,58,ivory);
- lmBox(g,0,16,0,78,2,50,terracotta);
- lmBox(g,-28,12,0,25,22,48,ivory);lmBox(g,28,12,0,25,22,48,ivory);
- lmBox(g,0,13,30,46,12,5,terracotta);
- for(let i=0;i<11;i++){
-  const x=-34+i*6.8;
-  const arch=new THREE.Mesh(new THREE.CylinderGeometry(.45,.55,10,12),ivory);arch.position.set(x,5.4,28);g.add(arch);
-  lmBox(g,x,5.3,28.7,2.4,3.2,.18,blue);
- }
- for(const x of [-30,-15,0,15,30]){
-  const dome=new THREE.Mesh(new THREE.SphereGeometry(1,20,12),terracotta);dome.position.set(x,20,0);dome.scale.set(7,3.2,7);g.add(dome);
-  const fin=new THREE.Mesh(new THREE.ConeGeometry(.8,3,8),ivory);fin.position.set(x,23.3,0);g.add(fin);
- }
- lmBox(g,0,24,-2,46,2,28,ivory);
- addBuildingSign(g,'КОХИ НАВРӮЗ',0,13.5,32.7,26,3.5,'front');
- addCollider(p.x,p.z,55,40,'kokhi-navruz');
-}
-function addIsmailiCentre3D(){
- const p=geoToWorld(38.58521,68.7634),g=new THREE.Group();g.position.set(p.x,0,p.z);scene.add(g);
- const ivory=new THREE.MeshStandardMaterial({color:0xe5e0d1,roughness:.75});
- const stone2=new THREE.MeshStandardMaterial({color:0x9eaa9e,roughness:.85});
- const glass2=new THREE.MeshStandardMaterial({color:0x49636b,roughness:.32});
- lmBox(g,0,.7,0,70,1.4,58,stone2);
- lmBox(g,0,9,0,56,16,44,ivory);
- lmBox(g,0,18,0,44,3,34,stone2);
- for(let i=0;i<8;i++){
-  const x=-22+i*6.3;
-  lmBox(g,x,7,22.15,2.8,7,.18,glass2);
-  lmBox(g,x,7,-22.15,2.8,7,.18,glass2);
- }
- const dome=new THREE.Mesh(new THREE.SphereGeometry(1,24,16),ivory);dome.position.y=23;dome.scale.set(12,6,12);g.add(dome);
- const lantern=new THREE.Mesh(new THREE.CylinderGeometry(2.4,3.2,4,12),stone2);lantern.position.y=29;g.add(lantern);
- for(const x of [-27,27]){
-  const min=new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.7,25,12),ivory);min.position.set(x,13,0);g.add(min);
-  const cap=new THREE.Mesh(new THREE.ConeGeometry(2.1,4,12),stone2);cap.position.set(x,27.5,0);g.add(cap);
- }
- addBuildingSign(g,'ИСМАИЛИТСКИЙ ЦЕНТР',0,10,22.25,28,3.4,'front');
- addCollider(p.x,p.z,38,32,'ismaili-centre');
-}
-function addKokhiBorbad3D(){
- const p=geoToWorld(38.582897,68.762301),g=new THREE.Group();g.position.set(p.x,0,p.z);scene.add(g);
- const concrete=new THREE.MeshStandardMaterial({color:0xb9b7ae,roughness:.94});
- const dark=new THREE.MeshStandardMaterial({color:0x354c59,roughness:.4});
- lmBox(g,0,.7,0,92,1.4,62,concrete);
- lmBox(g,0,12,0,78,22,48,concrete);
- lmBox(g,0,23,0,62,2,42,dark);
- lmBox(g,0,8,25,64,14,4,concrete);
- for(let i=0;i<32;i++){
-  const x=-34+i*4.5;
-  lmBox(g,x,8.5,27.1,2.4,8,.18,dark);
- }
- lmBox(g,0,25,-3,34,2,24,concrete);
- addBuildingSign(g,'КОХИ БОРБАД',0,14,24.9,26,3.5,'front');
- addCollider(p.x,p.z,48,34,'kokhi-borbad');
-}
-
-function addResidentialBlock(lat,lon,w,d,floors,variant=0,signText='ЖИЛОЙ ДОМ'){
- const p=geoToWorld(lat,lon),g=new THREE.Group();g.position.set(p.x,0,p.z);scene.add(g);
- const palettes=[
-  {wall:0x87979b,glass:0x163d50,metal:0xb8c8c9,accent:0x49b7c4},
-  {wall:0xc4b9a6,glass:0x1b4050,metal:0xd9d1c3,accent:0xd5a85e},
-  {wall:0x7e8d96,glass:0x102f42,metal:0xa9bac4,accent:0x6aa9cf},
-  {wall:0xb7b8b2,glass:0x1d4656,metal:0xe0e0d8,accent:0x7cbaa3},
-  {wall:0x9b8f83,glass:0x203d4b,metal:0xd0c3ae,accent:0xd18d68}
- ];
- const pal=palettes[variant%palettes.length];
- const wall=new THREE.MeshStandardMaterial({color:pal.wall,roughness:.72,metalness:.12});
- const glass=new THREE.MeshStandardMaterial({color:pal.glass,metalness:.48,roughness:.2,emissive:pal.glass,emissiveIntensity:.12});
- const metal=new THREE.MeshStandardMaterial({color:pal.metal,metalness:.58,roughness:.32});
- const accent=new THREE.MeshStandardMaterial({color:pal.accent,metalness:.35,roughness:.3,emissive:pal.accent,emissiveIntensity:.08});
- const podium=new THREE.MeshStandardMaterial({color:0x606d70,roughness:.75});
- const floorsCount=Math.round(floors*2.05+7),floorH=3.35,h=floorsCount*floorH;
- const base=new THREE.Mesh(new THREE.BoxGeometry(w+12,1.5,d+12),lmStone);base.position.y=.75;g.add(base);
- const pod=new THREE.Mesh(new THREE.BoxGeometry(w+7,6,d+7),podium);pod.position.y=4.5;g.add(pod);
- // Светлое коммерческое остекление первого этажа.
- for(let i=0;i<Math.max(4,Math.floor((w+6)/4));i++){
-  const x=-(w+2)/2+1.8+i*(w+2)/(Math.max(4,Math.floor((w+6)/4))-1);
-  lmBox(g,x,4.4,(d+7)/2+.06,2.8,3.7,.16,glass);
- }
- const towerW=w*.78,towerD=d*.78;
- const shaft=new THREE.Mesh(new THREE.BoxGeometry(towerW,h,towerD),wall);shaft.position.y=6+h/2;shaft.castShadow=true;shaft.receiveShadow=true;g.add(shaft);
- // Тёмные стеклянные фасады с регулярным ритмом этажей.
- for(let floor=0;floor<floorsCount;floor++){
-  const y=7+floor*floorH;
-  for(let side of [-1,1]){
-   for(let i=0;i<Math.max(3,Math.floor(towerW/3.4));i++){
-    const x=-towerW/2+1.7+i*(towerW-3.4)/(Math.max(3,Math.floor(towerW/3.4))-1);
-    lmBox(g,x,y,side*(towerD/2+.07),2.35,2.45,.14,glass);
-    if(i%2===0)lmBox(g,x,y-1.42,side*(towerD/2+.22),2.55,.12,.48,metal);
-   }
-  }
-  for(let side of [-1,1]){
-   for(let i=0;i<Math.max(2,Math.floor(towerD/4));i++){
-    const z=-towerD/2+2+i*(towerD-4)/(Math.max(2,Math.floor(towerD/4))-1);
-    lmBox(g,side*(towerW/2+.07),y,z,.14,2.45,2.5,glass);
-   }
-  }
-  if(floor%4===0){
-   lmBox(g,0,y+1.55,towerD/2+.15,towerW+.35,.16,.18,metal);
-   lmBox(g,0,y+1.55,-towerD/2-.15,towerW+.35,.16,.18,metal);
-  }
- }
- // Вертикальные пилоны, архитектурная корона и технический этаж.
- for(let side of [-1,1]){
-  for(let i=-1;i<=1;i++){
-   const fin=new THREE.Mesh(new THREE.BoxGeometry(.42,h+4,.55),metal);
-   fin.position.set(i*towerW*.36,6+h/2,side*(towerD/2+.2));g.add(fin);
-  }
- }
- const crown=new THREE.Mesh(new THREE.BoxGeometry(towerW+2,2.1,towerD+2),metal);crown.position.y=h+7;g.add(crown);
- const roofCore=new THREE.Mesh(new THREE.BoxGeometry(towerW*.42,5,towerD*.42),podium);roofCore.position.y=h+10.5;g.add(roofCore);
- // Угловые световые акценты, читаемые в вечернем режиме.
- for(const x of [-towerW/2-.1,towerW/2+.1]){
-  const strip=new THREE.Mesh(new THREE.BoxGeometry(.22,h,.22),accent);strip.position.set(x,6+h/2,towerD/2+.25);g.add(strip);
- }
- if(floorsCount>=15)addBuildingSign(g,signText,0,Math.min(h-3,18),towerD/2+.28,Math.min(w-2,20),2.6,'front');
- addCollider(p.x,p.z,w/2+8,d/2+8,'residential');
-}function addSadbarg3D(){
- const p=geoToWorld(38.562016,68.799513),g=new THREE.Group();g.position.set(p.x,0,p.z);scene.add(g);
- const walls=new THREE.MeshStandardMaterial({color:0xc8c1b2,roughness:.9});
- const cream=new THREE.MeshStandardMaterial({color:0xe1d8c8,roughness:.86});
- const dark=new THREE.MeshStandardMaterial({color:0x4a5960,roughness:.45});
- const red=new THREE.MeshStandardMaterial({color:0x9b3d35,roughness:.65});
- // Sadbarg's distinctive multi-storey former house-of-services massing.
- lmBox(g,0,.6,0,68,1.2,42,lmStone);
- lmBox(g,0,13.8,0,61,25.5,35,walls);
- lmBox(g,0,27.2,0,57,1.2,32,cream);
- lmBox(g,0,2.3,18,63,3.4,2.4,cream);
- lmBox(g,0,4.5,18,62,1.1,1.5,red);
- // Repeated horizontal window bands and vertical facade piers.
- for(let floor=0;floor<8;floor++){
-  const y=5.2+floor*2.85;
-  for(let i=0;i<15;i++){
-   const x=-28+i*4;
-   lmBox(g,x,y,17.62,2.6,1.65,.18,dark);
-   lmBox(g,x,y,-17.62,2.6,1.65,.18,dark);
-  }
- }
- for(let i=0;i<8;i++){
-  const x=-29+i*8.3;
-  lmBox(g,x,14.0,17.9,.45,23,.35,cream);
- }
- lmBox(g,0,3.3,19.45,24,2.5,.35,red);
- addBuildingSign(g,'САДБАРГ',0,3.3,19.72,20,2.0,'front');
- lmBox(g,0,29.0,0,22,2.0,13,lmRoof);
- addCollider(p.x,p.z,36,24,'sadbarg');
-}
-function addMonumentDistrictAndSadbargHomes(){
- // Крупные городские корпуса и жилые кварталы вдоль юго-восточного направления
- // от площади Исмоили Сомони к району ТЦ «Садбарг».
- addResidentialBlock(38.57225,68.78925,48,30,8,0);
- addResidentialBlock(38.57115,68.79105,36,27,6,1);
- addResidentialBlock(38.56895,68.79245,42,28,7,2);
- addResidentialBlock(38.56805,68.79455,34,25,5,3);
- addResidentialBlock(38.56585,68.79545,46,30,8,4);
- addResidentialBlock(38.56485,68.79745,38,27,6,0);
- addResidentialBlock(38.56335,68.79815,32,24,5,1);
- addResidentialBlock(38.56305,68.80045,42,27,7,2);
- addResidentialBlock(38.56185,68.79795,35,25,6,3);
- addSadbarg3D();
-}
-
-
-
-function addTojTelekomPlaceholder3D(){
- // Временная синяя высотка TojTelekom рядом с площадью Исмоили Сомони.
- // Положение и силуэт предварительные — позже можно заменить по фотографии.
- const p=geoToWorld(38.57645,68.78605),g=new THREE.Group();
- g.position.set(p.x,0,p.z);scene.add(g);
- const blueGlass=new THREE.MeshStandardMaterial({color:0x286b91,metalness:.42,roughness:.24});
- const blueDark=new THREE.MeshStandardMaterial({color:0x17445f,metalness:.35,roughness:.3});
- const frame=new THREE.MeshStandardMaterial({color:0xb7c8d0,metalness:.62,roughness:.3});
- const base=new THREE.MeshStandardMaterial({color:0x9aa8ad,roughness:.75});
- // Основание и высокий прямоугольный корпус.
- lmBox(g,0,.65,0,32,1.3,25,base);
- lmBox(g,0,31,0,24,60,18,blueGlass);
- // Боковые тёмно-синие вертикальные грани создают объёмный стеклянный фасад.
- lmBox(g,-12.15,31,0,.35,59,18,blueDark);
- lmBox(g,12.15,31,0,.35,59,18,blueDark);
- // Горизонтальные этажные пояса и частые вертикальные оконные стойки.
- for(let floor=1;floor<20;floor++){
-  const y=1.8+floor*3.0;
-  lmBox(g,0,y,9.12,23.8,.16,.18,frame);
-  lmBox(g,0,y,-9.12,23.8,.16,.18,frame);
- }
- for(let i=0;i<=8;i++){
-  const x=-10.5+i*2.625;
-  lmBox(g,x,31,9.18,.13,58,.14,frame);
-  lmBox(g,x,31,-9.18,.13,58,.14,frame);
- }
- // Небольшой технический верхний объём и антенна.
- lmBox(g,0,62.2,0,10,2.4,8,blueDark);
- lmBox(g,0,66,0,.28,5.2,.28,frame);
- addBuildingSign(g,'TOJTELEKOM',0,49,9.32,17,3.2,'front');
- addCollider(p.x,p.z,17,14,'tojtelekom-placeholder');
-}
-
-function addCentralCityBuildings(){
- // Дополнительные кварталы центра Душанбе: жилые корпуса, гостиницы и деловые здания.
- addResidentialBlock(38.57965,68.78725,34,25,8,0,'ГОСТИНИЦА');
- addResidentialBlock(38.58105,68.79015,29,24,7,2,'БИЗНЕС-ЦЕНТР');
- addResidentialBlock(38.57745,68.79215,38,27,9,1,'ЖИЛОЙ ДОМ');
- addResidentialBlock(38.57515,68.79135,27,23,6,3,'ОФИСНЫЙ ЦЕНТР');
- addResidentialBlock(38.57415,68.79415,33,25,8,4,'ГОСТИНИЦА');
- addResidentialBlock(38.57045,68.79045,31,24,7,0,'БИЗНЕС-ЦЕНТР');
- addResidentialBlock(38.56715,68.78905,36,26,8,2,'ЖИЛОЙ ДОМ');
- addResidentialBlock(38.58345,68.78615,30,23,7,3,'ОФИСНЫЙ ЦЕНТР');
-}
-
-
-function addDushanbeCityExpansion(){
- // Дополнительная застройка центральных и прилегающих кварталов Душанбе.
- // Это лёгкие процедурные 3D-модели; расположение отдельных корпусов требует игровой сверки.
- const blocks=[
-  [38.5861,68.7852,38,27,9,0,'ЖИЛОЙ ДОМ'],[38.5880,68.7890,34,25,8,1,'ЖИЛОЙ ДОМ'],
-  [38.5848,68.7920,42,28,10,2,'БИЗНЕС-ЦЕНТР'],[38.5817,68.7950,36,26,8,3,'ГОСТИНИЦА'],
-  [38.5789,68.7980,44,30,9,4,'ЖИЛОЙ ДОМ'],[38.5758,68.7970,32,25,7,0,'ОФИСНЫЙ ЦЕНТР'],
-  [38.5729,68.7960,40,27,8,1,'ЖИЛОЙ ДОМ'],[38.5698,68.7950,34,25,7,2,'ТОРГОВЫЙ ЦЕНТР'],
-  [38.5668,68.7920,42,29,9,3,'ЖИЛОЙ ДОМ'],[38.5638,68.7900,36,26,7,4,'ЖИЛОЙ ДОМ'],
-  [38.5609,68.7860,38,28,8,0,'ГОСТИНИЦА'],[38.5622,68.7810,33,25,7,1,'ЖИЛОЙ ДОМ'],
-  [38.5650,68.7770,40,27,8,2,'ОФИСНЫЙ ЦЕНТР'],[38.5681,68.7740,35,25,7,3,'ЖИЛОЙ ДОМ'],
-  [38.5714,68.7720,44,30,9,4,'БИЗНЕС-ЦЕНТР'],[38.5750,68.7700,36,26,8,0,'ЖИЛОЙ ДОМ'],
-  [38.5785,68.7680,42,28,8,1,'ГОСТИНИЦА'],[38.5820,68.7655,36,25,7,2,'ЖИЛОЙ ДОМ'],
-  [38.5860,68.7700,40,27,8,3,'ЖИЛОЙ ДОМ'],[38.5890,68.7760,34,25,7,4,'ОФИСНЫЙ ЦЕНТР'],
-  [38.5900,68.7820,38,27,8,0,'ЖИЛОЙ ДОМ'],[38.5880,68.7950,34,25,7,1,'ТОРГОВЫЙ ЦЕНТР'],
-  [38.5800,68.8000,40,28,8,2,'ЖИЛОЙ ДОМ'],[38.5670,68.8010,36,26,7,3,'ЖИЛОЙ ДОМ']
- ];
- for(const b of blocks)addResidentialBlock(...b);
-
- // Небольшие отдельно стоящие магазины и городские павильоны.
- const shopMat=new THREE.MeshStandardMaterial({color:0xd7d0c2,roughness:.86});
- const shopGlass=new THREE.MeshStandardMaterial({color:0x52788a,roughness:.3,metalness:.12});
- function shop(lat,lon,label){
-  const p=geoToWorld(lat,lon),g=new THREE.Group();g.position.set(p.x,0,p.z);scene.add(g);
-  lmBox(g,0,2.2,0,19,4.4,13,shopMat);
-  lmBox(g,0,1.9,6.62,13,2.8,.16,shopGlass);
-  lmBox(g,0,4.65,0,20,.45,14,lmRoof);
-  addBuildingSign(g,label,0,3.2,6.76,12,1.8,'front');
-  addCollider(p.x,p.z,11,8,'shop');
- }
- shop(38.5791,68.7830,'МАГАЗИН');shop(38.5708,68.7830,'КАФЕ');
- shop(38.5655,68.7860,'ТОРГОВЫЙ РЯД');shop(38.5850,68.7800,'МАГАЗИН');
-
- // Парки и скверы: газоны, прогулочные дорожки, деревья и скамейки.
- const grass=new THREE.MeshStandardMaterial({color:0x47794c,roughness:1});
- const path=new THREE.MeshStandardMaterial({color:0xc8c1ad,roughness:1});
- const trunk=new THREE.MeshStandardMaterial({color:0x65472f,roughness:1});
- const leaves=[0x397747,0x4b8950,0x5a914d].map(color=>new THREE.MeshStandardMaterial({color,roughness:1}));
- function park(lat,lon,w,d,label){
-  const p=geoToWorld(lat,lon),g=new THREE.Group();g.position.set(p.x,0,p.z);scene.add(g);
-  const lawn=new THREE.Mesh(new THREE.BoxGeometry(w,.28,d),grass);lawn.position.y=.02;g.add(lawn);
-  const walk1=new THREE.Mesh(new THREE.BoxGeometry(w*.88,.12,3.2),path);walk1.position.y=.22;g.add(walk1);
-  const walk2=new THREE.Mesh(new THREE.BoxGeometry(3.2,.13,d*.82),path);walk2.position.y=.24;g.add(walk2);
-  for(let i=0;i<18;i++){
-   const x=-w*.42+(i%6)*(w*.168),z=-d*.38+Math.floor(i/6)*(d*.38);
-   const t=new THREE.Mesh(new THREE.CylinderGeometry(.28,.42,2.4,6),trunk);t.position.set(x,1.35,z);g.add(t);
-   const crown=new THREE.Mesh(new THREE.SphereGeometry(1.65,7,6),leaves[i%leaves.length]);crown.position.set(x,3.25,z);crown.scale.set(1,1.12,1);g.add(crown);
-  }
-  for(let i=-1;i<=1;i++){
-   const bench=lmBox(g,i*9,.65,5,3.2,.45,.85,lmRoof);
-   bench.position.y=.65;
-  }
-  addBuildingSign(g,label,0,3.2,-d/2-.15,Math.min(w-8,25),2.6,'front');
- }
- park(38.5765,68.7844,112,82,'БОҒИ РӮДАКӢ');
- park(38.5810,68.7795,76,62,'СКВЕР');
- park(38.5680,68.7875,88,68,'ГОРОДСКОЙ ПАРК');
- park(38.5630,68.7830,72,58,'ЗЕЛЁНАЯ ЗОНА');
-}
-
-function addRoadNetwork(){
- // Первый проход дорожной сети по всей игровой области (геометрия поверх OSM-подложки).
- const asphalt=new THREE.MeshStandardMaterial({color:0x34383b,roughness:1,metalness:0});
- const edgeMat=new THREE.MeshBasicMaterial({color:0xb9b6a9});
- const dashMat=new THREE.MeshBasicMaterial({color:0xe6dfc8});
- function ribbon(points,width,material,y){
-  const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(p[0],y,p[1])),false,'centripetal');
-  const count=Math.max(12,Math.ceil(curve.getLength()/12));
-  const verts=[],indices=[];
-  for(let i=0;i<=count;i++){
-   const t=i/count,p=curve.getPoint(t),tan=curve.getTangent(t);
-   const len=Math.hypot(tan.x,tan.z)||1,px=tan.z/len,pz=-tan.x/len;
-   verts.push(p.x+px*width/2,y,p.z+pz*width/2,p.x-px*width/2,y,p.z-pz*width/2);
-   if(i<count){const a=i*2;indices.push(a,a+1,a+2,a+1,a+3,a+2);}
-  }
-  const geo=new THREE.BufferGeometry();
-  geo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));geo.setIndex(indices);geo.computeVertexNormals();
-  const mesh=new THREE.Mesh(geo,material);mesh.rotation.x=0;mesh.renderOrder=3;scene.add(mesh);
-  return curve;
- }
- function paint(curve,t1,t2,width,material,y){
-  const a=curve.getPoint(t1),b=curve.getPoint(t2),dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz)||1;
-  const px=dz/len*width/2,pz=-dx/len*width/2;
-  const geo=new THREE.BufferGeometry();
-  geo.setAttribute('position',new THREE.Float32BufferAttribute([
-   a.x+px,y,a.z+pz,a.x-px,y,a.z-pz,b.x+px,y,b.z+pz,b.x-px,y,b.z-pz
-  ],3));geo.setIndex([0,1,2,1,3,2]);geo.computeVertexNormals();
-  const m=new THREE.Mesh(geo,material);m.renderOrder=4;scene.add(m);
- }
- function road(points,width,main){
-  const c=ribbon(points,width,asphalt,.018);
-  // Тонкие краевые линии и прерывистая разметка только на главных проспектах.
-  if(main){
-   for(const side of [-1,1]){
-    const edgePts=[];
-    const samples=80;
-    for(let i=0;i<=samples;i++){
-     const t=i/samples,p=c.getPoint(t),v=c.getTangent(t),l=Math.hypot(v.x,v.z)||1;
-     edgePts.push([p.x+side*v.z/l*(width/2-.65),p.z-side*v.x/l*(width/2-.65)]);
-    }
-    const edgeCurve=ribbon(edgePts,.22,edgeMat,.027);
-   }
-   const len=c.getLength(),dash=13,space=18;
-   for(let d=8;d<len-5;d+=dash+space){
-    const t1=d/len,t2=Math.min((d+dash)/len,.995);
-    paint(c,t1,t2,.32,dashMat,.031);
-   }
-  }
- }
- // Главные магистрали и улицы центральной части; координаты первого прохода
- // рассчитаны относительно OSM_CENTER, дальнейшая подгонка — по игровому тесту.
- road([[125,-1180],[130,-820],[128,-450],[125,-90],[122,300],[126,690],[132,1180]],18,true);
- road([[-1180,-27],[-780,-25],[-390,-23],[-58,-22]],15,true);
- road([[58,-22],[360,-20],[720,-18],[1180,-16]],15,true);
- road([[-1180,555],[-800,552],[-420,548],[0,548],[430,551],[830,556],[1180,560]],17,true);
- // Поперечные улицы: сетка кварталов, соединяющая края игровой карты.
- const vertical=[-930,-680,-430,-190,390,650,930,1120];
- for(let i=0;i<vertical.length;i++){
-  const x=vertical[i];
-  road([[x-18,-1180],[x-10,-820],[x,-450],[x+8,-80],[x+5,300],[x+12,700],[x+18,1180]],i===2||i===5?10:8,false);
- }
- const horizontal=[-1030,-820,-610,-390,-190,190,370,790,1010];
- for(let i=0;i<horizontal.length;i++){
-  const z=horizontal[i];
-  road([[-1180,z+12],[-800,z+5],[-420,z],[0,z-5],[420,z-8],[800,z-2],[1180,z+8]],i===3||i===6?10:8,false);
- }
- // Короткие соединения формируют перекрёстки и замыкают кварталы.
- road([[-680,-610],[-430,-605],[-190,-600],[125,-595],[390,-590],[650,-585],[930,-580]],7,false);
- road([[-930,190],[-680,195],[-430,200],[-190,205],[125,210],[390,215],[650,220],[930,225]],7,false);
- road([[-430,-1030],[-425,-820],[-420,-610],[-415,-390],[-410,-190]],7,false);
- road([[650,370],[652,555],[655,790],[658,1010]],7,false);
-}
-
-function addDecorativeCity(){
- const sidewalk=new THREE.MeshStandardMaterial({color:0xbab7ad,roughness:.96}),curb=new THREE.MeshStandardMaterial({color:0xe0d9c9,roughness:.9}),tile=new THREE.MeshStandardMaterial({color:0xaaa69b,roughness:1});
- function slab(x,z,w,d,material,y=.12){const m=new THREE.Mesh(new THREE.BoxGeometry(w,.22,d),material);m.position.set(x,y,z);m.receiveShadow=true;scene.add(m);}
- for(const side of [-1,1]){slab(125+side*12,-22,4.5,2280,sidewalk,.11);slab(125+side*9.6,-22,.38,2280,curb,.23);slab(0,-22+side*10,2360,4.5,sidewalk,.11);slab(0,-22+side*7.6,2360,.38,curb,.23);slab(0,548+side*11,2360,4,sidewalk,.11);}
- for(const p of [[125,-22],[-430,-22],[650,-22],[125,548],[-430,548],[650,548]])slab(p[0],p[1],23,23,tile,.17);
- const metal=new THREE.MeshStandardMaterial({color:0x303b42,metalness:.55,roughness:.42}),glow=new THREE.MeshStandardMaterial({color:0xffe4a0,emissive:0xffc45a,emissiveIntensity:.65}),wood=new THREE.MeshStandardMaterial({color:0x80583b,roughness:.9});
- function lamp(x,z){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);const p=new THREE.Mesh(new THREE.CylinderGeometry(.11,.17,5.8,7),metal);p.position.y=2.9;g.add(p);const a=new THREE.Mesh(new THREE.BoxGeometry(1.15,.12,.14),metal);a.position.set(.48,5.55,0);g.add(a);const h=new THREE.Mesh(new THREE.BoxGeometry(.62,.2,.42),glow);h.position.set(.98,5.48,0);g.add(h);}
- for(let z=-1050;z<=1050;z+=105){lamp(140,z);lamp(110,z);}for(let x=-1050;x<=1050;x+=140){lamp(x,-8);lamp(x,-36);}
- function bench(x,z,rot=0){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rot;scene.add(g);const a=new THREE.Mesh(new THREE.BoxGeometry(2.5,.16,.72),wood);a.position.y=.72;g.add(a);const b=new THREE.Mesh(new THREE.BoxGeometry(2.5,.85,.14),wood);b.position.set(0,1.12,-.29);g.add(b);for(const dx of [-.9,.9]){const l=new THREE.Mesh(new THREE.BoxGeometry(.13,.7,.55),metal);l.position.set(dx,.36,0);g.add(l);}}
- for(let i=0;i<8;i++){bench(-24+i*7,42);bench(174+i*7,-88,Math.PI);}
- const leaf=new THREE.MeshStandardMaterial({color:0x39784a,roughness:1});
- function tree(x,z,scale=1){const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(scale);scene.add(g);const t=new THREE.Mesh(new THREE.CylinderGeometry(.22,.34,2.6,7),wood);t.position.y=1.3;g.add(t);const c=new THREE.Mesh(new THREE.SphereGeometry(1.55,8,6),leaf);c.position.y=3.45;g.add(c);}
- for(let i=0;i<12;i++){tree(-62+i*12,70);tree(210+i*12,-112,.9);}
- const planterMat=new THREE.MeshStandardMaterial({color:0x777d75,roughness:1}),soil=new THREE.MeshStandardMaterial({color:0x51483b});
- for(let i=0;i<8;i++)for(const z of [20,-58]){const x=(z===20?-38:210)+i*11;const b=new THREE.Mesh(new THREE.BoxGeometry(2.8,.65,2.8),planterMat);b.position.set(x,.34,z);scene.add(b);const d=new THREE.Mesh(new THREE.BoxGeometry(2.45,.12,2.45),soil);d.position.set(x,.72,z);scene.add(d);tree(x,z,.55);}
- const shopWall=new THREE.MeshStandardMaterial({color:0xe4d8c5,roughness:.9}),shopGlass=new THREE.MeshStandardMaterial({color:0x315d70,metalness:.22,roughness:.24});
- function shop(x,z,name,color){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);const b=new THREE.Mesh(new THREE.BoxGeometry(17,5.2,12),shopWall);b.position.y=2.6;g.add(b);const f=new THREE.Mesh(new THREE.BoxGeometry(13,2.7,.18),shopGlass);f.position.set(0,2,6.1);g.add(f);const r=new THREE.Mesh(new THREE.BoxGeometry(18,.55,13),lmRoof);r.position.y=5.45;g.add(r);const aw=new THREE.Mesh(new THREE.BoxGeometry(14,.35,2.1),new THREE.MeshStandardMaterial({color,roughness:.8}));aw.position.set(0,3.9,6.7);g.add(aw);addBuildingSign(g,name,0,4.85,6.18,11,1.35,'front');addCollider(x,z,9,7,'decor-shop');}
- shop(-42,112,'МИНИ-МАРКЕТ',0x3d8060);shop(42,112,'КАФЕ · ЧОЙХОНА',0xa85b39);shop(215,-145,'AZNEX MARKET',0x315f91);shop(-215,665,'СУПЕРМАРКЕТ',0x43805c);shop(320,665,'ПЕКАРНЯ',0xb77b39);
- const houseWall=[0xd8c9b5,0xc4d0cf,0xd9d5c9,0xc6b8a9].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:.92})),windowMat=new THREE.MeshStandardMaterial({color:0x42677a,roughness:.3,metalness:.1});
- function apartment(x,z,w,d,floors,v){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);const h=floors*3.15;const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),houseWall[v%4]);b.position.y=h/2;g.add(b);const r=new THREE.Mesh(new THREE.BoxGeometry(w+1,.7,d+1),lmRoof);r.position.y=h+.35;g.add(r);for(let f=0;f<floors;f++)for(let i=0;i<Math.floor(w/4);i++){const win=new THREE.Mesh(new THREE.BoxGeometry(1.25,1.45,.12),windowMat);win.position.set(-w/2+2.3+i*4,f*3.15+1.8,d/2+.08);g.add(win);}addCollider(x,z,w/2+1,d/2+1,'decor-apartment');}
- apartment(-175,250,31,22,6,0);apartment(-110,250,27,21,8,1);apartment(205,270,35,24,9,2);apartment(280,270,30,22,7,3);apartment(-280,690,32,24,5,1);apartment(-190,690,36,25,8,0);apartment(420,690,34,25,7,2);apartment(510,690,38,27,9,3);
- const plazaStone=new THREE.MeshStandardMaterial({color:0xc8c1b2,roughness:.9}),water=new THREE.MeshStandardMaterial({color:0x4d9eae,metalness:.18,roughness:.22});slab(390,-220,92,72,plazaStone,.16);
- const basin=new THREE.Mesh(new THREE.CylinderGeometry(11,12,1.1,24),plazaStone);basin.position.set(390,.72,-220);scene.add(basin);const pool=new THREE.Mesh(new THREE.CylinderGeometry(9.7,9.7,.12,24),water);pool.position.set(390,1.31,-220);scene.add(pool);const jet=new THREE.Mesh(new THREE.CylinderGeometry(.18,.28,4.2,8),water);jet.position.set(390,3.4,-220);scene.add(jet);
- const flowers=[0xd95d67,0xe8c65a,0xe7e1d1];for(let i=0;i<12;i++){const x=330+(i%4)*20,z=-180+Math.floor(i/4)*22;const bed=new THREE.Mesh(new THREE.CylinderGeometry(2.4,2.6,.65,10),planterMat);bed.position.set(x,.42,z);scene.add(bed);const bloom=new THREE.Mesh(new THREE.SphereGeometry(1.6,7,5),new THREE.MeshStandardMaterial({color:flowers[i%3]}));bloom.position.set(x,1.5,z);scene.add(bloom);}
- const fort=new THREE.Group();fort.position.set(850,0,-720);scene.add(fort);const fm=new THREE.MeshStandardMaterial({color:0xc7a77c,roughness:1});for(const z of [-42,42]){const w=new THREE.Mesh(new THREE.BoxGeometry(116,12,5),fm);w.position.set(0,6,z);fort.add(w);}for(const x of [-56,56]){const t=new THREE.Mesh(new THREE.CylinderGeometry(7,8,18,10),fm);t.position.set(x,9,0);fort.add(t);}const gate=new THREE.Mesh(new THREE.BoxGeometry(27,17,8),fm);gate.position.set(0,8.5,0);fort.add(gate);const dark=new THREE.Mesh(new THREE.BoxGeometry(12,10,.3),metal);dark.position.set(0,6.2,4.2);fort.add(dark);addBuildingSign(fort,'ҚАЛЪАИ ҲИСОР',0,15,4.5,34,4,'front');
-}
-addRoadNetwork();
-addDecorativeCity();
-
-// Асфальтовая дорожная сеть на расширенной территории Душанбе.
-// Лёгкие полосы без тяжёлой геометрии; детальные улицы центра остаются выше.
-function addCitywideAsphaltRoads(){
- const asphalt=new THREE.MeshStandardMaterial({color:0x292d30,roughness:.98,metalness:0});
- const lineMat=new THREE.MeshBasicMaterial({color:0xd7d0b9});
- function strip(x1,z1,x2,z2,width,y,material){
-  const dx=x2-x1,dz=z2-z1,len=Math.hypot(dx,dz)||1;
-  const px=dz/len*width/2,pz=-dx/len*width/2;
-  const geo=new THREE.BufferGeometry();
-  geo.setAttribute('position',new THREE.Float32BufferAttribute([
-   x1+px,y,z1+pz,x1-px,y,z1-pz,
-   x2+px,y,z2+pz,x2-px,y,z2-pz
-  ],3));
-  geo.setIndex([0,1,2,1,3,2]);geo.computeVertexNormals();
-  const mesh=new THREE.Mesh(geo,material);mesh.renderOrder=3;scene.add(mesh);
- }
- // Главные асфальтовые проспекты с разметкой через весь городской охват.
- for(let k=-3;k<=3;k++){
-  const offset=k*2300;
-  strip(offset-280,-8800,offset+180,8800,19,.022,asphalt);
-  strip(-8800,offset+160,8800,offset-120,19,.022,asphalt);
-  for(let t=-8000;t<8000;t+=58){
-   strip(offset-280+(t+8000)/16000*460,t,offset-280+(t+58+8000)/16000*460,t+58,.28,.031,lineMat);
-   strip(t,offset+160-(t+8800)/17600*280,t+58,offset+160-(t+8858)/17600*280,.28,.031,lineMat);
-  }
- }
- // Более узкие городские улицы между магистралями.
- for(let k=-13;k<=13;k++){
-  if(k%3===0)continue;
-  const p=k*650;
-  strip(p,-8800,p+95,8800,8.5,.019,asphalt);
-  strip(-8800,p,8800,p-75,8.5,.019,asphalt);
- }
-}
-// Отключена условная сетка магистралей: она не соответствует реальным улицам.
-
-/* Заполнение пустых кварталов: малоэтажные районы, дворы и зелёные зоны.
-   Инстансинг уменьшает количество draw calls для мобильных устройств. */
-function addOuterDistrictFill(){
- const blockTint=new THREE.MeshBasicMaterial({color:0x9b9b82,transparent:true,opacity:.24,depthWrite:false});
- const parkMat=new THREE.MeshBasicMaterial({color:0x557b54,transparent:true,opacity:.72});
- const houseMat=[0xb9b1a2,0xaaa99c,0xc5b9a6,0x8e9b9b].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:.95}));
- const roofMat=[0x555b5d,0x6a5549,0x77736a].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:1}));
- const houseGeo=new THREE.BoxGeometry(1,1,1);
- const roofGeo=new THREE.BoxGeometry(1,1,1);
- const batches=houseMat.map(m=>new THREE.InstancedMesh(houseGeo,m,520));
- const roofs=roofMat.map(m=>new THREE.InstancedMesh(roofGeo,m,520));
- batches.forEach(m=>{m.castShadow=false;m.receiveShadow=false;scene.add(m)});
- roofs.forEach(m=>{m.castShadow=false;m.receiveShadow=false;scene.add(m)});
- const dummy=new THREE.Object3D(),counts=[0,0,0,0],roofCounts=[0,0,0];
- let seed=73191;
- const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
- // Между магистралями оставляем широкие коридоры под дороги.
- for(let gx=-12;gx<=12;gx++)for(let gz=-12;gz<=12;gz++){
-  const cx=gx*650+325,cz=gz*650+325;
-  if(Math.abs(cx)>8200||Math.abs(cz)>8200)continue;
-  const roll=rand();
-  const patch=new THREE.Mesh(new THREE.PlaneGeometry(520,520),roll<.13?parkMat:blockTint);
-  patch.rotation.x=-Math.PI/2;patch.position.set(cx,-.026,cz);patch.renderOrder=2;scene.add(patch);
-  if(roll<.13){
-   // Аллеи и небольшие скверы вместо плотной застройки.
-   for(let t=0;t<5;t++){
-    const x=cx+(rand()-.5)*330,z=cz+(rand()-.5)*330;
-    const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.7,.9,5,6),new THREE.MeshStandardMaterial({color:0x65513b}));
-    trunk.position.set(x,2.5,z);scene.add(trunk);
-    const crown=new THREE.Mesh(new THREE.SphereGeometry(3.6,7,5),new THREE.MeshStandardMaterial({color:0x3e7045,roughness:1}));
-    crown.position.set(x,6.2,z);scene.add(crown);
-   }
-   continue;
-  }
-  // Один-два дворовых здания на квартал, не занимая дорожные коридоры.
-  const n=roll>.72?2:1;
-  for(let j=0;j<n;j++){
-   const x=cx+(rand()-.5)*300,z=cz+(rand()-.5)*300;
-   const w=22+rand()*28,d=20+rand()*30,h=8+rand()*25;
-   const mi=Math.floor(rand()*houseMat.length),ri=Math.floor(rand()*roofMat.length);
-   dummy.position.set(x,h/2-.01,z);dummy.rotation.set(0,(rand()-.5)*.16,0);dummy.scale.set(w,h,d);dummy.updateMatrix();
-   batches[mi].setMatrixAt(counts[mi]++,dummy.matrix);
-   dummy.position.set(x,h+.12,z);dummy.rotation.set(0,0,0);dummy.scale.set(w*1.03,.35,d*1.03);dummy.updateMatrix();
-   roofs[ri].setMatrixAt(roofCounts[ri]++,dummy.matrix);
-  }
- }
- batches.forEach((m,i)=>{m.count=counts[i];m.instanceMatrix.needsUpdate=true});
- roofs.forEach((m,i)=>{m.count=roofCounts[i];m.instanceMatrix.needsUpdate=true});
-}
-// Случайные инстанс-кварталы отключены: здания загружаются из OpenStreetMap.
-
-
-
-// loadOSMBuildings(); // Вымышленная карта не загружает реальные здания OSM.
-addLibrary3D();addParliament3D();addOperaTheatre3D();addNationalMuseum3D();addWritersUnion3D();addRohatTeahouse3D();addMonumentDistrictAndSadbargHomes();addPalaceOfNation3D();addFlagpoleParkLandmark3D();addIndependenceTower3D();addKokhiNavruz3D();addIsmailiCentre3D();addKokhiBorbad3D();addCentralCityBuildings();
-addDushanbeCityExpansion();
-
-/* AZNEX RP — масштабный городской квартал: жилой массив, торговая улица и парк. */
-function addAznexDistrict(){
- const concrete=new THREE.MeshStandardMaterial({color:0xaaa9a1,roughness:.94});
- const facade=[0xc7c2b7,0x9eafb1,0xd0c7b8,0x8d9a9b,0xb8b3a8].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:.9}));
- const glass=new THREE.MeshStandardMaterial({color:0x385b66,metalness:.25,roughness:.28});
- const roadMat=new THREE.MeshStandardMaterial({color:0x343a3d,roughness:1});
- const sidewalk=new THREE.MeshStandardMaterial({color:0x8f918d,roughness:1});
- const green=new THREE.MeshStandardMaterial({color:0x416b45,roughness:1});
- const trunk=new THREE.MeshStandardMaterial({color:0x594332,roughness:1});
- // Две новые улицы и широкая пешеходная аллея.
- for(const [x,z,w,d] of [[300,175,520,13],[300,325,520,13],[300,250,14,170]]){
-  const r=new THREE.Mesh(new THREE.BoxGeometry(w,.12,d),roadMat);r.position.set(x,.015,z);scene.add(r);
-  const a=new THREE.Mesh(new THREE.BoxGeometry(w,.16,d+7),sidewalk);a.position.set(x,-.035,z);scene.add(a);
- }
- // Жилые корпуса с этажными поясами, балконами и окнами.
- for(let i=0;i<12;i++){
-  const row=Math.floor(i/4),col=i%4,x=145+col*105,z=125+row*125;
-  const w=42+(i%3)*5,d=34+(i%2)*8,h=58+(i%4)*18,material=facade[i%facade.length];
-  const b=new THREE.Group();b.position.set(x,0,z);scene.add(b);
-  const shell=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);shell.position.y=h/2;shell.castShadow=true;shell.receiveShadow=true;b.add(shell);
-  const roof=new THREE.Mesh(new THREE.BoxGeometry(w+1,1.1,d+1),concrete);roof.position.y=h+.55;b.add(roof);const crown=new THREE.Mesh(new THREE.BoxGeometry(w*.62,4,d*.62),glass);crown.position.y=h+3;b.add(crown);
-  for(let floor=0;floor<Math.floor(h/3.4);floor++){
-   const y=2.2+floor*3.4;
-   for(let win=0;win<Math.floor(w/5);win++){
-    const wx=-w/2+3+win*5;
-    const pane=new THREE.Mesh(new THREE.BoxGeometry(2.1,1.55,.12),glass);pane.position.set(wx,y,-d/2-.08);b.add(pane);
-    const pane2=pane.clone();pane2.position.z=d/2+.08;pane2.rotation.y=Math.PI;b.add(pane2);
-    const balcony=new THREE.Mesh(new THREE.BoxGeometry(2.8,.12,.9),concrete);balcony.position.set(wx,y-.95,-d/2-.48);b.add(balcony);
-   }
-  }
-  const sign=new THREE.Mesh(new THREE.BoxGeometry(w*.55,2,.3),new THREE.MeshStandardMaterial({color:i%3===0?0x247c76:0x33495b,emissive:i%3===0?0x092a25:0x101820}));sign.position.set(0,h*.55,-d/2-.22);b.add(sign);
- }
- // Сквер: деревья, дорожки, скамейки и фонари.
- for(let i=0;i<18;i++){
-  const x=90+(i%6)*30,z=380+Math.floor(i/6)*28;
-  const t=new THREE.Mesh(new THREE.CylinderGeometry(.45,.7,4,8),trunk);t.position.set(x,2,z);scene.add(t);
-  const crown=new THREE.Mesh(new THREE.SphereGeometry(3.1,9,7),green);crown.position.set(x,5.2,z);crown.scale.y=1.25;scene.add(crown);
- }
- for(let i=0;i<10;i++){
-  const x=125+i*38,z=250;
-  const pole=new THREE.Mesh(new THREE.CylinderGeometry(.12,.17,7,8),mat(0x333b3c));pole.position.set(x,3.5,z);scene.add(pole);
-  const arm=new THREE.Mesh(new THREE.BoxGeometry(1.8,.13,.13),mat(0x333b3c));arm.position.set(x+.7,6.6,z);scene.add(arm);
-  const bulb=new THREE.Mesh(new THREE.SphereGeometry(.25,8,8),new THREE.MeshBasicMaterial({color:0xffe5a5}));bulb.position.set(x+1.45,6.5,z);scene.add(bulb);
- }
- for(let i=0;i<5;i++){
-  const bench=new THREE.Group();bench.position.set(160+i*52,0,420);
-  const seat=new THREE.Mesh(new THREE.BoxGeometry(5,.25,1.2),mat(0x795b3e));seat.position.y=.8;bench.add(seat);
-  const back=new THREE.Mesh(new THREE.BoxGeometry(5,1.2,.2),mat(0x795b3e));back.position.set(0,1.35,.5);bench.add(back);scene.add(bench);
- }
- // Торговые павильоны у главной улицы.
- for(let i=0;i<5;i++){
-  const x=130+i*82,z=75,w=28;
-  const shop=new THREE.Group();shop.position.set(x,0,z);scene.add(shop);
-  const body=new THREE.Mesh(new THREE.BoxGeometry(w,8,18),facade[(i+2)%facade.length]);body.position.y=4;shop.add(body);
-  const roof=new THREE.Mesh(new THREE.BoxGeometry(w+1,.6,19),mat(0x303b3e));roof.position.y=8.3;shop.add(roof);
-  const front=new THREE.Mesh(new THREE.BoxGeometry(w*.7,2.2,.15),glass);front.position.set(0,4,-9.1);shop.add(front);
-  const awning=new THREE.Mesh(new THREE.BoxGeometry(w*.8,.35,2.3),mat(i%2?0x9d4c3e:0x347a72));awning.position.set(0,6,-10);shop.add(awning);
- }
- const districtLabel=document.createElement('div');districtLabel.textContent='AZNEX CITY · НОВЫЙ ЖИЛОЙ КВАРТАЛ';districtLabel.style.cssText='position:fixed;left:50%;top:145px;transform:translateX(-50%);padding:7px 12px;border:1px solid #63e6d166;border-radius:10px;background:#071a1ddd;color:#bffbf0;font:800 10px system-ui;letter-spacing:1px;pointer-events:none;z-index:3;opacity:0;transition:opacity .5s';document.body.appendChild(districtLabel);
- window.aznexDistrictLabel=districtLabel;
-}
-
-addAznexDistrict();
-addTojTelekomPlaceholder3D();addAznexSkyspire3D();
-// Площадь Дусти и объёмная 3D-реконструкция памятника Исмоили Сомони.
-// Это процедурная игровая модель из геометрии Three.js, не фотография и не плоский billboard.
-const plaza=new THREE.Mesh(new THREE.PlaneGeometry(58,48),new THREE.MeshStandardMaterial({color:0xd8cdb8,roughness:.92,metalness:0}));
-plaza.rotation.x=-Math.PI/2;plaza.position.set(0,.09,-27);plaza.visible=true;plaza.receiveShadow=true;scene.add(plaza);
-const bronze=new THREE.MeshStandardMaterial({color:0x79502d,metalness:.72,roughness:.32});
-const bronzeLight=new THREE.MeshStandardMaterial({color:0xa8733c,metalness:.68,roughness:.3});
-const gold=new THREE.MeshStandardMaterial({color:0xe3b94e,metalness:.78,roughness:.22});
-const stone=new THREE.MeshStandardMaterial({color:0xe1d3b6,roughness:.78});
-const stoneDark=new THREE.MeshStandardMaterial({color:0x95836a,roughness:.85});
-function monumentBox(x,y,z,w,h,d,material){
- const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);scene.add(m);return m;
-}
-function monumentSphere(x,y,z,sx,sy,sz,material){
- const m=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),material);m.position.set(x,y,z);m.scale.set(sx,sy,sz);scene.add(m);return m;
-}
-function monumentLimb(a,b,r1,r2,material){
- const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),d=new THREE.Vector3().subVectors(B,A);
- const m=new THREE.Mesh(new THREE.CylinderGeometry(r2,r1,d.length(),12),material);
- m.position.copy(A).add(B).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());scene.add(m);return m;
-}
-// Трёхступенчатый постамент.
-monumentBox(0,.42,-27,13,.72,9,stoneDark);
-monumentBox(0,1.05,-27,11.8,.55,8,stone);
-monumentBox(0,1.55,-27,9.8,.48,6.8,stoneDark);
-monumentBox(0,2.12,-27,8.8,.7,6,stone);
-monumentBox(0,2.52,-23.88,4.4,.42,.18,gold);
-// Высокая архитектурная арка: массивные пилоны, капители и объёмная дуга.
-for(const x of [-8,8]){
- monumentBox(x,8.1,-29,2.25,13.5,2.3,stone);
- monumentBox(x,1.55,-29,3.2,1.1,3.2,stoneDark);
- monumentBox(x,14.65,-29,3.05,1.15,3.05,stone);
- monumentBox(x,8,-27.78,.24,10.8,.12,stoneDark);
- for(let y=4;y<14;y+=2.5)monumentBox(x,y,-27.72,2.5,.16,.16,stoneDark);
- const cap=new THREE.Mesh(new THREE.CylinderGeometry(1.75,1.45,.42,4),stone);cap.rotation.y=Math.PI/4;cap.position.set(x,15.35,-29);scene.add(cap);
-}
-// Арочная перемычка — настоящая изогнутая объёмная труба, видимая с обеих сторон.
-const archCurve=new THREE.CatmullRomCurve3([
- new THREE.Vector3(-8,14.9,-29),new THREE.Vector3(-7.7,18.1,-29),
- new THREE.Vector3(-5.7,20.8,-29),new THREE.Vector3(0,22.1,-29),
- new THREE.Vector3(5.7,20.8,-29),new THREE.Vector3(7.7,18.1,-29),
- new THREE.Vector3(8,14.9,-29)
-]);
-const arch=new THREE.Mesh(new THREE.TubeGeometry(archCurve,64,1.0,16,false),stone);scene.add(arch);
-// Золотая корона-эмблема над аркой.
-monumentSphere(0,22.65,-29,1.05,.62,.42,gold);
-for(let i=-3;i<=3;i++){
- const x=i*.34;monumentLimb([x,22.8,-29],[x,24.1-Math.abs(i)*.12,-29],.105,.055,gold);
-}
-monumentSphere(0,24.15,-29,.18,.18,.18,gold);
-// Объёмная бронзовая фигура правителя на постаменте.
-const robePoints=[
- new THREE.Vector2(0,0),new THREE.Vector2(.72,.12),new THREE.Vector2(.9,.5),
- new THREE.Vector2(.72,1.35),new THREE.Vector2(.57,2.25),new THREE.Vector2(.48,3.15),
- new THREE.Vector2(.36,3.55),new THREE.Vector2(0,3.6)
-];
-const robe=new THREE.Mesh(new THREE.LatheGeometry(robePoints,24),bronze);robe.position.set(0,2.88,-27);scene.add(robe);
-monumentSphere(0,6.85,-27,.43,.53,.4,bronzeLight);
-monumentSphere(0,7.58,-27,.47,.52,.43,bronze);
-monumentSphere(0,7.7,-26.64,.32,.27,.16,bronzeLight);
- // Корона на голове и детали лица.
-monumentBox(0,8.05,-27,.86,.16,.78,gold);
-for(let i=-2;i<=2;i++)monumentLimb([i*.16,8.08,-27],[i*.16,8.48-Math.abs(i)*.07,-27],.07,.035,gold);
-monumentSphere(0,8.48,-27,.11,.12,.11,gold);
-// Плечи, рукава и плащ.
-monumentSphere(-.62,6.55,-27,.45,.48,.43,bronze);
-monumentSphere(.62,6.55,-27,.45,.48,.43,bronze);
-monumentLimb([-.55,6.55,-27],[-1.05,5.55,-26.9],.27,.2,bronzeLight);
-monumentLimb([-.55,5.55,-26.9],[-.48,4.65,-26.55],.2,.16,bronze);
-monumentLimb([.55,6.55,-27],[1.05,5.8,-27],.27,.2,bronzeLight);
-monumentLimb([1.05,5.8,-27],[1.45,6.3,-27],.2,.15,bronze);
-monumentLimb([-.25,3.25,-27],[-.3,2.95,-27],.23,.18,bronze);
-monumentLimb([.25,3.25,-27],[.3,2.95,-27],.23,.18,bronze);
- // Посох в поднятой руке.
-monumentLimb([1.42,6.2,-27],[1.72,9.1,-27],.075,.055,gold);
-monumentSphere(1.72,9.22,-27,.2,.2,.2,gold);
-for(let i=0;i<8;i++){
- const a=i*Math.PI/4;monumentLimb([1.72,9.22,-27],[1.72+Math.cos(a)*.38,9.22+Math.sin(a)*.38,-27],.045,.025,gold);
-}
-// Пояс и вертикальные складки одеяния.
-monumentBox(0,5.25,-26.53,1.15,.16,.12,gold);
-for(let x of [-.48,-.24,0,.24,.48])monumentLimb([x,3.25,-26.56],[x*.8,5.05,-26.56],.025,.018,bronzeLight);
-// Стилизованные объёмные львы по бокам основания.
-function monumentLion(x,z,dir){
- monumentSphere(x,1.05,z,1.05,.58,.48,gold);
- monumentSphere(x+dir*.78,1.42,z,.48,.48,.43,gold);
- monumentSphere(x+dir*.92,1.28,z-.02,.34,.28,.34,bronzeLight);
- for(let k=-1;k<=1;k++)monumentLimb([x+dir*.5,1.0,z+k*.25],[x+dir*.5,.42,z+k*.25],.19,.14,gold);
- monumentSphere(x+dir*.72,1.72,z,.18,.18,.18,gold);
-}
-monumentLion(-5.2,-23.6,1);monumentLion(5.2,-23.6,-1);
-addCollider(0,-27,7.2,4.6,'monument');
-// Условные декорации удалены: основу городской географии теперь даёт OpenStreetMap.
-const cars=[];
-function makeCar(x,z,color,name){
- const g=new THREE.Group();
- const paint=new THREE.MeshStandardMaterial({color,metalness:.62,roughness:.23});
- const darkPaint=new THREE.MeshStandardMaterial({color:0x202b32,metalness:.42,roughness:.28});
- const glass=new THREE.MeshPhysicalMaterial({color:0x183342,metalness:.25,roughness:.12,transparent:true,opacity:.94,clearcoat:1,clearcoatRoughness:.08});
- const rubber=new THREE.MeshStandardMaterial({color:0x111315,roughness:.96});
- const chrome=new THREE.MeshStandardMaterial({color:0xc4d0d2,metalness:.9,roughness:.18});
- const lamp=new THREE.MeshStandardMaterial({color:0xfff4d6,emissive:0xffd98a,emissiveIntensity:1.35});
- const tail=new THREE.MeshStandardMaterial({color:0xb51e26,emissive:0x7e1017,emissiveIntensity:.7});
- const part=(geo,m,px,py,pz)=>{const o=new THREE.Mesh(geo,m);o.position.set(px,py,pz);o.castShadow=true;o.receiveShadow=true;g.add(o);return o};
- // Sculpted lower body, hood, cabin and rear deck.
- part(new THREE.BoxGeometry(2.18,.62,4.65),paint,0,.78,0);
- part(new THREE.BoxGeometry(2.12,.25,1.12),paint,0,1.12,-1.62);
- part(new THREE.BoxGeometry(2.08,.22,.95),paint,0,1.12,1.72);
- const cabin=part(new THREE.BoxGeometry(1.76,.82,2.35),glass,0,1.48,-.12);
- cabin.scale.set(1,.94,1);
- // Windshield and rear glass, side windows divided by pillars.
- part(new THREE.BoxGeometry(1.7,.68,.09),glass,0,1.52,-1.31).rotation.x=-.18;
- part(new THREE.BoxGeometry(1.7,.65,.09),glass,0,1.52,1.08).rotation.x=.18;
- for(const side of [-1,1]){
-  for(const zz of [-.78,.48]){
-   part(new THREE.BoxGeometry(.08,.72,.09),chrome,side*.9,1.49,zz);
-   part(new THREE.BoxGeometry(.07,.76,.82),glass,side*.91,1.49,zz);
-  }
-  part(new THREE.BoxGeometry(.12,.12,.42),paint,side*1.12,1.28,-1.02);
-  part(new THREE.BoxGeometry(.22,.16,.3),paint,side*1.12,1.36,-1.08);
-  // Four detailed wheels with alloy hubs.
-  for(const wz of [-1.48,1.48]){
-   const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.43,.43,.29,20),rubber);wheel.rotation.z=Math.PI/2;wheel.position.set(side*1.1,.47,wz);wheel.castShadow=true;g.add(wheel);
-   const rim=new THREE.Mesh(new THREE.CylinderGeometry(.29,.29,.3,16),chrome);rim.rotation.z=Math.PI/2;rim.position.copy(wheel.position);g.add(rim);
-   const cap=new THREE.Mesh(new THREE.CylinderGeometry(.11,.11,.31,12),darkPaint);cap.rotation.z=Math.PI/2;cap.position.copy(wheel.position);g.add(cap);
-  }
- }
- // Bumpers, grille, LED headlights, tail lamps and license plates.
- part(new THREE.BoxGeometry(2.12,.2,.18),darkPaint,0,.55,-2.34);
- part(new THREE.BoxGeometry(1.1,.35,.08),darkPaint,0,.78,-2.37);
- part(new THREE.BoxGeometry(1.72,.12,.06),chrome,0,.91,-2.42);
- for(const side of [-1,1]){
-  part(new THREE.BoxGeometry(.48,.2,.1),lamp,side*.69,.91,-2.39);
-  part(new THREE.BoxGeometry(.38,.2,.1),tail,side*.72,.91,2.35);
-  part(new THREE.BoxGeometry(.28,.08,.12),chrome,side*.72,.63,2.37);
- }
- part(new THREE.BoxGeometry(.72,.18,.05),chrome,0,.72,2.39);
- // Roof glazing and subtle roof rails.
- part(new THREE.BoxGeometry(1.2,.045,1.35),darkPaint,0,1.91,-.1);
- g.position.set(x,0,z);g.userData.name=name;scene.add(g);cars.push(g);return g;
-}
-// Небольшая АЗС с навесом, колонками и вывеской.
-function addFuelStation(x,z){
- const g=new THREE.Group();
- const base=new THREE.Mesh(new THREE.BoxGeometry(25,.18,18),mat(0x555b60));base.position.y=.05;g.add(base);
- const canopy=new THREE.Mesh(new THREE.BoxGeometry(22,.55,12),mat(0xe8e8e2));canopy.position.set(0,4.1,0);g.add(canopy);
- const redStripe=new THREE.Mesh(new THREE.BoxGeometry(22,.18,12.05),mat(0xb83232));redStripe.position.set(0,3.78,0);g.add(redStripe);
- for(const px of [-9,9])for(const pz of [-4.5,4.5]){const col=new THREE.Mesh(new THREE.BoxGeometry(.35,4,.35),mat(0xd7d9dc));col.position.set(px,2,pz);g.add(col);}
- for(const pz of [-3,3]){
-  const pump=new THREE.Group();
-  const pedestal=new THREE.Mesh(new THREE.BoxGeometry(1.05,1.7,.8),mat(0xe7e9e9));pedestal.position.y=.9;pump.add(pedestal);
-  const screen=new THREE.Mesh(new THREE.BoxGeometry(.72,.36,.04),mat(0x142b38));screen.position.set(0,1.25,.42);pump.add(screen);
-  const hose=new THREE.Mesh(new THREE.TorusGeometry(.34,.045,6,12,Math.PI),mat(0x202326));hose.position.set(.48,.9,.2);hose.rotation.z=Math.PI/2;pump.add(hose);
-  pump.position.set(pz===-3?-4:4,0,pz);g.add(pump);
- }
- const sign=new THREE.Mesh(new THREE.BoxGeometry(5,1.25,.22),mat(0xb83232));sign.position.set(0,5.15,-5.7);g.add(sign);
- g.position.set(x,0,z);scene.add(g);
- addCollider(x,z,12,9,'АЗС');
- return {x,z,group:g};
-}
-const fuelStations=[addFuelStation(82,-52)];
-makeCar(3,15,0x2479b7,'Седан');makeCar(-22,4,0xb8bfc5,'Хэтчбек');makeCar(34,-12,0x9a2929,'Спорткар');makeCar(-35,-34,0xd3a52b,'Такси');makeCar(55,48,0xeeeeee,'Внедорожник');makeCar(105,18,0x202c38,'Премиум-седан');makeCar(-95,-72,0x28734d,'Кроссовер');makeCar(145,-90,0xb8b8b8,'Минивэн');
-// Детализированная низкополигональная модель человека: одежда, обувь, лицо и подвижные суставы.
-function makeHuman(shirtColor,pantsColor,skinColor,hairColor){
- const g=new THREE.Group();
- const cloth=new THREE.MeshStandardMaterial({color:shirtColor,roughness:.88});
- const pants=new THREE.MeshStandardMaterial({color:pantsColor,roughness:.92});
- const skin=new THREE.MeshStandardMaterial({color:skinColor,roughness:.92});
- const hair=new THREE.MeshStandardMaterial({color:hairColor,roughness:1});
- const shoe=new THREE.MeshStandardMaterial({color:0x202326,roughness:.95});
- const detail=new THREE.MeshStandardMaterial({color:0x292b2d,roughness:.8});
- const sphere=(geo,matr,x,y,z)=>{const m=new THREE.Mesh(geo,matr);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;g.add(m);return m};
- // Таз и корпус с небольшим сужением к плечам.
- sphere(new THREE.CapsuleGeometry(.29,.42,4,8),cloth,0,1.18,0);
- sphere(new THREE.BoxGeometry(.55,.17,.29),cloth,0,1.48,0);
- // Шея и голова.
- sphere(new THREE.CylinderGeometry(.09,.105,.16,8),skin,0,1.62,0);
- sphere(new THREE.SphereGeometry(.235,12,10),skin,0,1.91,0);
- // Волосы и затылок.
- sphere(new THREE.SphereGeometry(.242,12,8,0,Math.PI*2,0,Math.PI*.55),hair,0,2.015,-.018);
- sphere(new THREE.BoxGeometry(.36,.12,.28),hair,0,1.82,-.045);
- // Уши, глаза, нос и брови на передней стороне персонажа (-Z).
- for(const x of [-.235,.235])sphere(new THREE.SphereGeometry(.055,7,6),skin,x,1.91,0);
- for(const x of [-.082,.082]){
-  sphere(new THREE.SphereGeometry(.025,6,5),detail,x,1.94,-.205);
-  sphere(new THREE.BoxGeometry(.065,.018,.025),hair,x,1.99,-.207);
- }
- sphere(new THREE.ConeGeometry(.045,.11,6),skin,0,1.88,-.225).rotation.x=-Math.PI/2;
- // Руки с вращением от плеч.
- const arms=[];
- for(const side of [-1,1]){
-  const arm=new THREE.Group();arm.position.set(side*.34,1.43,0);g.add(arm);
-  const upper=new THREE.Mesh(new THREE.CapsuleGeometry(.095,.34,3,7),cloth);upper.position.y=-.22;arm.add(upper);
-  const fore=new THREE.Mesh(new THREE.CapsuleGeometry(.075,.29,3,7),skin);fore.position.set(0,-.52,-.005);arm.add(fore);
-  const hand=new THREE.Mesh(new THREE.SphereGeometry(.085,7,6),skin);hand.position.set(0,-.7,-.01);arm.add(hand);
-  arms.push(arm);
- }
- // Ноги закреплены в тазобедренных суставах.
- const legs=[];
- for(const side of [-1,1]){
-  const leg=new THREE.Group();leg.position.set(side*.145,.88,0);g.add(leg);
-  const thigh=new THREE.Mesh(new THREE.CapsuleGeometry(.115,.34,3,7),pants);thigh.position.y=-.19;leg.add(thigh);
-  const shin=new THREE.Mesh(new THREE.CapsuleGeometry(.09,.32,3,7),pants);shin.position.y=-.53;leg.add(shin);
-  const foot=new THREE.Mesh(new THREE.BoxGeometry(.19,.12,.34),shoe);foot.position.set(0,-.73,-.075);leg.add(foot);
-  legs.push(leg);
- }
- g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});return {group:g,shirt:cloth,legs,arms};
-}
-const playerModel=makeHuman(0x176f9a,0x202c3b,0xd5a47e,0x29221d);
-const player=playerModel.group,torso=playerModel.shirt,legs=playerModel.legs;
-scene.add(player);
-if(!data.spawnVersion){data.position={x:-10,z:-52};data.spawnVersion=1;localStorage.setItem('aznex_save',JSON.stringify({...data,position:{x:-10,z:-52},spawnVersion:1}));}
-player.position.set(data.position?.x??-10,0,data.position?.z??-52);
- // Горожане Душанбе: пешеходы с разной одеждой и собственными маршрутами.
- const npcs=[];
- const npcLooks=[
-  [0x426b82,0x303b49,0xc99069,0x211d19],[0x8b493d,0x242b32,0xd8aa82,0x34251c],
-  [0x55714d,0x34343a,0xc58c65,0x171717],[0xaaa18e,0x303b48,0xe0b58e,0x5a4535],
-  [0x354c70,0x4b4036,0xb77e58,0x201a18],[0x7a7771,0x252b31,0xd3a07a,0x39302a]
- ];
- let npcSeed=44821;const npcRand=()=>{npcSeed=(npcSeed*1664525+1013904223)>>>0;return npcSeed/4294967296};
- for(let i=0;i<16;i++){
-  const look=npcLooks[i%npcLooks.length],model=makeHuman(...look);
-  const angle=npcRand()*Math.PI*2,radius=22+npcRand()*95;
-  const centerX=(i%4-1.5)*34,centerZ=(Math.floor(i/4)-1.5)*32;
-  model.group.position.set(centerX+Math.cos(angle)*radius*.35,0,centerZ+Math.sin(angle)*radius*.35);
-  model.group.rotation.y=angle;scene.add(model.group);
-  npcs.push({model,origin:model.group.position.clone(),phase:npcRand()*Math.PI*2,
-   speed:.45+npcRand()*.35,range:5+npcRand()*9,angle,dialogue:['Салом! Добро пожаловать в Душанбе.','Говорят, в центре открыли новые вакансии.','Я сегодня гуляю по городу. Хорошая погода!','Попробуй устроиться на работу через меню.','Удачи тебе! Может, увидимся ещё.'][i%5]});
- }
-
-let inCar=null;let carSpeed=0,throttle=false,braking=false;const dir={x:0,y:0};let joy=false;const stick=$('stick'),nub=$('nub');
-function joyMove(e){let r=stick.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),len=Math.hypot(dx,dy),max=42;if(len>max){dx*=max/len;dy*=max/len}nub.style.transform='translate('+dx+'px,'+dy+'px)';dir.x=dx/max;dir.y=dy/max}
-stick.addEventListener('pointerdown',e=>{joy=true;stick.setPointerCapture(e.pointerId);joyMove(e)});stick.addEventListener('pointermove',e=>{if(joy)joyMove(e)});function joyEnd(){joy=false;dir.x=dir.y=0;nub.style.transform=''}stick.addEventListener('pointerup',joyEnd);stick.addEventListener('pointercancel',joyEnd);
-// Перетаскивание пальцем по игровому полю вращает камеру вокруг персонажа.
-renderer.domElement.addEventListener('pointerdown',e=>{cameraDrag=true;lastCamX=e.clientX;lastCamY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId)});renderer.domElement.addEventListener('pointermove',e=>{if(!cameraDrag)return;let dx=e.clientX-lastCamX,dy=e.clientY-lastCamY;lastCamX=e.clientX;lastCamY=e.clientY;cameraYaw-=dx*.006;cameraPitch=THREE.MathUtils.clamp(cameraPitch+dy*.004,.16,1.15)});const cameraDragEnd=()=>cameraDrag=false;renderer.domElement.addEventListener('pointerup',cameraDragEnd);renderer.domElement.addEventListener('pointercancel',cameraDragEnd);
-const keys={};
-const keyName=e=>({KeyW:'w',KeyA:'a',KeyS:'s',KeyD:'d',ArrowUp:'arrowup',ArrowDown:'arrowdown',ArrowLeft:'arrowleft',ArrowRight:'arrowright',ShiftLeft:'shift',ShiftRight:'shift',Space:' '})[e.code]||e.key.toLowerCase();
-const typingTarget=e=>['INPUT','TEXTAREA','SELECT'].includes(e.target?.tagName);
-addEventListener('keydown',e=>{
- const k=keyName(e);
- if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright',' ','shift'].includes(k))e.preventDefault();
- keys[k]=true;
- if(e.repeat||typingTarget(e))return;
- if(k==='e')$('carBtn').click();
- if(k==='f')$('interactBtn').click();
- if(k==='m')openPanel('map');
- if(k==='escape'){if($('modal').style.display==='flex')closePanel();else if($('menu').style.display==='none')toast('Нажми M для карты или используй меню');}
-});
-addEventListener('keyup',e=>keys[keyName(e)]=false);
-$('pcCarBtn').addEventListener('click',()=>$('carBtn').click());
-addEventListener('blur',()=>{Object.keys(keys).forEach(k=>keys[k]=false);throttle=false;braking=false;});
-$('start').addEventListener('click',()=>{let n=$('name').value.trim();if(n)nick=n;save();$('menu').style.display='none';toast('Добро пожаловать в Душанбе!')});
-$('interactBtn').onclick=()=>{
- if(inCar){toast('Сначала выйди из автомобиля');return;}
- const nearby=npcs.filter(n=>n.model.group.position.distanceTo(player.position)<5).sort((a,b)=>a.model.group.position.distanceTo(player.position)-b.model.group.position.distanceTo(player.position))[0];
- if(nearby){toast('Горожанин: '+nearby.dialogue);return;}
- const station=fuelStations.find(st=>Math.hypot(player.position.x-st.x,player.position.z-st.z)<19);
- if(!station){toast('Подойди к АЗС поближе');return;}
- const price=Math.ceil((100-fuel)*2);
- if(fuel>=99.5){toast('Бак уже полный');return;}
- if(money<price){toast('Не хватает '+price+' сомони для полного бака');return;}
- money-=price;fuel=100;save();toast('⛽ Бак заправлен! −'+price+' сомони');
-};
-$('carBtn').onclick=()=>{if(inCar){$('pcCarBtn').textContent='🚗 СЕСТЬ В АВТО · E';player.position.copy(inCar.position);player.position.x+=3;inCar=null;carSpeed=0;$('carName').textContent='Пешком';$('pedals').style.display='none';$('speedometer').style.display='none';toast('Ты вышел из автомобиля');return}let near=null,dst=5;cars.forEach(c=>{let d=c.position.distanceTo(player.position);if(d<dst){dst=d;near=c}});if(near){inCar=near;$('pcCarBtn').textContent='🚶 ВЫЙТИ ИЗ АВТО · E';carSpeed=0;$('carName').textContent=near.userData.name;$('pedals').style.display='flex';$('speedometer').style.display='block';toast('Ты сел: '+near.userData.name+' · Газ и тормоз справа')}else toast('Подойди ближе к автомобилю')};
-// Mission marker and job destinations.
-const jobMarker=new THREE.Group();const markerRing=new THREE.Mesh(new THREE.TorusGeometry(3.2,.22,8,32),new THREE.MeshStandardMaterial({color:0x63e6d1,emissive:0x168f80}));markerRing.rotation.x=Math.PI/2;markerRing.position.y=.25;jobMarker.add(markerRing);
-const markerBeam=new THREE.Mesh(new THREE.CylinderGeometry(.12,.55,8,12,1,true),new THREE.MeshBasicMaterial({color:0x63e6d1,transparent:true,opacity:.22,side:THREE.DoubleSide}));markerBeam.position.y=4;jobMarker.add(markerBeam);jobMarker.visible=false;scene.add(jobMarker);
-const jobTypes=[{name:'Курьер',reward:180,xp:30},{name:'Таксист',reward:240,xp:40},{name:'Городская служба',reward:160,xp:25},{name:'Техник',reward:280,xp:45}];
-const jobSpots=[{x:-72,z:-34,label:'Деловой квартал'},{x:82,z:-52,label:'АЗС Душанбе'},{x:118,z:72,label:'Жилой район'},{x:-115,z:88,label:'Городской парк'}];
-function startJob(index){if(activeJob){toast('Сначала заверши текущую работу');return;}const job=jobTypes[index],spot=jobSpots[(jobs+index)%jobSpots.length];activeJob={...job,x:spot.x,z:spot.z,label:spot.label};jobMarker.position.set(spot.x,0,spot.z);jobMarker.visible=true;closePanel();toast('Заказ принят: '+job.name+' → '+spot.label);}
-function finishJob(){if(!activeJob)return;const j=activeJob;money+=j.reward;jobs++;activeJob=null;jobMarker.visible=false;addXP(j.xp);save();toast('Заказ выполнен! +'+j.reward+' сомони');}
-function collectBusiness(){if(!ownedBusiness){toast('Сначала приобрети бизнес');return;}const hours=Math.max(0,(Date.now()-lastBusinessCollect)/3600000),earned=Math.floor(hours*ownedBusiness.rate);if(earned<1){toast('Доход ещё накапливается. Загляни позже!');return;}money+=earned;lastBusinessCollect=Date.now();save();toast('Доход бизнеса: +'+earned+' сомони');openPanel('business');}
-function closePanel(){$('modal').style.display='none'}window.closePanel=closePanel;
-function drawCityMap(canvasId,px,pz){
- const canvas=$(canvasId);if(!canvas)return;
- const c=canvas.getContext('2d'),w=canvas.width,h=canvas.height;
- c.clearRect(0,0,w,h);
- c.fillStyle='#243a38';c.fillRect(0,0,w,h);
- const X=x=>(x+900)/1800*w,Y=z=>(z+900)/1800*h;
- // City blocks
- for(let x=-840;x<900;x+=120)for(let z=-840;z<900;z+=115){
-  c.fillStyle=((Math.floor((x+840)/120)+Math.floor((z+840)/115))%5===0)?'#46634d':'#53615b';
-  c.fillRect(X(x)+2,Y(z)+2,X(x+108)-X(x)-4,Y(z+103)-Y(z)-4);
- }
- // Parks
- c.fillStyle='#39784d';c.fillRect(X(55),Y(80),X(245)-X(55),Y(225)-Y(80));
- c.fillRect(X(-390),Y(-390),X(-215)-X(-390),Y(-270)-Y(-390));
- c.fillRect(X(340),Y(400),X(530)-X(340),Y(550)-Y(400));
- // Main avenues and street grid
- c.lineCap='round';c.strokeStyle='#b9b8a8';c.lineWidth=Math.max(4,w*.018);
- [[0,-900,0,900],[-900,-27,900,-27],[-700,520,760,-520],[-600,-570,900,350]].forEach(a=>{c.beginPath();c.moveTo(X(a[0]),Y(a[1]));c.lineTo(X(a[2]),Y(a[3]));c.stroke()});
- c.strokeStyle='#d8d5c8';c.lineWidth=Math.max(1,w*.006);
- for(let x=-840;x<=840;x+=120){c.beginPath();c.moveTo(X(x),0);c.lineTo(X(x),h);c.stroke()}
- for(let z=-840;z<=840;z+=115){c.beginPath();c.moveTo(0,Y(z));c.lineTo(w,Y(z));c.stroke()}
- // AZNEX modern district outline
- c.strokeStyle='#5ce4c2';c.lineWidth=3;c.strokeRect(X(120),Y(100),X(550)-X(120),Y(510)-Y(100));
- // Landmarks
- const dot=(x,z,r,color)=>{c.beginPath();c.arc(X(x),Y(z),r,0,Math.PI*2);c.fillStyle=color;c.fill()};
- dot(0,-27,Math.max(4,w*.018),'#ffd36b');dot(300,250,Math.max(4,w*.018),'#5ce4c2');dot(175,-65,Math.max(3,w*.012),'#f2e9d0');
- // Player marker
- const ux=X(Math.max(-900,Math.min(900,px))),uy=Y(Math.max(-900,Math.min(900,pz)));
- c.save();c.translate(ux,uy);c.fillStyle='#fff';c.beginPath();c.arc(0,0,Math.max(6,w*.026),0,Math.PI*2);c.fill();c.strokeStyle='#00d7ff';c.lineWidth=3;c.stroke();c.fillStyle='#00d7ff';c.beginPath();c.moveTo(0,-Math.max(13,w*.055));c.lineTo(-5,5);c.lineTo(5,5);c.closePath();c.fill();c.restore();
-}
-function refreshCityMaps(){
- const target=inCar||player;
- drawCityMap('miniMapCanvas',target.position.x,target.position.z);
- drawCityMap('fullMapCanvas',target.position.x,target.position.z);
-}
-function openPanel(type){let title='',html='';const row=(a,b,btn)=>'<div class="item"><span>'+a+'<br><small class="muted">'+(b||'')+'</small></span>'+btn+'</div>';
-if(type==='profile'){title='ПРОФИЛЬ И ПЕРСОНАЖ';html='<p>Ник: <b>'+nick+'</b><br>Уровень: '+level+' · '+xp+' XP<br>Выполнено работ: '+jobs+'<br>Баланс: '+money+' сомони</p><p>Выбери одежду:</p><div class="grid">'+['Синий','Красный','Зелёный','Фиолетовый'].map(s=>'<button onclick="setSkin(\''+s+'\')">'+s+(skin===s?' ✓':'')+'</button>').join('')+'</div><p class="muted">Одежда меняет цвет персонажа.</p>'}
-if(type==='inventory'){title='ИНВЕНТАРЬ';html=inventory.length?inventory.map((v,i)=>row(v,'Предмет персонажа','<button onclick="useItem('+i+')">ИСПОЛЬЗОВАТЬ</button>')).join(''):'<p>Инвентарь пуст.</p>'}
-if(type==='garage'){title='ГАРАЖ';html='<p>Твой транспорт:</p>'+carsOwned.map(c=>row('🚘 '+c,'Доступен в гараже','<button onclick="spawnCar(\''+c+'\')">ВЫБРАТЬ</button>')).join('')+'<p class="muted">Новые автомобили можно купить в магазине.</p>'}
-if(type==='tasks'){title='ЗАДАНИЯ';let ts=[['Первый заработок','Выполни 1 работу',jobs>=1,100],['Горожанин','Выполни 5 работ',jobs>=5,300],['Исследователь','Открой карту',completed.includes('map'),100],['Коллекционер','Купи предмет в магазине',completed.includes('buy'),150]];html=ts.map((t,i)=>row(t[0],t[1],t[2]?'<b>✓ ГОТОВО</b>':'<span class="muted">Награда '+t[3]+' см</span>')).join('')}
-if(type==='work'){title='РАБОТА И ЗАКАЗЫ';html='<p>Возьми заказ и доберись до светового маркера в городе. Награда начисляется только после прибытия.</p>'+(activeJob?'<p>Активный заказ: <b>'+activeJob.name+'</b><br>Цель: '+activeJob.label+'<br>Награда: '+activeJob.reward+' сомони</p>':'')+jobTypes.map((t,i)=>row(t.name,'Награда: '+t.reward+' сомони · '+t.xp+' XP','<button '+(activeJob?'disabled':'')+' onclick="startJob('+i+')">ВЗЯТЬ ЗАКАЗ</button>')).join('')}
-if(type==='shop'){title='МАГАЗИН';html='<p>Покупки за игровые сомони.</p>'+[['🥤 Напиток',50,'item'],['🍔 Бургер',90,'item'],['🚗 Хэтчбек',900,'car'],['🏎 Спорткар',2200,'car'],['🚕 Такси',1200,'car'],['🚙 Внедорожник',2800,'car']].map(t=>row(t[0],'Цена: '+t[1]+' сомони','<button onclick="buy(\''+t[0]+'\','+t[1]+',\''+t[2]+'\')">КУПИТЬ</button>')).join('')}
-if(type==='business'){title='БИЗНЕС-ЦЕНТР';html=ownedBusiness?'<p>Твой бизнес: <b>'+ownedBusiness.name+'</b><br>Пассивный доход: '+ownedBusiness.rate+' сомони/час<br>Накоплено: '+Math.floor(Math.max(0,(Date.now()-lastBusinessCollect)/3600000)*ownedBusiness.rate)+' сомони</p><button onclick="collectBusiness()">ЗАБРАТЬ ДОХОД</button><p class=muted>Бизнес приносит игровой доход со временем.</p>':'<p>Открой своё дело в Душанбе. Доход начисляется со временем.</p>'+[['Кофейня',2200,35],['Автомойка',3800,60],['Мини-маркет',5200,85],['Автосервис',7500,125]].map((b,i)=>row(b[0],'Цена: '+b[1]+' · доход '+b[2]+'/час','<button onclick="buyBusiness('+i+')">КУПИТЬ</button>')).join('')+'<p class=muted>Все суммы — игровая валюта.</p>'}
-if(type==='map'){title='КАРТА ДУШАНБЕ';html='<canvas id="fullMapCanvas" width="640" height="640"></canvas><p class="mapInfo">● Белая точка — твоё положение · ◆ Золотая — центр города<br>Бирюзовая рамка — современный район AZNEX CITY</p><p class="mapInfo">Карта игрового мира · положение обновляется в реальном времени</p>';completed.includes('map')||completed.push('map');save()}
-if(type==='graphics'){title='НАСТРОЙКИ ГРАФИКИ';html=`<p>Выбери качество изображения. Режим сохраняется на этом устройстве.</p><div class="grid"><button onclick="setGraphics('low')">ЭКОНОМ</button><button onclick="setGraphics('balanced')">БАЛАНС</button><button onclick="setGraphics('high')">УЛУЧШЕННАЯ</button><button onclick="setGraphics('ultra')">✦ МАКСИМУМ</button></div><p class="muted">Максимум включает повышенную чёткость и тени высокого разрешения. На телефонах может снизиться FPS и вырасти нагрев.</p>`;}
-if(type==='weather'){title='ПОГОДА И ВРЕМЯ';html='<p>Текущая погода: <b>'+weather+'</b></p><div class="grid">'+['Ясно','Облачно','Дождь','Ночь'].map(w=>'<button onclick="setWeather(\''+w+'\')">'+w+'</button>').join('')+'</div><p class="muted">Погода меняет освещение и атмосферу города.</p>'}
-$('modalTitle').textContent=title;$('modalBody').innerHTML=html;$('modal').style.display='flex';if(type==='map')refreshCityMaps()}
-window.openPanel=openPanel;
-window.setSkin=s=>{skin=s;let colors={'Синий':0x176f9a,'Красный':0xa83232,'Зелёный':0x287a4b,'Фиолетовый':0x7447a8};torso.color.setHex(colors[s]);if(!data.ownedSkins.includes(s))data.ownedSkins.push(s);save();openPanel('profile');toast('Образ изменён')};
-window.useItem=i=>{let item=inventory[i];if(item.includes('Напиток')||item.includes('Бургер')){inventory.splice(i,1);toast('Использовано: '+item)}else toast('Предмет сохранён в инвентаре');save();openPanel('inventory')};
-window.startJob=startJob;window.collectBusiness=collectBusiness;window.buyBusiness=i=>{const b=[['Кофейня',2200,35],['Автомойка',3800,60],['Мини-маркет',5200,85],['Автосервис',7500,125]][i];if(ownedBusiness){toast('У тебя уже есть бизнес');return;}if(money<b[1]){toast('Не хватает игровых сомони');return;}money-=b[1];ownedBusiness={name:b[0],rate:b[2]};lastBusinessCollect=Date.now();save();toast('Бизнес открыт: '+b[0]);openPanel('business')};
-window.buy=(name,cost,type)=>{if(money<cost){toast('Недостаточно сомони');return}money-=cost;if(type==='car'){let clean=name.replace(/^[^ ]+ /,'');if(!carsOwned.includes(clean))carsOwned.push(clean);else{toast('Уже есть в гараже');money+=cost;return}}else inventory.push(name);completed.push('buy');save();toast('Покупка успешна!');openPanel('shop')};
-window.spawnCar=name=>{let c=cars.find(x=>x.userData.name===name);if(!c){toast('Этот транспорт появится в городе позже');return}c.position.set(player.position.x+4,0,player.position.z);toast(name+' доставлен рядом с тобой');closePanel()};
-window.setWeather=w=>{weather=w;paintSky(w);if(w==='Ночь'){scene.fog.color.set(0x101a35);hemi.intensity=.55;sun.intensity=.35}else if(w==='Облачно'){scene.fog.color.set(0x71808c);hemi.intensity=1.3;sun.intensity=.8}else if(w==='Дождь'){scene.fog.color.set(0x526574);hemi.intensity=1;sun.intensity=.65}else{scene.fog.color.set(0x91b8c9);hemi.intensity=2;sun.intensity=2}save();openPanel('weather')};
-window.setGraphics=(q,showPanel=true)=>{const presets={low:{ratio:0.85,shadows:false,shadowSize:512},balanced:{ratio:1.15,shadows:true,shadowSize:1024},high:{ratio:Math.min(devicePixelRatio,1.7),shadows:true,shadowSize:1536},ultra:{ratio:Math.min(devicePixelRatio,2),shadows:true,shadowSize:2048}};if(!presets[q])q='balanced';const p=presets[q];renderer.setPixelRatio(p.ratio);renderer.setSize(innerWidth,innerHeight,false);renderer.shadowMap.enabled=p.shadows;sun.castShadow=p.shadows;sun.shadow.mapSize.set(p.shadowSize,p.shadowSize);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null;}sun.shadow.needsUpdate=true;graphicsQuality=q;try{localStorage.setItem('aznex_graphics',q)}catch(e){}if(showPanel){toast('Графика: '+({low:'ЭКОНОМ',balanced:'БАЛАНС',high:'УЛУЧШЕННАЯ',ultra:'МАКСИМУМ'}[q]));openPanel('graphics')}};
-let graphicsQuality='balanced';try{graphicsQuality=localStorage.getItem('aznex_graphics')||'balanced'}catch(e){};window.setGraphics(graphicsQuality,false);
-$('saveBtn').onclick=()=>{save();toast('Прогресс сохранён на устройстве')};
-function pedal(id,key){let b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);if(key==='gas')throttle=true;else braking=true});const end=()=>{if(key==='gas')throttle=false;else braking=false};b.addEventListener('pointerup',end);b.addEventListener('pointercancel',end);b.addEventListener('lostpointercapture',end)}pedal('gas','gas');pedal('brake','brake');
-let last=0,lastAutoSave=0;function animate(t){requestAnimationFrame(animate);
- // Subtle cloth ripple on the national flag; pole-side edge stays anchored.
- if(window.aznexFlagGeometry){const a=window.aznexFlagGeometry.attributes.position;for(let i=0;i<a.count;i++){const x=a.getX(i),y=a.getY(i),u=(x+6)/12;a.setZ(i,Math.sin(t*.0028+x*.78+y*.42)*.24*u); }a.needsUpdate=true;window.aznexFlagGeometry.computeVertexNormals();}
-let dt=Math.min((t-last)/1000,.04);last=t;if(t-lastAutoSave>15000){save();lastAutoSave=t;}let inputX=dir.x+((keys.d||keys.arrowright)?1:0)-((keys.a||keys.arrowleft)?1:0),inputY=dir.y+((keys.s||keys.arrowdown)?1:0)-((keys.w||keys.arrowup)?1:0),l=Math.hypot(inputX,inputY);if(l>1){inputX/=l;inputY/=l}let x=Math.cos(cameraYaw)*inputX+Math.sin(cameraYaw)*inputY,z=-Math.sin(cameraYaw)*inputX+Math.cos(cameraYaw)*inputY;
-if(inCar){
- const gasInput=throttle||keys.w||keys.arrowup;
- const brakeInput=braking||keys.s||keys.arrowdown;
- const maxSpeed=keys.shift?75:55;
- if(gasInput&&fuel>0)carSpeed=Math.min(carSpeed+(keys.shift?45:32)*dt,maxSpeed);
- else if(!brakeInput)carSpeed*=Math.pow(.985,dt*60);
- if(brakeInput){if(carSpeed>.5)carSpeed=Math.max(0,carSpeed-42*dt);else carSpeed=Math.max(-12,carSpeed-18*dt);}
- if(Math.abs(carSpeed)<.08)carSpeed=0;
- if(Math.abs(carSpeed)>.15){fuel=Math.max(0,fuel-Math.abs(carSpeed)*dt*.00072);inCar.rotation.y-=inputX*1.65*dt*(carSpeed>=0?1:-1);let nx=inCar.position.x-Math.sin(inCar.rotation.y)*carSpeed*dt,nz=inCar.position.z-Math.cos(inCar.rotation.y)*carSpeed*dt;if(!blockedAt(nx,nz,1.55,inCar)){inCar.position.x=nx;inCar.position.z=nz}else{carSpeed=0;toast('Столкновение! Путь перекрыт');}}
- $('speedValue').textContent=Math.round(Math.abs(carSpeed)*3.6);$('fuelValue').textContent='⛽ '+Math.floor(fuel)+'%';$('fuelValue').style.color=fuel<20?'#ff7777':'#8df0b0';
-}else if(l>.05){let walkSpeed=keys.shift?9:6;let nx=player.position.x+x*walkSpeed*dt,nz=player.position.z+z*walkSpeed*dt;if(!blockedAt(nx,player.position.z,.62))player.position.x=nx;if(!blockedAt(player.position.x,nz,.62))player.position.z=nz;player.rotation.y=Math.atan2(-x,-z)}
-let target=inCar||player;target.position.x=THREE.MathUtils.clamp(target.position.x,-9000,9000);target.position.z=THREE.MathUtils.clamp(target.position.z,-9000,9000);
- if(!inCar){const moving=l>.05;legs.forEach((a,i)=>a.rotation.x=moving?Math.sin(t*.009+i*Math.PI)*.58:0);playerModel.arms.forEach((a,i)=>a.rotation.x=moving?-Math.sin(t*.009+i*Math.PI)*.38:0);}
- // NPC прогуливаются по небольшим локальным маршрутам, не телепортируясь по карте.
- for(const n of npcs){const phase=t*.00022*n.speed+n.phase;const nx=n.origin.x+Math.cos(phase)*n.range,nz=n.origin.z+Math.sin(phase*.83)*n.range;
-  const dx=nx-n.model.group.position.x,dz=nz-n.model.group.position.z,dist=Math.hypot(dx,dz);
-  if(dist>.02){n.model.group.position.x+=dx*Math.min(1,dt*.55);n.model.group.position.z+=dz*Math.min(1,dt*.55);n.model.group.rotation.y=Math.atan2(-dx,-dz);}
-  const step=Math.sin(t*.006*n.speed+n.phase)*.42;n.model.legs.forEach((a,i)=>a.rotation.x=step*(i===0?1:-1));n.model.arms.forEach((a,i)=>a.rotation.x=-step*(i===0?1:-1)*.65);
- }
- if(activeJob){jobMarker.rotation.y+=dt*.8;if(Math.hypot(target.position.x-activeJob.x,target.position.z-activeJob.z)<7)finishJob();}
- if(window.aznexDistrictLabel){const d=Math.hypot(target.position.x-300,target.position.z-250);window.aznexDistrictLabel.style.opacity=d<260?'1':'0';}
-if((Math.floor(t/180)%2)===0)drawCityMap('miniMapCanvas',target.position.x,target.position.z);let f=target.position;let camOffset=new THREE.Vector3(Math.sin(cameraYaw)*Math.cos(cameraPitch)*cameraDistance,Math.sin(cameraPitch)*cameraDistance,Math.cos(cameraYaw)*Math.cos(cameraPitch)*cameraDistance);camera.position.lerp(new THREE.Vector3(f.x+camOffset.x,f.y+camOffset.y,f.z+camOffset.z),.12);camera.lookAt(f.x,f.y+1,f.z);renderer.render(scene,camera)}
-requestAnimationFrame(animate);addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});$('name').value=nick;$('money').textContent=money;$('nick').textContent=nick;$('level').textContent='Уровень '+level+' · '+xp+' XP';$('carName').textContent='Пешком';if(skin!=='Синий')window.setSkin(skin);
-})();
-</script></body></html>
+blocks.forEach(b=>building(...b));
+for(let z=-240;z<=240;z+=26){for(const x of [-128,128])tree(x,z,.8);for(const x of [-98,98])lamp(x,z)}
+for(let x=-235;x<=235;x+=28){tree(x,-162,.78);tree(x,166,.78)}
+// Rudaki Avenue is the main north-south boulevard.
+box(2,.025,520,mats.gold,-112,.07,0);box(2,.025,520,mats.gold,-99,.07,0);
+// Central Somoni square and formal park.
+box(84,.18,74,new THREE.MeshStandardMaterial({color:0xc9c1aa}),0,.02,52);
+box(68,.08,58,new THREE.MeshStandardMaterial({color:0x8b9c7a}),0,.16,52);
+for(let i=0;i<8;i++){const a=i*Math.PI/4;tree(Math.cos(a)*27,52+Math.sin(a)*23,1.15)}
+// Monument: stepped stone pedestal and a stylized standing figure.
+box(12,1.8,12,mats.stone,0,1.1,52);box(8,1.2,8,mats.gold,0,2.6,52);cylinder(1.05,.8,5,mats.gold,0,5.7,52);cylinder(.75,.95,2.2,mats.gold,0,9.3,52);const statue=box(1.2,3.4,1,mats.gold,0,12.1,52);statue.rotation.z=-.08;const head=cylinder(.52,.52,.9,mats.gold,0,14.2,52);
+for(let z=22;z<=82;z+=12)for(let x=-34;x<=34;x+=12)if(Math.abs(x)>10)lamp(x,z);
+// National Library-inspired civic landmark.
+building(-45,151,45,22,25,0xd9d4c4,1);box(50,1.4,25,mats.gold,-45,25.5,151);for(let x=-61;x<=-29;x+=8)cylinder(.35,.35,13,mats.white,x,7,139);
+const libSign=box(18,.8,.3,mats.gold,-45,20,139);
+// Flag Square: tall pole and Tajik tricolor.
+cylinder(.38,.52,64,new THREE.MeshStandardMaterial({color:0xc9c7b9,metalness:.5}),65,32,170);
+box(15,3.2,.12,new THREE.MeshStandardMaterial({color:0x1d8a52}),57.5,58,170);
+box(15,3.2,.13,new THREE.MeshStandardMaterial({color:0xffffff}),57.5,54.8,170);
+box(15,3.2,.12,new THREE.MeshStandardMaterial({color:0xc72f3c}),57.5,51.6,170);
+cylinder(.12,.12,1.2,mats.gold,65,64.5,170);
+// Green promenade and fountains.
+box(58,.12,30,new THREE.MeshStandardMaterial({color:0x4f805a}),65,.02,115);
+for(let i=0;i<3;i++){cylinder(4,4,.45,mats.stone,48+i*17,.28,115);cylinder(2.8,2.8,.12,new THREE.MeshStandardMaterial({color:0x4d9da0,metalness:.35,roughness:.2}),48+i*17,.56,115)}
+for(let z=92;z<140;z+=12)for(let x=40;x<92;x+=12)tree(x,z,.9);
+// Parliament-style civic building and plaza.
+building(45,-160,58,25,22,0xd8d0bc,1);box(62,1,28,mats.gold,45,22.8,-160);for(let x=20;x<=70;x+=10)cylinder(.4,.4,11,mats.white,x,5.5,-146);
+box(78,.12,25,new THREE.MeshStandardMaterial({color:0xc4bba5}),45,.05,-133);
+function sign(text,x,z,rot=0){const c=document.createElement('canvas');c.width=512;c.height=96;const q=c.getContext('2d');q.fillStyle='#102923';q.fillRect(0,0,512,96);q.fillStyle='#e5d1a0';q.font='bold 38px Arial';q.textAlign='center';q.fillText(text,256,62);const tex=new THREE.CanvasTexture(c);const m=new THREE.Mesh(new THREE.PlaneGeometry(22,4),new THREE.MeshBasicMaterial({map:tex,transparent:false}));m.position.set(x,3.5,z);m.rotation.y=rot;scene.add(m)}
+sign('РУДАКИ',-112,8,Math.PI/2);sign('ПЛОЩАДЬ ИСМОИЛИ СOMОНИ',0,12,0);sign('НАЦИОНАЛЬНАЯ БИБЛИОТЕКА',-45,137,0);sign('ПЛОЩАДЬ ГОСУДАРСТВЕННОГО ФЛАГА',65,192,Math.PI);
+// Roads and intersections get street furniture.
+for(const x of roadsX)for(const z of roadsZ){for(let i=-1;i<=1;i+=2){cylinder(.13,.13,4,new THREE.MeshStandardMaterial({color:0x293b37}),x+i*14,2,z+i*14);box(1.5,1.5,.4,new THREE.MeshStandardMaterial({color:0xf0e7cf}),x+i*14,3.6,z+i*14)}}
+// Player character model.
+function makePerson(clothes=0x274c43){const g=new THREE.Group();const body=new THREE.Mesh(new THREE.CapsuleGeometry(.48,.9,4,8),new THREE.MeshStandardMaterial({color:clothes,roughness:.8}));body.position.y=1.35;body.castShadow=true;g.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.34,16,12),new THREE.MeshStandardMaterial({color:0xc99470,roughness:.85}));head.position.y=2.25;head.castShadow=true;g.add(head);const hair=new THREE.Mesh(new THREE.SphereGeometry(.35,12,8,0,Math.PI*2,0,Math.PI*.48),new THREE.MeshStandardMaterial({color:0x282522}));hair.position.y=2.39;g.add(hair);const legs=[];for(const x of [-.2,.2]){const leg=box(.22,.8,.25,new THREE.MeshStandardMaterial({color:0x28343a}),x,.45,0,g);legs.push(leg)}const arms=[];for(const x of [-.58,.58]){const arm=box(.19,.75,.2,new THREE.MeshStandardMaterial({color:clothes}),x,1.42,0,g);arms.push(arm)}return {group:g,legs,arms}}
+const player=makePerson();player.group.position.set(-15,0,52);scene.add(player.group);
+function makeCar(color=0x253b48){const g=new THREE.Group();box(2.15,.75,4.5,new THREE.MeshStandardMaterial({color,metalness:.25,roughness:.35}),0,.85,0,g);box(1.8,.85,2.25,mats.glass,0,1.58,-.12,g);for(const x of [-1,1])for(const z of [-1.45,1.45]){const w=cylinder(.42,.42,.22,new THREE.MeshStandardMaterial({color:0x171a1a}),x,.45,z,g,12);w.rotation.z=Math.PI/2}for(const x of [-.72,.72]){box(.42,.18,.06,new THREE.MeshBasicMaterial({color:0xffe6ae}),x,.9,2.27,g);box(.42,.18,.06,new THREE.MeshBasicMaterial({color:0xd74a3d}),x,.9,-2.27,g)}return g}
+const car=makeCar(0x244b49);car.position.set(-15,0,45);scene.add(car);
+const traffic=[];const trafficColors=[0x9b443d,0xddd8c9,0x3f596c,0x777b73,0xb18b4e];
+for(let i=0;i<9;i++){const v=makeCar(trafficColors[i%trafficColors.length]);const horizontal=i%2===0;const lane=i%3===0?5:-5;v.userData={horizontal,lane,offset:(i*53)%440,speed:7+(i%4)*1.5};scene.add(v);traffic.push(v)}
+const pedestrians=[];for(let i=0;i<14;i++){const p=makePerson([0x7b4f43,0x344d72,0x6c7350,0x6b5140,0x485d58][i%5]);p.group.scale.setScalar(.8);p.group.position.set((i%4)*7-20,0,18+Math.floor(i/4)*13);scene.add(p.group);pedestrians.push({p,origin:p.group.position.clone(),phase:i*.9,r:3+i%3,speed:.5+i%5*.08})}
+const missionPoints=[{name:'НАЦИОНАЛЬНАЯ БИБЛИОТЕКА',x:-45,z:151},{name:'ПЛОЩАДЬ ГОСУДАРСТВЕННОГО ФЛАГА',x:65,z:170},{name:'ПАРЛАМЕНТ',x:45,z:-160}];
+let nick='Aziz',money=250,xp=0,level=1,mission=null,inCar=false,carSpeed=0,keys={},joy={x:0,y:0},cameraYaw=0,cameraPitch=.22,cameraDist=8,last=0,toastTimer=0;
+try{const s=JSON.parse(localStorage.getItem('aznex_centre_save')||'{}');nick=s.nick||nick;money=s.money??money;xp=s.xp||0;level=s.level||1}catch(e){}
+function save(){try{localStorage.setItem('aznex_centre_save',JSON.stringify({nick,money,xp,level}))}catch(e){}}
+function hud(){ $('money').textContent=money;$('xp').textContent=xp;$('level').textContent=level}
+function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.style.display='none',2300)}
+function modal(title,html){$('modalTitle').textContent=title;$('modalBody').innerHTML=html;$('modal').style.display='flex'}
+function closeModal(){$('modal').style.display='none'}
+$('modalClose').onclick=closeModal;$('modal').onclick=e=>{if(e.target===$('modal'))closeModal()};
+function distance(a,b){return Math.hypot(a.x-b.x,a.z-b.z)}
+function nearestPoint(){let best=null,dist=1e9;for(const p of missionPoints){const d=distance(player.group.position,p);if(d<dist){best=p;dist=d}}return {point:best,dist}}
+function startJob(){mission={name:'Городской курьер',target:missionPoints[Math.floor(Math.random()*missionPoints.length)],reward:120};toast('Заказ принят: доставь документы к отмеченному месту');}
+function finishJob(){if(!mission)return;money+=mission.reward;xp+=50;if(xp>=100){xp-=100;level++;toast('Новый уровень: '+level)}else toast('Доставка выполнена! +'+mission.reward+' сомони');mission=null;save();hud()}
+function interact(){if(inCar){inCar=false;player.group.position.set(car.position.x+3,0,car.position.z);player.group.rotation.y=car.rotation.y;$('carBtn').textContent='СЕСТЬ В АВТО';toast('Ты вышел из автомобиля');return}
+ if(distance(player.group.position,car.position)<5){inCar=true;carSpeed=0;$('carBtn').textContent='ВЫЙТИ';toast('Ты сел в автомобиль. Используй WASD или джойстик');return}
+ if(mission&&distance(player.group.position,mission.target)<10){finishJob();return}
+ const n=nearestPoint();if(n.dist<15){toast('Ты посетил: '+n.point.name);money+=10;xp+=5;save();hud();return}
+ toast('Подойди ближе к автомобилю или городской достопримечательности')}
+function mapDraw(){const c=$('mapCanvas'),ctx=c.getContext('2d');ctx.clearRect(0,0,256,256);ctx.fillStyle='#294638';ctx.fillRect(0,0,256,256);ctx.fillStyle='#4a5550';for(const x of [70,126,182])ctx.fillRect(x-6,0,12,256);for(const z of [42,92,142,192])ctx.fillRect(0,z-6,256,12);ctx.fillStyle='#81906d';ctx.fillRect(102,112,52,52);ctx.fillStyle='#d1c5a6';ctx.fillRect(18,28,42,20);ctx.fillRect(177,190,48,18);ctx.fillStyle='#c6ad72';ctx.fillRect(188,33,20,30);ctx.fillStyle='#fff';ctx.font='bold 10px Arial';ctx.fillText('РУДАКИ',8,12);ctx.fillText('СОМОНИ',105,108);const px=128+(player.group.position.x/280)*110,pz=128+(player.group.position.z/280)*110;ctx.fillStyle='#7fffd1';ctx.beginPath();ctx.arc(px,pz,6,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke()}
+function openMap(){modal('КАРТА · ЦЕНТР ДУШАНБЕ','<p>Игровая зона ограничена центральными кварталами.</p><div class="row"><span>Проспект Рудаки</span><b>Главная улица</b></div><div class="row"><span>Площадь Исмоили Сомони</span><b>Центр</b></div><div class="row"><span>Национальная библиотека</span><b>Северо-восток</b></div><div class="row"><span>Площадь Государственного флага</span><b>Восток</b></div><div class="row"><span>Правительственный квартал</span><b>Юг</b></div>')}
+$('mapBtn').onclick=openMap;$('jobBtn').onclick=()=>{if(mission){modal('ТЕКУЩАЯ РАБОТА','<p>Задание: '+mission.name+'</p><p>Цель: '+mission.target.name+'</p><p>Награда: '+mission.reward+' сомони</p>')}else{startJob();modal('РАБОТА','<p>Ты взял заказ курьера.</p><p>Доставь документы к одной из городских достопримечательностей и получи 120 сомони + 50 XP.</p>')}};
+$('garageBtn').onclick=()=>modal('ГАРАЖ','<p>Личный автомобиль: городской седан.</p><p>Подойди к машине рядом со стартовой площадкой и нажми «СЕСТЬ В АВТО».</p>');
+$('profileBtn').onclick=()=>modal('ПАСПОРТ ГРАЖДАНИНА','<div class="row"><span>Имя</span><b>'+nick+'</b></div><div class="row"><span>Город</span><b>Душанбе</b></div><div class="row"><span>Уровень</span><b>'+level+'</b></div><div class="row"><span>Опыт</span><b>'+xp+' XP</b></div><div class="row"><span>Баланс</span><b>'+money+' сомони</b></div>');
+$('interactBtn').onclick=interact;$('carBtn').onclick=interact;$('sprintBtn').onpointerdown=()=>keys.shift=true;$('sprintBtn').onpointerup=()=>keys.shift=false;$('sprintBtn').onpointercancel=()=>keys.shift=false;
+$('lookBtn').onclick=()=>{cameraYaw+=Math.PI/2;toast('Камера повернута')};
+$('start').onclick=()=>{nick=$('nickname').value.trim().slice(0,18)||'Гражданин';$('menu').style.display='none';$('nick');save();hud();toast('Добро пожаловать в центр Душанбе, '+nick+'!')};
+$('nickname').addEventListener('keydown',e=>{if(e.key==='Enter')$('start').click()});
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='e'||e.key.toLowerCase()==='f')interact();if(e.key.toLowerCase()==='m')openMap()});
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+const stick=$('stick'),nub=$('nub');let pointer=null;
+stick.addEventListener('pointerdown',e=>{pointer=e.pointerId;stick.setPointerCapture(pointer);moveJoy(e)});
+stick.addEventListener('pointermove',e=>{if(pointer===e.pointerId)moveJoy(e)});
+function moveJoy(e){const r=stick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=e.clientX-cx,dy=e.clientY-cy,max=r.width*.34,len=Math.hypot(dx,dy),k=Math.min(1,max/(len||1));joy.x=dx*k/max;joy.y=dy*k/max;nub.style.transform='translate('+dx*k+'px,'+dy*k+'px)'}
+function endJoy(){pointer=null;joy.x=0;joy.y=0;nub.style.transform='translate(0,0)'}stick.addEventListener('pointerup',endJoy);stick.addEventListener('pointercancel',endJoy);stick.addEventListener('lostpointercapture',endJoy);
+let dragging=false,lastX=0,lastY=0;
+renderer.domElement.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'){dragging=true;lastX=e.clientX;lastY=e.clientY}});
+addEventListener('pointerup',()=>dragging=false);
+addEventListener('pointermove',e=>{if(dragging){cameraYaw-=(e.clientX-lastX)*.004;cameraPitch=THREE.MathUtils.clamp(cameraPitch+(e.clientY-lastY)*.003,-.05,.7);lastX=e.clientX;lastY=e.clientY}});
+renderer.domElement.addEventListener('wheel',e=>{cameraDist=THREE.MathUtils.clamp(cameraDist+e.deltaY*.008,5,13)});
+function clampCity(p){p.x=THREE.MathUtils.clamp(p.x,-238,238);p.z=THREE.MathUtils.clamp(p.z,-238,238)}
+function animate(t){requestAnimationFrame(animate);const dt=Math.min((t-last)/1000,.04);last=t;
+ const active=inCar?car:player.group;
+ const ix=joy.x+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),iy=joy.y+(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0),len=Math.hypot(ix,iy),nx=len>1?ix/len:ix,ny=len>1?iy/len:iy;
+ const forwardX=Math.sin(cameraYaw),forwardZ=Math.cos(cameraYaw),rightX=Math.cos(cameraYaw),rightZ=-Math.sin(cameraYaw);
+ if(inCar){const gas=keys.w||keys.arrowup||joy.y<-.18,brake=keys.s||keys.arrowdown||joy.y>.18;if(gas)carSpeed=Math.min(carSpeed+22*dt,38);else if(!brake)carSpeed*=Math.pow(.985,dt*60);if(brake)carSpeed=Math.max(0,carSpeed-34*dt);if(Math.abs(nx)>.08)car.rotation.y-=nx*1.4*dt*(carSpeed>=0?1:-1);car.position.x+=Math.sin(car.rotation.y)*carSpeed*dt;car.position.z+=Math.cos(car.rotation.y)*carSpeed*dt;clampCity(car.position);active.position.copy(car.position)}
+ else if(len>.08){const speed=(keys.shift?10:6)*dt;player.group.position.x+=(rightX*nx+forwardX*(-ny))*speed;player.group.position.z+=(rightZ*nx+forwardZ*(-ny))*speed;clampCity(player.group.position);player.group.rotation.y=Math.atan2(rightX*nx+forwardX*(-ny),rightZ*nx+forwardZ*(-ny));const swing=Math.sin(t*.012)*.55;player.legs[0].rotation.x=swing;player.legs[1].rotation.x=-swing;player.arms[0].rotation.x=-swing*.6;player.arms[1].rotation.x=swing*.6}else{player.legs.forEach(a=>a.rotation.x=0);player.arms.forEach(a=>a.rotation.x=0)}
+ for(const v of traffic){const d=v.userData;if(d.horizontal){v.position.x+=d.speed*dt;if(v.position.x>250)v.position.x=-250;v.position.z=d.lane+((Math.round(v.position.z/100))*100)}else{v.position.z+=d.speed*dt;if(v.position.z>250)v.position.z=-250;v.position.x=d.lane}}
+ for(const p of pedestrians){const a=t*.00035*p.speed+p.phase;p.p.group.position.x=p.origin.x+Math.cos(a)*p.r;p.p.group.position.z=p.origin.z+Math.sin(a*.8)*p.r;p.p.group.rotation.y=a+Math.PI/2}
+ if(mission){const d=distance(active.position,mission.target);if(d<8)finishJob()}
+ const target=new THREE.Vector3(active.position.x,active.position.y+1.35,active.position.z);const offset=new THREE.Vector3(Math.sin(cameraYaw)*Math.cos(cameraPitch)*cameraDist,Math.sin(cameraPitch)*cameraDist+2,Math.cos(cameraYaw)*Math.cos(cameraPitch)*cameraDist);camera.position.lerp(target.clone().add(offset),.12);camera.lookAt(target);
+ const n=nearestPoint();$('place').textContent='📍 '+(n.dist<40?n.point.name:'ЦЕНТР ДУШАНБЕ · ПРОСПЕКТ РУДАКИ');mapDraw();renderer.render(scene,camera)}
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+hud();$('nickname').value=nick;requestAnimationFrame(animate);$('loading').style.display='none';
+</script>
+</body>
+</html>
