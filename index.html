@@ -178,10 +178,32 @@ stick.addEventListener('pointermove',e=>{if(pointer===e.pointerId)moveJoy(e)});
 function moveJoy(e){const r=stick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=e.clientX-cx,dy=e.clientY-cy,max=r.width*.34,len=Math.hypot(dx,dy),k=Math.min(1,max/(len||1));joy.x=dx*k/max;joy.y=dy*k/max;nub.style.transform='translate('+dx*k+'px,'+dy*k+'px)'}
 function endJoy(){pointer=null;joy.x=0;joy.y=0;nub.style.transform='translate(0,0)'}stick.addEventListener('pointerup',endJoy);stick.addEventListener('pointercancel',endJoy);stick.addEventListener('lostpointercapture',endJoy);
 let dragging=false,lastX=0,lastY=0;
-renderer.domElement.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'){dragging=true;lastX=e.clientX;lastY=e.clientY}});
-addEventListener('pointerup',()=>dragging=false);
-addEventListener('pointermove',e=>{if(dragging){cameraYaw-=(e.clientX-lastX)*.004;cameraPitch=THREE.MathUtils.clamp(cameraPitch+(e.clientY-lastY)*.003,-.05,.7);lastX=e.clientX;lastY=e.clientY}});
-renderer.domElement.addEventListener('wheel',e=>{cameraDist=THREE.MathUtils.clamp(cameraDist+e.deltaY*.008,5,13)});
+const cameraPointers=new Map();let pinchStart=0,pinchDistance=cameraDist;
+renderer.domElement.style.touchAction='none';
+renderer.domElement.addEventListener('pointerdown',e=>{
+ cameraPointers.set(e.pointerId,{x:e.clientX,y:e.clientY,type:e.pointerType});
+ try{renderer.domElement.setPointerCapture(e.pointerId)}catch(_){}
+ if(e.pointerType==='mouse'){dragging=true;lastX=e.clientX;lastY=e.clientY}
+ if(cameraPointers.size===2){const pts=[...cameraPointers.values()];pinchStart=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);pinchDistance=cameraDist}
+});
+renderer.domElement.addEventListener('pointermove',e=>{
+ const prev=cameraPointers.get(e.pointerId);if(!prev)return;
+ const dx=e.clientX-prev.x,dy=e.clientY-prev.y;
+ cameraPointers.set(e.pointerId,{...prev,x:e.clientX,y:e.clientY});
+ if(cameraPointers.size>=2){
+  const pts=[...cameraPointers.values()],d=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
+  if(pinchStart>0)cameraDist=THREE.MathUtils.clamp(pinchDistance-(d-pinchStart)*.025,5,16);
+ }else if(e.pointerType==='touch'||dragging){
+  cameraYaw-=dx*.006;
+  cameraPitch=THREE.MathUtils.clamp(cameraPitch+dy*.004,-.12,.85);
+ }
+ if(e.pointerType==='mouse'){lastX=e.clientX;lastY=e.clientY}
+});
+function endCameraPointer(e){cameraPointers.delete(e.pointerId);if(e.pointerType==='mouse')dragging=false;if(cameraPointers.size<2)pinchStart=0}
+renderer.domElement.addEventListener('pointerup',endCameraPointer);
+renderer.domElement.addEventListener('pointercancel',endCameraPointer);
+renderer.domElement.addEventListener('lostpointercapture',endCameraPointer);
+renderer.domElement.addEventListener('wheel',e=>{cameraDist=THREE.MathUtils.clamp(cameraDist+e.deltaY*.008,5,16)},{passive:true});
 function clampCity(p){p.x=THREE.MathUtils.clamp(p.x,-238,238);p.z=THREE.MathUtils.clamp(p.z,-238,238)}
 function animate(t){requestAnimationFrame(animate);const dt=Math.min((t-last)/1000,.04);last=t;
  const active=inCar?car:player.group;
