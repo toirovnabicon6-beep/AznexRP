@@ -13,28 +13,28 @@ function toast(s){const e=$('toast');e.textContent=s;e.style.display='block';cle
 function save(){try{localStorage.setItem('aznex_rp_3d',JSON.stringify({nick,money,level,xp}))}catch(e){}}
 function hud(){$('money').textContent=money;$('level').textContent=level;$('wanted').textContent='★'.repeat(wantedStars)+'☆'.repeat(5-wantedStars);$('speed').textContent=currentCar?Math.round(Math.abs(carSpeed)*7)+' км/ч':'ПЕШКОМ'}function addXP(n){xp+=n;const need=level*100;if(xp>=need){xp-=need;level++;money+=50;toast('Новый уровень: '+level+' · бонус +50 сомони')}save();hud()}
 function addWanted(n,reason){if(arrestCooldown>0)return;const before=wantedStars;wantedStars=Math.min(5,wantedStars+n);hud();if(wantedStars>before)toast(reason+' · Уровень розыска: '+wantedStars+' ★');if(wantedStars>0&&policeCar)policeCar.visible=true}
-function mat(color,rough=.9){return new THREE.MeshStandardMaterial({color,roughness:rough})}
+function mat(color,rough=.9,metal=.04){return new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal})}
 function box(x,y,z,w,h,d,color){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(color));m.position.set(x,y+h/2,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m}
 function cylinder(x,y,z,r1,r2,h,color,segments=12){const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,segments),mat(color));m.position.set(x,y+h/2,z);m.castShadow=true;scene.add(m);return m}
 function tree(x,z){cylinder(x,.05,z,.16,.22,1.2,0x765238,7);const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(.85,1),mat(0x39794a));crown.position.set(x,1.55,z);crown.castShadow=true;scene.add(crown)}
 function building(x,z,w,d,h,color,seed){
 const rand=n=>{const v=Math.sin((seed+1)*127.1+n*311.7)*43758.5453;return v-Math.floor(v)};
 const type=seed%4,glass=[0x547d85,0x789da0,0x9bbdc0,0x426c75][seed%4];
-box(x,0,z,w,h,d,color);
+const shell=box(x,0,z,w,h,d,color);shell.material=mat(color,.82,.08);
 const floors=Math.max(2,Math.floor(h/1.45)),cols=Math.max(3,Math.floor(w/1.45));
 for(let row=0;row<floors;row++){
 const y=1+row*1.4;if(y>h-.45)continue;
 for(let col=0;col<cols;col++){
 const xx=-w/2+.75+col*((w-1.1)/cols),ww=type===1?.58:.72,hh=type===2?.82:.68;
 const win=box(x+xx,y,z-d/2-.035,ww,hh,.055,glass);
-win.material=mat(rand(row*19+col)>.78?0xb1c9c6:glass,.38);
+win.material=mat(rand(row*19+col)>.78?0xb1c9c6:glass,.3,.28);
 if(type===3&&row%2===0)box(x+xx,y-.48,z-d/2-.12,ww+.18,.09,.24,0xb8aa91);
 }
 if(type===0||type===2)box(x,y+.58,z-d/2-.04,w,.055,.08,0xd8c9ad);
 }
 for(const side of [-1,1])for(let row=0;row<floors;row++)for(let col=0;col<3;col++){
 const yy=1+row*1.4,zz=-d/2+.8+col*((d-1.6)/2);
-if(yy<h-.4){const win=box(x+side*(w/2+.035),yy,z+zz,.055,.62,.58,glass);win.material=mat(rand(700+row*11+col)>.75?0xaac4c0:glass,.4)}
+if(yy<h-.4){const win=box(x+side*(w/2+.035),yy,z+zz,.055,.62,.58,glass);win.material=mat(rand(700+row*11+col)>.75?0xaac4c0:glass,.34,.22)}
 }
 box(x,h,z,w+.22,.2,d+.22,0xd5c7aa);
 if(type===0){box(x,h+.2,z,w*.72,.35,d*.72,color);box(x,h+.55,z,w*.38,.28,d*.38,0xc7b99e)}
@@ -49,8 +49,8 @@ function makePoliceCar(){const g=makeCar(48,48,0x172b45);cars.pop();const roof=n
 function init(){if(!window.THREE){fatal("Не загрузилась 3D-библиотека. Нужен интернет для загрузки графики. Открой игру в Chrome.");return}try{
 scene=new THREE.Scene();scene.background=new THREE.Color(0x9bc6d4);scene.fog=new THREE.Fog(0x9bc6d4,42,150);
 camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,250);
-const glCanvas=document.createElement("canvas");const gl=glCanvas.getContext("webgl")||glCanvas.getContext("experimental-webgl");if(!gl)throw new Error("WebGL недоступен в этом браузере");renderer=new THREE.WebGLRenderer({canvas:glCanvas,context:gl,antialias:false,alpha:false,powerPreference:"low-power",failIfMajorPerformanceCaveat:false});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.15));renderer.setSize(innerWidth,innerHeight);renderer.setClearColor(0x9bc6d4,1);renderer.shadowMap.enabled=false;renderer.outputEncoding=THREE.sRGBEncoding;renderer.domElement.style.cssText="position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block";document.body.insertBefore(renderer.domElement,document.body.firstChild);renderer.domElement.addEventListener("webglcontextlost",e=>{e.preventDefault();worldReady=false;fatal("Графический режим остановился. Перезагрузи игру и закрой другие вкладки.")});
-scene.add(new THREE.HemisphereLight(0xe5f5ff,0x52634b,1.6));const sun=new THREE.DirectionalLight(0xffedce,1.35);sun.position.set(-25,40,20);scene.add(sun);
+const glCanvas=document.createElement("canvas");const gl=glCanvas.getContext("webgl")||glCanvas.getContext("experimental-webgl");if(!gl)throw new Error("WebGL недоступен в этом браузере");renderer=new THREE.WebGLRenderer({canvas:glCanvas,context:gl,antialias:false,alpha:false,powerPreference:"low-power",failIfMajorPerformanceCaveat:false});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.15));renderer.setSize(innerWidth,innerHeight);renderer.setClearColor(0x9bc6d4,1);renderer.shadowMap.enabled=false;renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;renderer.domElement.style.cssText="position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block";document.body.insertBefore(renderer.domElement,document.body.firstChild);renderer.domElement.addEventListener("webglcontextlost",e=>{e.preventDefault();worldReady=false;fatal("Графический режим остановился. Перезагрузи игру и закрой другие вкладки.")});
+scene.add(new THREE.HemisphereLight(0xe5f5ff,0x52634b,1.35));const sun=new THREE.DirectionalLight(0xffedce,1.65);sun.position.set(-25,40,20);scene.add(sun);
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(260,260),mat(0x688b5b));ground.rotation.x=-Math.PI/2;ground.position.y=-.04;scene.add(ground);
 // City blocks and broad streets
 for(let z=-100;z<=100;z+=30){box(0,.005,z,13,.025,13,0x454b4b);box(-7,.02,z,1.3,.04,13,0xbcb7a5);box(7,.02,z,1.3,.04,13,0xbcb7a5);for(let k=-5;k<=5;k+=3)box(k,.04,z, .12,.02,1.2,0xe2d8b9)}
