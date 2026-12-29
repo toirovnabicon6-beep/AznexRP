@@ -45,50 +45,7 @@ button{border:1px solid #ffffff25;border-radius:11px;background:#182b31eF;color:
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 (()=>{'use strict';
-const $=id=>document.getElementById(id);if(!window.THREE){let bankBalance=0,fuelLevel=100,jobActive="",lastPay=0,businessOwned=false,transactionLog=[],characterColor=0x27765a,interiorActive=false,homeReturn=null;
-const homeRoom=new T.Group();
-function roomPart(x,y,z,w,h,d,color){const m=new T.Mesh(new T.BoxGeometry(w,h,d),mat(color));m.position.set(x,y,z);m.castShadow=true;homeRoom.add(m)}
-roomPart(260,0,260,12,.25,10,0x76624e);
-roomPart(260,1.8,255,12,3.6,.25,0xc7bba5);roomPart(260,1.8,265,12,3.6,.25,0xc7bba5);roomPart(254,1.8,260,.25,3.6,10,0xc7bba5);roomPart(266,1.8,260,.25,3.6,10,0xc7bba5);
-roomPart(258,0.55,258,3,.8,1.1,0x3e6a61);roomPart(262,0.65,260,1.8,.18,1.2,0x67452e);roomPart(260,.16,260,4,.06,3,0x8b4d3e);
-const roomLight=new T.PointLight(0xffdfb0,1.4,18);roomLight.position.set(260,3.1,260);homeRoom.add(roomLight);scene.add(homeRoom);
-
-function sysOpen(name){$('systems').style.display='grid';sysRender(name)}
-function sysRender(name){
-$('sysTitle').textContent=({jobs:'РАБОТА И ПРОФЕССИИ',phone:'AZNEX PHONE',bank:'AZNEX BANK',fuel:'АЗС',service:'АВТОСЕРВИС',character:'ПЕРСОНАЖ',business:'БИЗНЕС',home:'ИНТЕРЬЕР ЖИЛЬЯ'})[name]||'AZNEX';
-let h='';
-const card=(title,body,buttons='')=>'<div style="padding:12px;border:1px solid #ffffff25;border-radius:11px;background:#ffffff09"><b style="color:#f0d69b">'+title+'</b><div style="font-size:11px;line-height:1.7;color:#c3d3cf;margin:7px 0">'+body+'</div>'+buttons+'</div>';
-if(name==='jobs')h=['Курьер · 90 SM','Таксист · 120 SM','Водитель автобуса · 140 SM','Работник автосервиса · 110 SM'].map((s,i)=>card(s,'Выбери профессию. За смену начисляется зарплата и +5 репутации.','<button data-job="'+['Курьер','Таксист','Автобус','Автосервис'][i]+'">ВЫБРАТЬ</button>')).join('')+card('Смена','Выбранная работа: '+(jobActive||'нет')+'<br>Игровая смена ограничена паузой 30 секунд.','<button id="sysShift" class="accent">ЗАВЕРШИТЬ СМЕНУ</button>');
-if(name==='bank')h=card('Счёт AZNEX','Наличные: '+cash+' SM<br>На счёте: '+bankBalance+' SM<br>История: '+(transactionLog.length?transactionLog.map(x=>x.label+' '+x.amount+' SM').join('<br>'):'пока нет операций'),'<button data-bank="in">ВНЕСТИ 100 SM</button> <button data-bank="out">СНЯТЬ 100 SM</button>');
-if(name==='fuel')h=card('Топливный бак','Уровень топлива: '+Math.round(fuelLevel)+'%<br>Стоимость: 0.7 SM за 1% бака. Топливо расходуется при движении на автомобиле.','<button data-refuel="1" class="accent">ЗАПРАВИТЬ ДО ПОЛНОГО</button>');
-if(name==='service')h=card('Автосервис','Ремонт автомобиля: 120 SM. Покраска: 80 SM. Для обслуживания нужно находиться за рулём.','<button data-repair="1">РЕМОНТ 120 SM</button> <button data-paint="1">ПОКРАСКА 80 SM</button>');
-if(name==='phone')h=card('Смартфон','GPS: '+Math.round(player.position.x)+', '+Math.round(player.position.z)+'<br>Баланс: '+cash+' SM<br>Задание: '+(mission?'доставка активна':'нет активного задания')+'<br>Игровые контакты: полиция 02 · скорая 03 · город 01.','<button data-phone="map">КАРТА</button> <button data-phone="mission">НОВОЕ ЗАДАНИЕ</button>');
-if(name==='character')h=card('Одежда персонажа','Выбери цвет одежды. Изменение сохраняется.','<button data-color="2583386">ЗЕЛЁНЫЙ</button> <button data-color="3095739">СИНИЙ</button> <button data-color="10129459">БОРДОВЫЙ</button><button data-emote="1">ПРИВЕТСТВИЕ</button>');
-if(name==='business')h=card('AZNEX MARKET','Магазин стоит 1800 SM. Доход: 35 SM каждую минуту, пока игра открыта.<br>Статус: '+(businessOwned?'магазин принадлежит тебе':'не куплен'),'<button data-business="1">'+(businessOwned?'УЖЕ КУПЛЕН':'КУПИТЬ МАГАЗИН · 1800 SM')+'</button>');
-if(name==='home')h=card('Домашний интерьер','Меблированная комната. Для входа нужна купленная недвижимость.','<button data-home="1">'+(interiorActive?'ВЫЙТИ ИЗ ДОМА':'ВОЙТИ В СВОЁ ЖИЛЬЁ')+'</button>');
-$('sysBody').innerHTML=h;
-}
-function sysLog(label,amount){transactionLog.unshift({label,amount});transactionLog=transactionLog.slice(0,8)}
-function sysShift(){if(!jobActive){toast('Сначала выбери профессию');return}if(Date.now()-lastPay<30000){toast('Подожди перед следующей сменой');return}const pay={Курьер:90,Таксист:120,Автобус:140,Автосервис:110}[jobActive]||80;cash+=pay;rep+=5;lastPay=Date.now();sysLog('Зарплата '+jobActive,pay);hud();saveProgress();sysRender('jobs');toast('Зарплата: +'+pay+' SM')}
-function sysHome(){if(!ownedProperties.length){toast('Сначала купи жильё');return}if(!interiorActive){homeReturn=player.position.clone();player.position.set(260,0,263);interiorActive=true;toast('Ты вошёл в своё жильё')}else{player.position.copy(homeReturn||new T.Vector3(0,0,8));interiorActive=false;toast('Ты вышел из дома')}}
-$('sysClose').onclick=()=>{$('systems').style.display='none'};
-$('sysBody').onclick=e=>{const b=e.target.closest('button');if(!b)return;
-if(b.dataset.job){jobActive=b.dataset.job;sysRender('jobs');toast('Профессия выбрана: '+jobActive)}
-if(b.id==='sysShift')sysShift();
-if(b.dataset.bank==='in'){if(cash<100)toast('Недостаточно наличных');else{cash-=100;bankBalance+=100;sysLog('Вклад',-100);hud();saveProgress();sysRender('bank')}}
-if(b.dataset.bank==='out'){if(bankBalance<100)toast('На счёте недостаточно средств');else{bankBalance-=100;cash+=100;sysLog('Снятие',100);hud();saveProgress();sysRender('bank')}}
-if(b.dataset.refuel){if(!car)toast('Сначала сядь в автомобиль');else{const cost=Math.ceil((100-fuelLevel)*.7);if(cash<cost)toast('Недостаточно денег: '+cost+' SM');else{cash-=cost;fuelLevel=100;hud();saveProgress();sysRender('fuel');toast('Бак заполнен')}}}
-if(b.dataset.repair){if(!car)toast('Сначала сядь в автомобиль');else if(cash<120)toast('Ремонт стоит 120 SM');else{cash-=120;carSpeed=0;hud();saveProgress();toast('Автомобиль отремонтирован')}}
-if(b.dataset.paint){if(!car)toast('Сначала сядь в автомобиль');else if(cash<80)toast('Покраска стоит 80 SM');else{cash-=80;car.children[0].material.color.setHex([0x1d8a78,0x9b3c3c,0x263b55,0x8b7950][Math.floor(Math.random()*4)]);hud();saveProgress();toast('Цвет автомобиля изменён')}}
-if(b.dataset.phone==='map'){$('systems').style.display='none';$('map').style.display='block'}
-if(b.dataset.phone==='mission'){setMission();sysRender('phone')}
-if(b.dataset.color){characterColor=Number(b.dataset.color);player.children[0].material.color.setHex(characterColor);saveProgress();toast('Одежда изменена')}
-if(b.dataset.emote)toast('Персонаж приветствует прохожих');
-if(b.dataset.business){if(businessOwned)toast('Магазин уже твой');else if(cash<1800)toast('Магазин стоит 1800 SM');else{cash-=1800;businessOwned=true;hud();saveProgress();sysRender('business');toast('Магазин куплен')}}
-if(b.dataset.home){sysHome();sysRender('home')}
-};
-setInterval(()=>{if(businessOwned){cash+=35;hud();saveProgress();sysLog('Доход магазина',35)}},60000);
-
+const $=id=>document.getElementById(id);if(!window.THREE){
 
 $('enter').onclick=()=>{$('intro').innerHTML='<h2>Не удалось загрузить 3D-движок</h2><p>Проверь интернет и открой страницу в Chrome.</p>'};return}
 const T=THREE,scene=new T.Scene();scene.background=new T.Color(0x9ab9c4);scene.fog=new T.Fog(0x9ab9c4,100,310);
@@ -203,6 +160,51 @@ $('garage').onclick=()=>openEconomy('vehicles');$('property').onclick=()=>openEc
 $('weather').onclick=()=>{weatherMode=(weatherMode+1)%3;if(rain){scene.remove(rain);rain.geometry.dispose();rain.material.dispose();rain=null}if(weatherMode===0){scene.fog.near=100;scene.fog.far=310;scene.fog.color.set(nightMode?0x101b35:0x9ab9c4);toast('Погода: ясно')}else if(weatherMode===1){scene.fog.near=35;scene.fog.far=150;scene.fog.color.set(0x71818a);const a=[];for(let i=0;i<900;i++)a.push((Math.random()-.5)*180,Math.random()*35,(Math.random()-.5)*180);const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(a,3));rain=new T.Points(g,new T.PointsMaterial({color:0xb9d9e8,size:.12,transparent:true,opacity:.7}));scene.add(rain);toast('Погода: дождь')}else{scene.fog.near=12;scene.fog.far=75;scene.fog.color.set(0x9aabb0);toast('Погода: густой туман')}};
 $('brake').onpointerdown=()=>braking=true;$('brake').onpointerup=()=>braking=false;$('brake').onpointercancel=()=>braking=false;
 $('use').onclick=action;$('mission').onclick=setMission;$('vehicle').onclick=interactCar;$('cam').onclick=()=>{camDist=camDist===7?10:7;toast(camDist===10?'Камера отдалена':'Камера приближена')};$('night').onclick=()=>{nightMode=!nightMode;scene.background.set(nightMode?0x101b35:0x9ab9c4);scene.fog.color.set(nightMode?0x101b35:0x9ab9c4);sun.intensity=nightMode?.22:2;scene.children.forEach(o=>{if(o.isHemisphereLight)o.intensity=nightMode?.28:1.25});lamps.forEach(o=>{o.material.emissiveIntensity=nightMode?2.8:.8});toast(nightMode?'Ночной режим включён':'Дневной режим включён')};
+
+let bankBalance=0,fuelLevel=100,jobActive="",lastPay=0,businessOwned=false,transactionLog=[],characterColor=0x27765a,interiorActive=false,homeReturn=null;
+const homeRoom=new T.Group();
+function roomPart(x,y,z,w,h,d,color){const m=new T.Mesh(new T.BoxGeometry(w,h,d),mat(color));m.position.set(x,y,z);m.castShadow=true;homeRoom.add(m)}
+roomPart(260,0,260,12,.25,10,0x76624e);
+roomPart(260,1.8,255,12,3.6,.25,0xc7bba5);roomPart(260,1.8,265,12,3.6,.25,0xc7bba5);roomPart(254,1.8,260,.25,3.6,10,0xc7bba5);roomPart(266,1.8,260,.25,3.6,10,0xc7bba5);
+roomPart(258,0.55,258,3,.8,1.1,0x3e6a61);roomPart(262,0.65,260,1.8,.18,1.2,0x67452e);roomPart(260,.16,260,4,.06,3,0x8b4d3e);
+const roomLight=new T.PointLight(0xffdfb0,1.4,18);roomLight.position.set(260,3.1,260);homeRoom.add(roomLight);scene.add(homeRoom);
+
+function sysOpen(name){$('systems').style.display='grid';sysRender(name)}
+function sysRender(name){
+$('sysTitle').textContent=({jobs:'РАБОТА И ПРОФЕССИИ',phone:'AZNEX PHONE',bank:'AZNEX BANK',fuel:'АЗС',service:'АВТОСЕРВИС',character:'ПЕРСОНАЖ',business:'БИЗНЕС',home:'ИНТЕРЬЕР ЖИЛЬЯ'})[name]||'AZNEX';
+let h='';
+const card=(title,body,buttons='')=>'<div style="padding:12px;border:1px solid #ffffff25;border-radius:11px;background:#ffffff09"><b style="color:#f0d69b">'+title+'</b><div style="font-size:11px;line-height:1.7;color:#c3d3cf;margin:7px 0">'+body+'</div>'+buttons+'</div>';
+if(name==='jobs')h=['Курьер · 90 SM','Таксист · 120 SM','Водитель автобуса · 140 SM','Работник автосервиса · 110 SM'].map((s,i)=>card(s,'Выбери профессию. За смену начисляется зарплата и +5 репутации.','<button data-job="'+['Курьер','Таксист','Автобус','Автосервис'][i]+'">ВЫБРАТЬ</button>')).join('')+card('Смена','Выбранная работа: '+(jobActive||'нет')+'<br>Игровая смена ограничена паузой 30 секунд.','<button id="sysShift" class="accent">ЗАВЕРШИТЬ СМЕНУ</button>');
+if(name==='bank')h=card('Счёт AZNEX','Наличные: '+cash+' SM<br>На счёте: '+bankBalance+' SM<br>История: '+(transactionLog.length?transactionLog.map(x=>x.label+' '+x.amount+' SM').join('<br>'):'пока нет операций'),'<button data-bank="in">ВНЕСТИ 100 SM</button> <button data-bank="out">СНЯТЬ 100 SM</button>');
+if(name==='fuel')h=card('Топливный бак','Уровень топлива: '+Math.round(fuelLevel)+'%<br>Стоимость: 0.7 SM за 1% бака. Топливо расходуется при движении на автомобиле.','<button data-refuel="1" class="accent">ЗАПРАВИТЬ ДО ПОЛНОГО</button>');
+if(name==='service')h=card('Автосервис','Ремонт автомобиля: 120 SM. Покраска: 80 SM. Для обслуживания нужно находиться за рулём.','<button data-repair="1">РЕМОНТ 120 SM</button> <button data-paint="1">ПОКРАСКА 80 SM</button>');
+if(name==='phone')h=card('Смартфон','GPS: '+Math.round(player.position.x)+', '+Math.round(player.position.z)+'<br>Баланс: '+cash+' SM<br>Задание: '+(mission?'доставка активна':'нет активного задания')+'<br>Игровые контакты: полиция 02 · скорая 03 · город 01.','<button data-phone="map">КАРТА</button> <button data-phone="mission">НОВОЕ ЗАДАНИЕ</button>');
+if(name==='character')h=card('Одежда персонажа','Выбери цвет одежды. Изменение сохраняется.','<button data-color="2583386">ЗЕЛЁНЫЙ</button> <button data-color="3095739">СИНИЙ</button> <button data-color="10129459">БОРДОВЫЙ</button><button data-emote="1">ПРИВЕТСТВИЕ</button>');
+if(name==='business')h=card('AZNEX MARKET','Магазин стоит 1800 SM. Доход: 35 SM каждую минуту, пока игра открыта.<br>Статус: '+(businessOwned?'магазин принадлежит тебе':'не куплен'),'<button data-business="1">'+(businessOwned?'УЖЕ КУПЛЕН':'КУПИТЬ МАГАЗИН · 1800 SM')+'</button>');
+if(name==='home')h=card('Домашний интерьер','Меблированная комната. Для входа нужна купленная недвижимость.','<button data-home="1">'+(interiorActive?'ВЫЙТИ ИЗ ДОМА':'ВОЙТИ В СВОЁ ЖИЛЬЁ')+'</button>');
+$('sysBody').innerHTML=h;
+}
+function sysLog(label,amount){transactionLog.unshift({label,amount});transactionLog=transactionLog.slice(0,8)}
+function sysShift(){if(!jobActive){toast('Сначала выбери профессию');return}if(Date.now()-lastPay<30000){toast('Подожди перед следующей сменой');return}const pay={Курьер:90,Таксист:120,Автобус:140,Автосервис:110}[jobActive]||80;cash+=pay;rep+=5;lastPay=Date.now();sysLog('Зарплата '+jobActive,pay);hud();saveProgress();sysRender('jobs');toast('Зарплата: +'+pay+' SM')}
+function sysHome(){if(!ownedProperties.length){toast('Сначала купи жильё');return}if(!interiorActive){homeReturn=player.position.clone();player.position.set(260,0,263);interiorActive=true;toast('Ты вошёл в своё жильё')}else{player.position.copy(homeReturn||new T.Vector3(0,0,8));interiorActive=false;toast('Ты вышел из дома')}}
+$('sysClose').onclick=()=>{$('systems').style.display='none'};
+$('sysBody').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+if(b.dataset.job){jobActive=b.dataset.job;sysRender('jobs');toast('Профессия выбрана: '+jobActive)}
+if(b.id==='sysShift')sysShift();
+if(b.dataset.bank==='in'){if(cash<100)toast('Недостаточно наличных');else{cash-=100;bankBalance+=100;sysLog('Вклад',-100);hud();saveProgress();sysRender('bank')}}
+if(b.dataset.bank==='out'){if(bankBalance<100)toast('На счёте недостаточно средств');else{bankBalance-=100;cash+=100;sysLog('Снятие',100);hud();saveProgress();sysRender('bank')}}
+if(b.dataset.refuel){if(!car)toast('Сначала сядь в автомобиль');else{const cost=Math.ceil((100-fuelLevel)*.7);if(cash<cost)toast('Недостаточно денег: '+cost+' SM');else{cash-=cost;fuelLevel=100;hud();saveProgress();sysRender('fuel');toast('Бак заполнен')}}}
+if(b.dataset.repair){if(!car)toast('Сначала сядь в автомобиль');else if(cash<120)toast('Ремонт стоит 120 SM');else{cash-=120;carSpeed=0;hud();saveProgress();toast('Автомобиль отремонтирован')}}
+if(b.dataset.paint){if(!car)toast('Сначала сядь в автомобиль');else if(cash<80)toast('Покраска стоит 80 SM');else{cash-=80;car.children[0].material.color.setHex([0x1d8a78,0x9b3c3c,0x263b55,0x8b7950][Math.floor(Math.random()*4)]);hud();saveProgress();toast('Цвет автомобиля изменён')}}
+if(b.dataset.phone==='map'){$('systems').style.display='none';$('map').style.display='block'}
+if(b.dataset.phone==='mission'){setMission();sysRender('phone')}
+if(b.dataset.color){characterColor=Number(b.dataset.color);player.children[0].material.color.setHex(characterColor);saveProgress();toast('Одежда изменена')}
+if(b.dataset.emote)toast('Персонаж приветствует прохожих');
+if(b.dataset.business){if(businessOwned)toast('Магазин уже твой');else if(cash<1800)toast('Магазин стоит 1800 SM');else{cash-=1800;businessOwned=true;hud();saveProgress();sysRender('business');toast('Магазин куплен')}}
+if(b.dataset.home){sysHome();sysRender('home')}
+};
+setInterval(()=>{if(businessOwned){cash+=35;hud();saveProgress();sysLog('Доход магазина',35)}},60000);
+
 
 $('enter').onclick=()=>{const nick=$('nick').value.trim()||'Гражданин';$('startscreen').style.display='none';toast('Добро пожаловать, '+nick);try{const s=JSON.parse(localStorage.getItem('aznex_rp_rebuild')||'{}');cash=s.cash??cash;bankBalance=s.bankBalance??0;fuelLevel=s.fuelLevel??100;rep=s.rep??rep;businessOwned=!!s.businessOwned;characterColor=s.characterColor??characterColor;player.children[0].material.color.setHex(characterColor);if(s.x!==undefined)player.position.set(T.MathUtils.clamp(s.x,-190,190),0,T.MathUtils.clamp(s.z,-190,190));ownedProperties=Array.isArray(s.ownedProperties)?s.ownedProperties.filter(id=>propertyCatalog.some(p=>p.id===id)):[];ownedVehicles=Array.isArray(s.ownedVehicles)?s.ownedVehicles:[];for(const v of ownedVehicles){const spec=vehicleCatalog.find(x=>x.id===v.model);if(spec){const c=carModel(player.position.x+5+cars.length*2,player.position.z+5,spec.color,false,spec);c.userData.ownedId=v.id}}}catch(e){}hud();animate()};
 setInterval(saveProgress,5000);
