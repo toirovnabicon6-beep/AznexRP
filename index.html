@@ -127,6 +127,51 @@ cylinder(0,.08,-20,2.2,2.5,.45,0xd9c7a4,20);cylinder(0,.5,-20,.35,.5,3.5,0xb99c6
 landmark(23,-35,'',0xc8a15f);
 // fountain pool
 const pool=new THREE.Mesh(new THREE.CylinderGeometry(4,4,.25,24),mat(0x589ca5));pool.position.set(23,.12,-35);scene.add(pool);cylinder(23,.25,-35,.35,.5,1.6,0xd7d0bd,12);
+
+function streetLamp(x,z){
+ cylinder(x,.05,z,.055,.075,4.6,0x39464a,8);
+ box(x+.28,4.35,z,.62,.08,.09,0x39464a);
+ box(x+.55,4.22,z,.32,.18,.28,0x354044);
+ const bulb=box(x+.55,4.12,z,.22,.06,.2,0xffd88a);
+ bulb.material=new THREE.MeshStandardMaterial({color:0xffe2a1,emissive:0xffc76a,emissiveIntensity:.7});
+ const halo=glow(0xffd58a,2.8,.22);halo.position.set(x+.55,4.08,z);scene.add(halo);
+}
+function streetSign(x,z,label,color){
+ const canvas=document.createElement('canvas');canvas.width=512;canvas.height=128;
+ const ctx=canvas.getContext('2d');ctx.fillStyle='#'+color.toString(16).padStart(6,'0');ctx.fillRect(0,0,512,128);
+ ctx.strokeStyle='#e9dfbd';ctx.lineWidth=7;ctx.strokeRect(5,5,502,118);
+ ctx.fillStyle='#fff';ctx.font='bold 48px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,256,66);
+ const board=new THREE.Mesh(new THREE.PlaneGeometry(4.2,1.05),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(canvas)}));
+ board.position.set(x,3.1,z);board.rotation.y=Math.PI;scene.add(board);cylinder(x,0,z,.07,.07,3.1,0x56605c,8);
+}
+function busStop(x,z,rot=0){
+ const g=new THREE.Group();
+ const roof=new THREE.Mesh(new THREE.BoxGeometry(4.2,.18,1.6),mat(0x344b49));roof.position.y=2.55;g.add(roof);
+ for(const sx of [-1.9,1.9]){const p=new THREE.Mesh(new THREE.BoxGeometry(.12,2.5,.12),mat(0x687a76));p.position.set(sx,1.25,0);g.add(p)}
+ const back=new THREE.Mesh(new THREE.BoxGeometry(4,.9,.1),new THREE.MeshStandardMaterial({color:0x8bb7b4,transparent:true,opacity:.42}));back.position.set(0,1.65,.7);g.add(back);
+ const seat=new THREE.Mesh(new THREE.BoxGeometry(3.2,.14,.5),mat(0x806a4c));seat.position.set(0,.75,.15);g.add(seat);
+ g.position.set(x,0,z);g.rotation.y=rot;scene.add(g);
+}
+function kiosk(x,z,label,color){
+ box(x,0,z,3.4,2.5,2.6,color);box(x,2.5,z,3.7,.22,2.9,0x35413e);box(x,2.05,z-1.42,3.6,.18,.65,0xe6d2a2);
+ const cv=document.createElement('canvas');cv.width=512;cv.height=128;const ctx=cv.getContext('2d');
+ ctx.fillStyle='#173b31';ctx.fillRect(0,0,512,128);ctx.fillStyle='#fff';ctx.font='bold 58px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,256,66);
+ const sign=new THREE.Mesh(new THREE.PlaneGeometry(3.15,.78),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv)}));sign.position.set(x,2.16,z-1.34);scene.add(sign);
+ const win=box(x,1.2,z-1.33,1.55,.8,.08,0x8bb8bb);win.material=mat(0x8bb8bb,.25,.2);
+}
+function addCityLife(){
+ for(let p=-90;p<=90;p+=30){streetLamp(-8.8,p+5);streetLamp(8.8,p-5);streetLamp(p+5,-8.8);streetLamp(p-5,8.8)}
+ for(const p of [-30,0,30])for(let i=-4;i<=4;i++){
+  box(i*1.05,.055,p-7.9,.62,.025,.72,0xe8e1c9);
+  box(p-7.9,.055,i*1.05,.72,.025,.62,0xe8e1c9);
+ }
+ busStop(-13,-5,Math.PI/2);busStop(13,5,-Math.PI/2);
+ kiosk(-18,-18,'ДУКОН',0xb77d4c);kiosk(18,-48,'МЕВА',0x8a9b64);
+ streetSign(-9,-13,'ХИЁБОНИ РУДАКИ',0x176b55);streetSign(9,17,'МАРКАЗИ ШАХР',0x24577b);
+ for(let i=0;i<4;i++){const a=i*Math.PI/2,x=Math.cos(a)*6,z=-20+Math.sin(a)*6;const bench=box(x,.48,z,1.8,.12,.48,0x805b3d);bench.rotation.y=-a;cylinder(x+Math.cos(a)*1.5,.05,z+Math.sin(a)*1.5,.22,.22,.75,0x526b65,10)}
+ for(let i=0;i<24;i++){const a=i*Math.PI/12;const tile=box(Math.cos(a)*4.2,.04,-20+Math.sin(a)*4.2,.62,.05,.62,i%2?0xd7c9ad:0xb7a98d);tile.rotation.y=-a}
+}
+addCityLife();
 player=makePerson();player.position.set(0,0,8);scene.add(player);for(let i=0;i<12;i++){const npc=makePerson();npc.position.set((Math.random()-.5)*90,0,(Math.random()-.5)*90);npc.userData.phase=Math.random()*6.28;npc.userData.origin=npc.position.clone();scene.add(npc);npcs.push(npc)}makeCar(-3.5,2,0x2d5f9b);makeCar(3.5,-8,0xb7b9bc);makeCar(-3.5,-38,0x8d3434);makeCar(3.5,32,0x303b37);policeCar=makePoliceCar();clock=new THREE.Clock();worldReady=true;animate();}catch(e){console.error(e);fatal("3D не запустилось: "+e.message+". Попробуй Chrome, отключи режим экономии энергии и перезагрузи страницу.")}}
 function collidesAt(x,z,radius,ignoreCar){
  if(x<-106+radius||x>106-radius||z<-106+radius||z>106-radius)return true;
