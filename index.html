@@ -44,7 +44,8 @@ button{border:1px solid #ffffff25;border-radius:11px;background:#182b31eF;color:
 <div id="startscreen"><div id="intro"><div class="eyebrow">OPEN WORLD ROLEPLAY · TAJIKISTAN</div><h1>AZNEX <span>RP</span></h1><p>Новая сборка города. Центральный Душанбе, свободное передвижение, транспорт, задания и сохранение прогресса.</p><input id="nick" maxlength="18" value="Aziz" aria-label="Имя персонажа"><button id="enter" class="accent">ВОЙТИ В ДУШАНБЕ</button><p class="sub">DEMO BUILD · MOBILE + DESKTOP · THREE.JS</p></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-let bankBalance=0,fuelLevel=100,jobActive="",lastPay=0,businessOwned=false,transactionLog=[],characterColor=0x27765a,interiorActive=false,homeReturn=null;
+(()=>{'use strict';
+const $=id=>document.getElementById(id);if(!window.THREE){let bankBalance=0,fuelLevel=100,jobActive="",lastPay=0,businessOwned=false,transactionLog=[],characterColor=0x27765a,interiorActive=false,homeReturn=null;
 const homeRoom=new T.Group();
 function roomPart(x,y,z,w,h,d,color){const m=new T.Mesh(new T.BoxGeometry(w,h,d),mat(color));m.position.set(x,y,z);m.castShadow=true;homeRoom.add(m)}
 roomPart(260,0,260,12,.25,10,0x76624e);
@@ -88,8 +89,8 @@ if(b.dataset.home){sysHome();sysRender('home')}
 };
 setInterval(()=>{if(businessOwned){cash+=35;hud();saveProgress();sysLog('Доход магазина',35)}},60000);
 
-(()=>{'use strict';
-const $=id=>document.getElementById(id);if(!window.THREE){$('enter').onclick=()=>{$('intro').innerHTML='<h2>Не удалось загрузить 3D-движок</h2><p>Проверь интернет и открой страницу в Chrome.</p>'};return}
+
+$('enter').onclick=()=>{$('intro').innerHTML='<h2>Не удалось загрузить 3D-движок</h2><p>Проверь интернет и открой страницу в Chrome.</p>'};return}
 const T=THREE,scene=new T.Scene();scene.background=new T.Color(0x9ab9c4);scene.fog=new T.Fog(0x9ab9c4,100,310);
 const camera=new T.PerspectiveCamera(62,innerWidth/innerHeight,.1,500);
 const renderer=new T.WebGLRenderer({canvas:$('world'),antialias:true,powerPreference:'high-performance'});
