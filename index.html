@@ -45,6 +45,13 @@ button{border:1px solid #ffffff25;border-radius:11px;background:#182b31eF;color:
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 let bankBalance=0,fuelLevel=100,jobActive="",lastPay=0,businessOwned=false,transactionLog=[],characterColor=0x27765a,interiorActive=false,homeReturn=null;
+const homeRoom=new T.Group();
+function roomPart(x,y,z,w,h,d,color){const m=new T.Mesh(new T.BoxGeometry(w,h,d),mat(color));m.position.set(x,y,z);m.castShadow=true;homeRoom.add(m)}
+roomPart(260,0,260,12,.25,10,0x76624e);
+roomPart(260,1.8,255,12,3.6,.25,0xc7bba5);roomPart(260,1.8,265,12,3.6,.25,0xc7bba5);roomPart(254,1.8,260,.25,3.6,10,0xc7bba5);roomPart(266,1.8,260,.25,3.6,10,0xc7bba5);
+roomPart(258,0.55,258,3,.8,1.1,0x3e6a61);roomPart(262,0.65,260,1.8,.18,1.2,0x67452e);roomPart(260,.16,260,4,.06,3,0x8b4d3e);
+const roomLight=new T.PointLight(0xffdfb0,1.4,18);roomLight.position.set(260,3.1,260);homeRoom.add(roomLight);scene.add(homeRoom);
+
 function sysOpen(name){$('systems').style.display='grid';sysRender(name)}
 function sysRender(name){
 $('sysTitle').textContent=({jobs:'РАБОТА И ПРОФЕССИИ',phone:'AZNEX PHONE',bank:'AZNEX BANK',fuel:'АЗС',service:'АВТОСЕРВИС',character:'ПЕРСОНАЖ',business:'БИЗНЕС',home:'ИНТЕРЬЕР ЖИЛЬЯ'})[name]||'AZNEX';
@@ -151,7 +158,7 @@ carModel(-3.5,2,0x255b9b);carModel(3.5,-8,0xb7b9bb);carModel(-3.5,-38,0x963d36);
 police=carModel(70,70,0x172d49,true);police.visible=false;
 // Moving city traffic, separate from player-owned cars.
 for(let i=0;i<8;i++){const t=carModel(-105+i*30,(i%2?5:-5),[0x9a9a9a,0x477b72,0x9b6949,0x344b78][i%4]);t.userData.traffic=true;t.userData.dir=i%2?1:-1;traffic.push(t)}
-function collide(x,z,r,ignore){if(Math.abs(x)>205||Math.abs(z)>205)return true;for(const b of solids){const cx=T.MathUtils.clamp(x,b.x-b.hw,b.x+b.hw),cz=T.MathUtils.clamp(z,b.z-b.hd,b.z+b.hd);if((x-cx)**2+(z-cz)**2<r*r)return true}for(const c of cars)if(c!==ignore&&c.visible&&(x-c.position.x)**2+(z-c.position.z)**2<2.2**2)return true;return false}
+function collide(x,z,r,ignore){if(Math.abs(x)>310||Math.abs(z)>310)return true;for(const b of solids){const cx=T.MathUtils.clamp(x,b.x-b.hw,b.x+b.hw),cz=T.MathUtils.clamp(z,b.z-b.hd,b.z+b.hd);if((x-cx)**2+(z-cz)**2<r*r)return true}for(const c of cars)if(c!==ignore&&c.visible&&(x-c.position.x)**2+(z-c.position.z)**2<2.2**2)return true;return false}
 function move(o,dx,dz,r,ignore){let moved=false;if(!collide(o.position.x+dx,o.position.z,r,ignore)){o.position.x+=dx;moved=true}if(!collide(o.position.x,o.position.z+dz,r,ignore)){o.position.z+=dz;moved=true}return moved}
 function addWanted(n,reason){wanted=Math.min(5,wanted+n);hud();toast(reason+' · Розыск '+wanted+'★');police.visible=true}
 function hud(){$('cash').textContent=cash;$('rep').textContent=rep;$('stars').textContent='★'.repeat(wanted)+'☆'.repeat(5-wanted)}
