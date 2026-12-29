@@ -23,9 +23,9 @@ Three.js is loaded as an ES module from jsDelivr, so the first launch requires a
 
 ## Controls
 
-**Mobile:** left joystick to move; action buttons on the right; drag on the game view with a mouse on desktop to rotate the camera.
+**Mobile:** left joystick to move and drive; drag the right side of the screen to rotate the camera; use the on-screen buttons for sprint, jump, interaction, work, camera distance, and entering/exiting vehicles.
 
-**Desktop:** WASD / arrow keys to move, Shift to sprint, E or F to interact / enter or exit the car, M to open the map. While driving, WASD steers and accelerates/brakes.
+**Desktop:** WASD / arrow keys to move and drive, Shift to sprint, Space to jump, E to interact, F to enter or exit a vehicle, and M to show or hide the mini-map.
 
 ## Scope
 
