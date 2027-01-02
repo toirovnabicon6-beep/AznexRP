@@ -72,10 +72,53 @@ function person(color=0x31765c){const g=new T.Group();const torso=new T.Mesh(new
 function carModel(x,z,color,police=false){const g=new T.Group();const body=new T.Mesh(new T.BoxGeometry(2, .68,4),mat(color,.45,.12));body.position.y=.73;body.castShadow=true;g.add(body);const cabin=new T.Mesh(new T.BoxGeometry(1.52,.75,2),mat(0x65818a,.28,.22));cabin.position.set(0,1.38,-.15);g.add(cabin);for(const sx of [-1,1])for(const sz of [-1,1]){const wh=new T.Mesh(new T.CylinderGeometry(.39,.39,.24,12),mat(0x171c20));wh.rotation.z=Math.PI/2;wh.position.set(sx, .4, sz*1.25);g.add(wh)}for(const sx of [-.62,.62]){const l=sphere(sx,.8,-2,.16,0xffe5a8);l.material.emissive=new T.Color(0xffc66a);l.material.emissiveIntensity=.6}if(police){const bar=block(0,1.82,-.1,.9,.16,.3,0x202a39,false);const red=sphere(-.25,1.95,-.1,.17,0xff2525),blue=sphere(.25,1.95,-.1,.17,0x267aff);g.userData.lights=[red,blue]}g.position.set(x,0,z);scene.add(g);if(!police)cars.push(g);return g}
 function roadV(z){block(0,-.035,z,15,.08,15,0x42494a,false);for(let x=-6;x<=6;x+=3)block(x,.015,z,.1,.025,1.5,0xe5d7b8,false);block(-7.3,.02,z,.24,.04,15,0xbcb7a5,false);block(7.3,.02,z,.24,.04,15,0xbcb7a5,false)}
 function roadH(x){block(x,-.035,0,15,.08,15,0x42494a,false);for(let z=-6;z<=6;z+=3)block(x,.015,z,1.5,.025,.1,0xe5d7b8,false);block(x,.02,-7.3,15,.04,.24,0xbcb7a5,false);block(x,.02,7.3,15,.04,.24,0xbcb7a5,false)}
-// Urban grid and distinct neighbourhood blocks
-for(let p=-150;p<=150;p+=30){roadV(p);roadH(p)}
-const palette=[0xd5c8b1,0xb8c9c2,0xc2b9a8,0xaabec0,0xd8d0bd,0xb7b5a9];let seed=1;
-for(let x=-135;x<=135;x+=30)for(let z=-135;z<=135;z+=30){if(Math.abs(x)<18||Math.abs(z)<18)continue;const h=8+(seed*17%7)*1.8;building(x+(x>0?8:-8),z+(z>0?8:-8),11+(seed%3),11,h,palette[seed%palette.length],seed);if(seed%2===0)tree(x-5,z-5);seed++}
+// Real Dushanbe street/building layout from OpenStreetMap.
+const MAP_CENTER={lat:38.5730,lon:68.7865};
+const MAP_BBOX={south:38.555,north:38.591,west:68.760,east:68.813};
+const MAP_SCALE=10,ROAD_WIDTH=4.8;
+function mapPoint(lat,lon){return {x:(lon-MAP_CENTER.lon)*87000/MAP_SCALE,z:-(lat-MAP_CENTER.lat)*111320/MAP_SCALE}}
+function roadSegment(a,b){
+ const A=mapPoint(a.lat,a.lon),B=mapPoint(b.lat,b.lon),dx=B.x-A.x,dz=B.z-A.z,len=Math.hypot(dx,dz);
+ if(len<.15)return;
+ const mesh=new T.Mesh(new T.BoxGeometry(ROAD_WIDTH,.09,len),mat(0x42494a,.96));
+ mesh.position.set((A.x+B.x)/2,.015,(A.z+B.z)/2);
+ mesh.rotation.y=Math.atan2(dx,dz);mesh.receiveShadow=true;scene.add(mesh);
+}
+async function loadRealDushanbe(){
+ const box=[MAP_BBOX.south,MAP_BBOX.west,MAP_BBOX.north,MAP_BBOX.east].join(',');
+ const query='[out:json][timeout:55];(way["highway"]('+box+');way["building"]('+box+'););out body;>;out skel qt;';
+ const endpoints=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
+ let data=null,lastError=null;
+ for(const endpoint of endpoints){
+  try{const response=await fetch(endpoint+'?data='+encodeURIComponent(query));if(!response.ok)throw new Error('HTTP '+response.status);data=await response.json();break}catch(error){lastError=error}
+ }
+ if(!data)throw lastError||new Error('OSM unavailable');
+ const nodes=new Map();
+ for(const el of data.elements)if(el.type==='node')nodes.set(el.id,{lat:el.lat,lon:el.lon});
+ const ways=data.elements.filter(el=>el.type==='way');
+ let roads=0,buildings=0;
+ for(const way of ways){
+  const pts=(way.nodes||[]).map(id=>nodes.get(id)).filter(Boolean);
+  if(way.tags&&way.tags.highway){
+   for(let i=1;i<pts.length;i++){roadSegment(pts[i-1],pts[i]);roads++}
+  }else if(way.tags&&way.tags.building&&pts.length>=3){
+   const xy=pts.map(p=>mapPoint(p.lat,p.lon));
+   const xs=xy.map(p=>p.x),zs=xy.map(p=>p.z);
+   const minX=Math.min(...xs),maxX=Math.max(...xs),minZ=Math.min(...zs),maxZ=Math.max(...zs);
+   const w=maxX-minX,d=maxZ-minZ;
+   if(w<.35||d<.35||w*d<1.2)continue;
+   const levels=Number(way.tags['building:levels'])||2;
+   const h=T.MathUtils.clamp(levels*2.7,3.2,22);
+   const mesh=new T.Mesh(new T.BoxGeometry(Math.max(1,w),h,Math.max(1,d)),mat(0xbeb9aa,.9));
+   mesh.position.set((minX+maxX)/2,h/2,(minZ+maxZ)/2);mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh);
+   solids.push({x:mesh.position.x,z:mesh.position.z,hw:Math.max(1,w)/2+.35,hd:Math.max(1,d)/2+.35});buildings++;
+  }
+ }
+ if(roads<20||buildings<10)throw new Error('OSM returned too little map data');
+ console.info('AZNEX RP OSM map:',{roads,buildings});
+ return {roads,buildings};
+}
+loadRealDushanbe().then(info=>{toast('Карта Душанбе загружена: '+info.roads+' участков дорог, '+info.buildings+' зданий')}).catch(error=>{console.warn('OSM map unavailable',error);toast('Не удалось загрузить карту улиц. Проверь интернет.')});
 // Central Rudaki boulevard and Somoni square
 const square=new T.Mesh(new T.CircleGeometry(13,48),mat(0x829b70));square.rotation.x=-Math.PI/2;square.position.set(0,.025,-30);scene.add(square);
 for(let i=0;i<24;i++){const a=i*Math.PI/12;tree(Math.cos(a)*11,-30+Math.sin(a)*11)}
