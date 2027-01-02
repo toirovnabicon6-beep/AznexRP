@@ -76,10 +76,13 @@ function roadH(x){block(x,-.035,0,15,.08,15,0x42494a,false);for(let z=-6;z<=6;z+
 const MAP_CENTER={lat:38.5730,lon:68.7865};
 const MAP_BBOX={south:38.555,north:38.591,west:68.760,east:68.813};
 const MAP_SCALE=10,ROAD_WIDTH=4.8;
+const roadSegments=[];
+let mapReady=false;
 function mapPoint(lat,lon){return {x:(lon-MAP_CENTER.lon)*87000/MAP_SCALE,z:-(lat-MAP_CENTER.lat)*111320/MAP_SCALE}}
 function roadSegment(a,b){
  const A=mapPoint(a.lat,a.lon),B=mapPoint(b.lat,b.lon),dx=B.x-A.x,dz=B.z-A.z,len=Math.hypot(dx,dz);
  if(len<.15)return;
+ roadSegments.push({ax:A.x,az:A.z,bx:B.x,bz:B.z});
  const mesh=new T.Mesh(new T.BoxGeometry(ROAD_WIDTH,.09,len),mat(0x42494a,.96));
  mesh.position.set((A.x+B.x)/2,.015,(A.z+B.z)/2);
  mesh.rotation.y=Math.atan2(dx,dz);mesh.receiveShadow=true;scene.add(mesh);
@@ -116,7 +119,25 @@ async function loadRealDushanbe(){
  }
  if(roads<20||buildings<10)throw new Error('OSM returned too little map data');
  console.info('AZNEX RP OSM map:',{roads,buildings});
+ mapReady=true;
+ const safe=findSafeSpawn();
+ player.position.set(safe.x,0,safe.z);
+ camera.position.set(safe.x,5,safe.z+16);camera.lookAt(safe.x,1,safe.z);
  return {roads,buildings};
+}
+function isBuildingAt(x,z,pad=1.2){return solids.some(b=>Math.abs(x-b.x)<b.hw+pad&&Math.abs(z-b.z)<b.hd+pad)}
+function findSafeSpawn(){
+ let best=null,bestScore=Infinity;
+ for(const seg of roadSegments){
+  const dx=seg.bx-seg.ax,dz=seg.bz-seg.az,len=Math.hypot(dx,dz),steps=Math.max(2,Math.ceil(len/3));
+  for(let i=0;i<=steps;i++){
+   const t=i/steps,x=seg.ax+dx*t,z=seg.az+dz*t;
+   if(isBuildingAt(x,z,2.5))continue;
+   const score=Math.hypot(x,z)+Math.abs(x)*.12;
+   if(score<bestScore){bestScore=score;best={x,z}}
+  }
+ }
+ return best||{x:0,z:0};
 }
 loadRealDushanbe().then(info=>{toast('Карта Душанбе загружена: '+info.roads+' участков дорог, '+info.buildings+' зданий')}).catch(error=>{console.warn('OSM map unavailable',error);toast('Не удалось загрузить карту улиц. Проверь интернет.')});
 // Central Rudaki boulevard and Somoni square
@@ -158,7 +179,7 @@ let lastLookX=0,lastLookY=0;$('look').oncontextmenu=e=>e.preventDefault();$('loo
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys[k]=true;if(k==='e')action();if(k==='f')interactCar();if(k==='m')$('map').style.display=$('map').style.display==='none'?'block':'none'});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);addEventListener('blur',()=>{keys={};joy={x:0,y:0};sprinting=false;jumping=false});
 $('sprint').onpointerdown=()=>sprinting=true;$('sprint').onpointerup=()=>sprinting=false;$('sprint').onpointercancel=()=>sprinting=false;$('jump').onpointerdown=()=>jumping=true;$('jump').onpointerup=()=>jumping=false;$('jump').onpointercancel=()=>jumping=false;
 $('use').onclick=action;$('mission').onclick=setMission;$('vehicle').onclick=interactCar;$('cam').onclick=()=>{camDist=camDist===7?10:7;toast(camDist===10?'Камера отдалена':'Камера приближена')};$('night').onclick=()=>{nightMode=!nightMode;scene.background.set(nightMode?0x101b35:0x9ab9c4);scene.fog.color.set(nightMode?0x101b35:0x9ab9c4);sun.intensity=nightMode?.22:2;scene.children.forEach(o=>{if(o.isHemisphereLight)o.intensity=nightMode?.28:1.25});lamps.forEach(o=>{o.material.emissiveIntensity=nightMode?2.8:.8});toast(nightMode?'Ночной режим включён':'Дневной режим включён')};
-$('enter').onclick=()=>{const nick=$('nick').value.trim()||'Гражданин';$('startscreen').style.display='none';toast('Добро пожаловать, '+nick);try{const s=JSON.parse(localStorage.getItem('aznex_rp_rebuild')||'{}');cash=s.cash??cash;rep=s.rep??rep;if(s.x!==undefined)player.position.set(T.MathUtils.clamp(s.x,-190,190),0,T.MathUtils.clamp(s.z,-190,190))}catch(e){}hud();animate()};
+$('enter').onclick=()=>{const nick=$('nick').value.trim()||'Гражданин';$('startscreen').style.display='none';toast('Добро пожаловать, '+nick);try{const s=JSON.parse(localStorage.getItem('aznex_rp_rebuild')||'{}');cash=s.cash??cash;rep=s.rep??rep;if(s.x!==undefined){const sx=T.MathUtils.clamp(s.x,-190,190),sz=T.MathUtils.clamp(s.z,-190,190);if(!mapReady||!isBuildingAt(sx,sz,1.5))player.position.set(sx,0,sz)}}catch(e){}hud();animate()};
 setInterval(()=>{try{localStorage.setItem('aznex_rp_rebuild',JSON.stringify({cash,rep,x:player.position.x,z:player.position.z}))}catch(e){}},5000);
 hud();drawMap();camera.position.set(0,5,16);camera.lookAt(0,1,0);
 })();
